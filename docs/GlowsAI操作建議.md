@@ -1,6 +1,14 @@
 # GlowsAI 操作建議｜Physical AI 期末專案
 
-第一次上機先驗證三件事：能從 Windows 連到課程 VM、能跑完一次含相機的模擬、能把檔案帶回本機並確認停止計費。任務和分工尚未決定時，可先完成第 1 節，不必租 GPU。
+**本機優先。只有工作需要大量 GPU 運算或顯存（VRAM）時，才使用 GlowsAI。** 模型訓練和模擬都可依實際規模決定執行位置。
+
+| 工作 | 建議執行位置 |
+|---|---|
+| 開發、文件、資料前處理、Ontology 驗證、結果分析 | 盡量在本機完成，事先準備好設定和要執行的指令。 |
+| 小規模訓練、單次模擬或 rollout | 本機符合環境與硬體需求時，先在本機試跑。記錄顯存峰值與單次耗時。 |
+| 大量平行模擬、長時間 GPU 訓練或高顯存推論 | 本機顯存不足，或按試跑速度推估無法在預定時間完成時，將這一段移至 GlowsAI。結果帶回本機分析。 |
+
+第一次需要雲端時，先確認能連上課程 VM、完成對應工作的小規模測試、把成果帶回本機並停止計費。只做訓練時可跳過 VNC 與模擬器啟動步驟。
 
 本文依 2026-12-12 查閱的課程簡報、平台文件及本專案 Makefile 整理。尚未以團隊帳號開機實測，實際餘額、機型、權限及費率以團隊後台為準。
 
@@ -8,7 +16,7 @@
 
 1. 使用課程指定的 [Team 登入頁](https://platform.glows.ai/team/login)，確認網址包含 `/team`。若出現強制改密碼畫面，停在該頁，交由帳號負責人和組員協調。不要自行變更平台、SSH 或 VNC 密碼。
 2. 到 **My Instances** 確認是否已有組員使用主機。先約定本次操作者、用途、最晚釋放時間與額度上限。不要關閉別人的主機。若使用同一筆額度，先確認剩餘點數及到期日。
-3. 在 Windows PowerShell 執行 `ssh -V`、`git --version` 和 `gh repo view WildPig2077/physical-ai26-course-project --json nameWithOwner`。先在本機準備好 VS Code 的 Remote - SSH 擴充套件。只有需要看桌面時才需要 VNC Viewer。
+3. 在本機 Bash 執行 `ssh -V`、`git --version` 和 `gh repo view WildPig2077/physical-ai26-course-project --json nameWithOwner`。先在本機準備好 VS Code 的 Remote - SSH 擴充套件。只有需要看桌面時才需要 VNC Viewer。
 4. 先選好要測的 Git 提交與備份位置。共用 VM 不宜留下個人 GitHub、Hugging Face 或 W&B 的長效登入資料。登入資訊不放進指令、截圖、群組紀錄或 Git。
 
 ### 預估一次使用成本
@@ -30,11 +38,11 @@
 
 VM 預裝模擬軟體，專案仍有自己的套件版本與啟動方式。依專案文件，模擬優先採用下方的 Docker 流程，資料驗證與訓練則在 VM 主機的一般環境執行。
 
-## 3. 從 Windows 連到 VM
+## 3. 從本機連到 VM
 
 在 **My Instances** 展開這台主機的 SSH 連線資訊，使用平台提供的使用者名稱、主機與對外連接埠。平台登入密碼、VM 的 SSH 認證與 VNC 認證分開處理。不要把內部的 22 當成對外連接埠。
 
-**PowerShell** 先貼上平台提供的 SSH Command。首次連線核對主機指紋。重新建立 VM 後若位置或指紋變更，先重新核對，保留 SSH 驗證。
+**本機 Bash**（Windows 可用 Git Bash）先貼上平台提供的 SSH Command。首次連線核對主機指紋。重新建立 VM 後若位置或指紋變更，先重新核對，保留 SSH 驗證。
 
 **VS Code** 按 `Ctrl+Shift+P` → `Remote-SSH: Add New SSH Host`，貼上同一條 SSH 指令。再用 `Remote-SSH: Connect to Host` 連線，選 Linux。開啟遠端專案資料夾後，整合終端機會在 VM 上執行，儲存檔案也會直接修改 VM 上的副本。
 
@@ -54,10 +62,12 @@ git --version
 
 ### 需要圖形介面時
 
-鍵盤操作需要桌面。課程 VM 的 TurboVNC 使用顯示器 `:1`，VM 內部連接埠為 `5901`。若已具備 VNC 登入資訊且允許 SSH 轉送，可另開一個 PowerShell 視窗，將下列佔位文字換成 SSH 資訊。
+鍵盤操作需要桌面。課程 VM 的 TurboVNC 使用顯示器 `:1`，VM 內部連接埠為 `5901`。若已具備 VNC 登入資訊且允許 SSH 轉送，可另開一個本機 Bash 終端機，依提示填入平台提供的連線資訊。
 
-```powershell
-ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:15901:127.0.0.1:5901 -p <SSH對外連接埠> <使用者>@<主機>
+```bash
+read -rp 'SSH 對外連接埠：' ssh_port
+read -rp '使用者@主機：' ssh_target
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:15901:127.0.0.1:5901 -p "$ssh_port" "$ssh_target"
 ```
 
 保持視窗開啟，在 TightVNC Viewer 的 Remote Host 填 `127.0.0.1::15901`。只需安裝 Viewer。沒有 VNC 密碼時先找帳號負責人，勿重設。若只跑自動示範，可先試第 4 節的無視窗模式。
@@ -98,7 +108,7 @@ python scripts/datagen/generate.py \
 
 若能完成一次嘗試並列出成功或失敗，即可記錄模擬流程已跑完。抓取失敗與程式崩潰要分開回報。這次測試不驗證資料集寫入、模型效能或正式成功率。要開始正式錄製時，依 [資料蒐集說明](data_collection.md) 增加錄製參數，確認實際保存筆數。
 
-**一般環境** 在另一個 VM 主機終端機進入同一份專案。確認未啟用 Conda，已安裝 uv、ffmpeg、make。首次執行 `make install-gen`，再以 `make launch-gen` 開啟環境。需要跑專案測試時用 `make install-dev` 和 `make test`。純文件編輯和一般測試優先在相容的本機環境完成，節省雲端額度。
+**一般環境** 在相容的本機 Linux 終端機進入專案根目錄。需要雲端訓練時，改在 VM 主機終端機執行。確認未啟用 Conda，已安裝 uv、ffmpeg、make。首次執行 `make install-gen`，再以 `make launch-gen` 開啟環境。需要跑專案測試時用 `make install-dev` 和 `make test`。純文件編輯和一般測試優先在相容的本機環境完成，節省雲端額度。
 
 ## 5. 備份、釋放與交接
 
@@ -106,8 +116,17 @@ python scripts/datagen/generate.py \
 
 - [ ] 等錄製或訓練完成寫檔。容器使用 `--rm`，離開前把要保留的檔案移至已掛載的專案路徑。正常 `exit` 後再從 VM 主機確認檔案與權限。
 - [ ] 檢查 `datasets/`、`outputs/`、`checkpoints/`、`stores/` 與 `git status -sb`。容器的 LeRobot 資料集快取對應主機的 `datasets/`。**VM 主機磁碟在釋放後也會清除。**
-- [ ] 將成果複製到已確認可持續保存的 DataDrive、經小組同意的 Hugging Face 位置或本機。例：在 Windows 執行 `scp -P <SSH對外連接埠> -r <使用者>@<主機>:<遠端成果絕對路徑> .\backup`。SSH 的連接埠參數是小寫 `-p`，SCP 用大寫 `-P`。
-- [ ] 在目的地實際開啟紀錄檔，核對資料集筆數及模型檔案。大型檔可比對 VM 的 `sha256sum` 與 PowerShell 的 `Get-FileHash`。缺檔時先補傳。
+- [ ] 將成果複製到已確認可持續保存的 DataDrive、經小組同意的 Hugging Face 位置或本機。若要下載到本機，在本機 Bash 執行下列指令。SSH 的連接埠參數是小寫 `-p`，SCP 用大寫 `-P`。
+
+  ```bash
+  read -rp 'SSH 對外連接埠：' ssh_port
+  read -rp '使用者@主機：' ssh_target
+  read -rp '遠端成果絕對路徑：' remote_path
+  backup_dir=$(mktemp -d ./backup.XXXXXXXX) && echo "$backup_dir" &&
+    scp -P "$ssh_port" -r "${ssh_target}:${remote_path}" "$backup_dir/"
+  ```
+
+- [ ] 在目的地實際開啟紀錄檔，核對資料集筆數及模型檔案。大型檔可比對 兩端的 SHA-256 雜湊值（Linux 或 Git Bash 用 `sha256sum`，macOS 用 `shasum -a 256`）。缺檔時先補傳。
 - [ ] 確認同組沒有人正在使用該 VM，核對主機識別碼，再到 **My Instances → Release → Stop & Release**。到 **Released** 確認狀態為 **Terminated**，記錄結束時間與扣點。
 
 需要保留環境時再評估 Snapshot。自 2026-12-01 起，官方公告 Snapshot 和 Image 每 GB 每小時 0.0001 Credits，從建立成功到刪除計費。40 GB 留 7 天約 0.672 Credits。快照可能包含登入資訊，先檢查內容。快照完成後若沒有選自動釋放，主機可能回到 Running。DataDrive 費率另查團隊方案。
