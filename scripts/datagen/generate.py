@@ -36,6 +36,9 @@ parser.add_argument("--task", type=str, required=True, help="Name of the task.")
 parser.add_argument("--seed", type=int, default=None, help="Seed for the environment.")
 parser.add_argument("--record", action="store_true", help="Whether to enable record function.")
 parser.add_argument("--step_hz", type=int, default=60, help="Environment stepping rate in Hz.")
+parser.add_argument("--bridge_probe", action="store_true", help="Log single-env toy-blocks physics diagnostics.")
+parser.add_argument("--bridge_grasp_xy", type=float, nargs=2, metavar=("DX", "DY"),
+                    help="Replace the bridge grasp offset in world metres for a probe run.")
 parser.add_argument(
     "--dataset_file", type=str, default="./datasets/dataset.hdf5", help="File path to export recorded demos."
 )
@@ -74,6 +77,7 @@ from simulator.datagen.state_machine.toy_blocks_collection import ToyBlocksColle
 TASK_REGISTRY = {
     "HCIS-CupStacking-SingleArm-v0": (CupStackingStateMachine, "keyboard"),
     "HCIS-ToyBlocksCollection-SingleArm-v0": (ToyBlocksCollectionStateMachine, "keyboard"),
+    "HCIS-ToyBlocksCollection-BridgeCompound-SingleArm-v0": (ToyBlocksCollectionStateMachine, "keyboard"),
     "HCIS-CutleryArrangement-SingleArm-v0": (CutleryArrangementStateMachine, "keyboard"),
 }
 
@@ -288,6 +292,14 @@ def main():
     episodes = list(range(args_cli.num_demos))
 
     is_direct_env = "Direct" in task_name
+    probe = None
+    if args_cli.bridge_probe or args_cli.bridge_grasp_xy is not None:
+        from simulator.datagen.bridge_probe import BridgeProbe
+
+        if SMClass is not ToyBlocksCollectionStateMachine or args_cli.num_envs != 1 or args_cli.record:
+            raise ValueError("Bridge probes require a toy-blocks task, --num_envs 1 and no --record.")
+        # Capture the task predicate before the recording driver disables automatic termination.
+        probe = BridgeProbe(task_name, env_cfg.seed, env_cfg.terminations.success)
     _configure_env_cfg(env_cfg, args_cli, is_direct_env, output_dir, output_file_name)
 
     env: ManagerBasedRLEnv | DirectRLEnv = gym.make(task_name, cfg=env_cfg).unwrapped
@@ -302,6 +314,8 @@ def main():
 
     # one-time state machine setup (e.g. FK calibration)
     sm = SMClass()
+    if args_cli.bridge_grasp_xy is not None:
+        sm.grasp_xy_offsets["green_block"] = tuple(args_cli.bridge_grasp_xy)
     sm.setup(env)
     env.reset()
     sm.reset()
@@ -338,6 +352,8 @@ def main():
         while simulation_app.is_running() and not simulation_app.is_exiting() and not interrupted:
             with torch.inference_mode():
                 if sm.is_episode_done:
+                    if probe:
+                        probe.finish(env)
                     (
                         next_episode_idx,
                         current_recorded_demo_count,
@@ -370,8 +386,12 @@ def main():
                         start_record_state = True
 
                     sm.pre_step(env)
+                    if probe and not probe.active:
+                        probe.start(env, sm, next_episode_idx)
                     actions = sm.get_action(env)
                     env.step(actions)
+                    if probe:
+                        probe.after_step(env, sm)
                     sm.advance()
 
                     if fall_check_object_names and _any_object_fell(

@@ -28,20 +28,33 @@
 
 修改生成位置請看[錄製指南](docs/data_collection.md)，修改覆蓋要求請看[位置驗證指南](docs/object_pose.md)。[公開 Rollout](docs/rollout.md) 另讀評測檔。錄製與驗證設定不會改變公開初始位置。私有評測使用不同位置，勿把公開區當成私有範圍。
 
+### 位置泛化的物理控制變因
+
+本組只研究積木初始 XY。示範蒐集與自主 Rollout 共用下列設定，各組、各回合固定，不隨位置、顏色或抓取結果調整。這是本組選定的模擬條件，無須先取得實物或完成實物校準。
+
+| 控制項目 | 本組固定值 | 選值依據 |
+|---|---|---|
+| 綠、藍、紅積木及收納盒的質量 | 每件 0.100 kg | 沿用[官方錄製設定](packages/simulator/src/simulator/tasks/toy_blocks_collection/toy_blocks_collection_env_cfg.py)與[公開評測設定](eval/toy_blocks_collection_eval.py) |
+| 四件物件的接觸材質 | 共用相同的剛體表面參數，靜摩擦係數 0.5、動摩擦係數 0.5、恢復係數 0，皆無單位 | 沿用 #3 在 Isaac Sim 5.1.0 讀回的 PhysX 形狀材質，保留既有抓取對照 |
+| 指尖、桌面與外觀 | 固定指尖與桌面的原版接觸材質及混合方式，各物件沿用各自的視覺材質 | 接觸取決於雙方表面，外觀另由視覺資產決定 |
+
+每批先依[工程對齊規格 A 節](docs/entry-level/engineering-alignment.md)核對實際值。若要改動，須另列實驗條件，記錄原因與差異，分開統計。官方公開評測沿用原檔。
+
 ### 本組文件索引
 
-以下是組員整理的操作說明。遇到數值或要求不一致時，先對照課程原文和對應版本的程式。優先讀取工作分支內的同名文件。下表四份工程文件固定在 PR #8 的 `d3a5d3a`，控制方式固定在 PR #9 的 `2d4ad19`。若本機缺少文件或版本不同，請查閱 [PR #8 工程文件最新修訂](https://github.com/WildPig2077/physical-ai26-course-project/pull/8/files) 與 [PR #9 控制方式](https://github.com/WildPig2077/physical-ai26-course-project/pull/9/files)。
+以下是組員整理的操作說明。使用與工作分支同版本的文件。遇到數值或要求不一致時，先對照課程原文和對應版本的程式。
 
 | 工作 | 參考文件 | 查閱重點 |
 |---|---|---|
 | 第一次接手任務 | [完整實作流程](docs/entry-level/toy-blocks-implementation-guide.html) | 示範蒐集、資料驗證、模型訓練、評測迭代與課程交付要求 |
 | 檢查場景與物件 | [環境與場景說明](docs/entry-level/toy-blocks-environment.html) | 相機、物件配置、碰撞幾何與入盒判定 |
+| 核對橋形積木碰撞 | [碰撞與抓取驗證](docs/entry-level/bridge-collision.md) | 官方與八段任務 ID、碰撞截圖、配對抓取結果及複查指令 |
 | 查官方泛化方法 | [三軸泛化方法比較](docs/entry-level/toy-blocks-generalization-methods.html) | 本組採用 Object Poses，其他兩軸供查閱 |
-| 分工、測試與送審 | [開發與協作流程](https://github.com/WildPig2077/physical-ai26-course-project/blob/d3a5d3a2030accafc09daeca8130c5f83c4a8e2f/docs/entry-level/development-workflow.md) | 各類修改的最小測試與 PR 交付內容 |
-| 正式蒐集前驗收 | [工程對齊規格](https://github.com/WildPig2077/physical-ai26-course-project/blob/d3a5d3a2030accafc09daeca8130c5f83c4a8e2f/docs/entry-level/engineering-alignment.md) | 物理、視覺、控制、入盒與資料完整性的驗收方法 |
-| 設計實驗與解讀結果 | [實驗設計與驗證流程](https://github.com/WildPig2077/physical-ai26-course-project/blob/d3a5d3a2030accafc09daeca8130c5f83c4a8e2f/docs/entry-level/experiment-protocol.md) | XY 偏移換算、保留情境、擴區與等量補採對照、配對成功率 |
-| 建立單次實驗紀錄 | [實驗紀錄範本](https://github.com/WildPig2077/physical-ai26-course-project/blob/d3a5d3a2030accafc09daeca8130c5f83c4a8e2f/docs/entry-level/experiment-log-template.md) | 複製到 `outputs/experiments/<RUN_ID>/log.md`，保留原範本 |
-| 查控制方式與動作欄位 | [機械手臂控制方式](https://github.com/WildPig2077/physical-ai26-course-project/blob/2d4ad19ac9708a6b077d07876e009a45369582db/docs/robot-arm-control.md) | 關節與末端控制、絕對目標、相對增量及殘差修正 |
+| 分工、測試與送審 | [開發與協作流程](docs/entry-level/development-workflow.md) | 各類修改的最小測試與 PR 交付內容 |
+| 正式蒐集前驗收 | [工程對齊規格](docs/entry-level/engineering-alignment.md) | 物理、視覺、控制、入盒與資料完整性的驗收方法 |
+| 設計實驗與解讀結果 | [實驗設計與驗證流程](docs/entry-level/experiment-protocol.md) | XY 偏移換算、保留情境、擴區與等量補採對照、配對成功率 |
+| 建立單次實驗紀錄 | [實驗紀錄範本](docs/entry-level/experiment-log-template.md) | 複製到 `outputs/experiments/<RUN_ID>/log.md`，保留原範本 |
+| 查控制方式與動作欄位 | [機械手臂控制方式](docs/robot-arm-control.md) | 關節與末端控制、絕對目標、相對增量及殘差修正 |
 
 ### 本組正式蒐集前的檢查與實驗提案
 

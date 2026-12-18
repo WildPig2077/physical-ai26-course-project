@@ -184,6 +184,7 @@ class ToyBlocksCollectionStateMachine(StateMachineBase):
     MAX_STEPS: int = len(_OBJECT_NAMES) * sum(_PHASE_DURATIONS_PER_OBJECT) + 100
 
     def __init__(self) -> None:
+        self.grasp_xy_offsets = _GRASP_XY_OFFSET_PER_OBJECT.copy()
         self._step_count: int = 0
         self._episode_done: bool = False
         self._ee_body_idx: int = -1
@@ -312,7 +313,7 @@ class ToyBlocksCollectionStateMachine(StateMachineBase):
             robot_root_pos_w,
             _GRASP_RETREAT_PER_OBJECT.get(obj_name, 0.0),
         )
-        grasp_dx, grasp_dy = _GRASP_XY_OFFSET_PER_OBJECT.get(obj_name, (0.0, 0.0))
+        grasp_dx, grasp_dy = self.grasp_xy_offsets.get(obj_name, (0.0, 0.0))
         grasp_anchor_w[:, 0] += grasp_dx
         grasp_anchor_w[:, 1] += grasp_dy
 
