@@ -61,19 +61,21 @@
 
 **官方預設介面（作業 §5.7）。** 九維狀態包含七個手臂關節角與兩個夾指位置。八維動作包含七個絕對關節目標角（rad）和一個夾爪命令。示範以 `+1` 開、`-1` 閉。
 
-**官方程式現況。** 兩條路徑使用共用的關節位置控制。狀態機在 `get_action()` 另呼叫 `write_joint_damping_to_sim(damping=10.0)`，未指定關節。依 [Isaac Lab 實作](https://github.com/isaac-sim/IsaacLab/blob/4df6560e187f2cc66685b41b21b259f4485d0c22/source/isaaclab/isaaclab/assets/articulation/articulation.py#L681-L708)，這會寫入所有關節。下表列程式值。實際生效值仍待讀回。
+**官方原版。** 兩條路徑共用關節位置控制。[原版積木狀態機](https://github.com/WildPig2077/physical-ai26-course-project/blob/8d35ebf54525d833966e79986663ad3ac5be43f3/packages/simulator/src/simulator/datagen/state_machine/toy_blocks_collection.py#L285)在 `get_action()` 額外呼叫 `write_joint_damping_to_sim(damping=10.0)`。依 [Isaac Lab 實作](https://github.com/isaac-sim/IsaacLab/blob/4df6560e187f2cc66685b41b21b259f4485d0c22/source/isaaclab/isaaclab/assets/articulation/articulation.py#L681-L708)，未指定關節時會寫入全部九軸，且本機實測下一次 reset 後仍保留覆寫值。
 
-| 關節 | 官方狀態機額外寫入的阻尼 | 官方 Rollout 所用模板預設阻尼 |
-|---|---:|---:|
-| `panda_joint1` 至 `panda_joint7` | 10 | 4 |
-| `panda_finger_joint1`、`panda_finger_joint2` | 10 | 100 |
+| 關節與阻尼單位 | 官方示範首筆命令後 | 官方 Rollout 預設 | 本組修正後示範（固定沿用預設） |
+|---|---:|---:|---:|
+| 手臂七軸（N·m·s/rad） | 10 | 4 | 4 |
+| 兩根夾指（N·s/m） | 10 | 100 | 100 |
 
-**本組重播驗收。** 表中的 10、4、100 是差異來源，統一阻尼需等重播量測後決定。
+**本組修改與驗收。** 移除積木狀態機的額外寫入，由共用 Franka 配置提供阻尼。切換版本時需重新建立環境。已從 PhysX 確認生效值一致。25 組配對中有 2 組示範和重播的入盒結果相反，軌跡一致性仍待確認。見[阻尼實測與失敗案例](damping-replay.md)。
+
+**複查方式**
 
 1. 在初始化、reset 後、第一個動作寫入後及下一次 reset 分別讀取兩條路徑的有效阻尼、剛性、速度、力矩或推力限制及重力開關。記錄關節名稱和模擬器讀值，不能只讀設定檔。逆運動學的 DLS 係數與關節驅動阻尼是不同參數。
 2. 保存一段實際送入 `env.step` 的 8 維命令。另存九維初始關節位置與速度、物件姿態與速度、時間步及資產版本。
 3. 先在相同設定重播估計數值變異，再固定起始狀態與命令，只改待查參數。分開做空載和帶物重播。每步比較關節位置與速度、手掌位姿、雙指開口、首次接觸時間及物件位姿。記錄最大絕對差、發生步數與是否滑落，分列抓取、搬運及整體任務的成功數與嘗試數。
-4. 若結果超出預先登記的容差，找出首次偏離的步驟，檢查控制增益與輸入時序。修正後重跑原案例，保留前後曲線。沒有實測依據前不指定統一阻尼值。
+4. 若結果超出預先登記的容差，找出首次偏離的步驟，檢查控制增益與輸入時序。修正後重跑原案例，保留前後曲線。
 
 ## D　示範與入盒判定
 
