@@ -1,0 +1,64 @@
+{
+  "exclude": {
+    "egl-probe": "Linux 顯示／程序介面；Windows 使用原生驅動與 Win32",
+    "evdev": "Linux 顯示／程序介面；Windows 使用原生驅動與 Win32",
+    "python-xlib": "Linux 顯示／程序介面；Windows 使用原生驅動與 Win32",
+    "pexpect": "Linux 顯示／程序介面；Windows 使用原生驅動與 Win32",
+    "ptyprocess": "Linux 顯示／程序介面；Windows 使用原生驅動與 Win32",
+    "gunicorn": "Linux 顯示／程序介面；Windows 使用原生驅動與 Win32",
+    "pin-pink": "Linux 可選 Pink／OpenXR 控制器依賴；本流程使用課程 Franka IK",
+    "pin": "Linux 可選 Pink／OpenXR 控制器依賴；本流程使用課程 Franka IK",
+    "eigenpy": "Linux 可選 Pink／OpenXR 控制器依賴；本流程使用課程 Franka IK",
+    "hpp-fcl": "Linux 可選 Pink／OpenXR 控制器依賴；本流程使用課程 Franka IK",
+    "dex-retargeting": "Linux 可選 Pink／OpenXR 控制器依賴；本流程使用課程 Franka IK",
+    "cmeel": "Linux 可選 Pink／OpenXR 控制器依賴；本流程使用課程 Franka IK",
+    "cmeel-assimp": "Linux 可選 Pink／OpenXR 控制器依賴；本流程使用課程 Franka IK",
+    "cmeel-boost": "Linux 可選 Pink／OpenXR 控制器依賴；本流程使用課程 Franka IK",
+    "cmeel-console-bridge": "Linux 可選 Pink／OpenXR 控制器依賴；本流程使用課程 Franka IK",
+    "cmeel-octomap": "Linux 可選 Pink／OpenXR 控制器依賴；本流程使用課程 Franka IK",
+    "cmeel-qhull": "Linux 可選 Pink／OpenXR 控制器依賴；本流程使用課程 Franka IK",
+    "cmeel-tinyxml": "Linux 可選 Pink／OpenXR 控制器依賴；本流程使用課程 Franka IK",
+    "cmeel-urdfdom": "Linux 可選 Pink／OpenXR 控制器依賴；本流程使用課程 Franka IK",
+    "cmeel-zlib": "Linux 可選 Pink／OpenXR 控制器依賴；本流程使用課程 Franka IK",
+    "triton": "Linux GPU／解碼擴充；LeRobot Windows 以 PyAV 解碼，不承諾 GR00T 原生相容",
+    "torchcodec": "Linux GPU／解碼擴充；LeRobot Windows 以 PyAV 解碼，不承諾 GR00T 原生相容",
+    "flash-attn": "Linux GPU／解碼擴充；LeRobot Windows 以 PyAV 解碼，不承諾 GR00T 原生相容",
+    "decord": "Linux GPU／解碼擴充；LeRobot Windows 以 PyAV 解碼，不承諾 GR00T 原生相容",
+    "nvidia-cublas-cu12": "Linux 分拆 CUDA wheel；Windows CUDA DLL 隨 PyTorch cu128 wheel 提供",
+    "nvidia-cuda-cupti-cu12": "Linux 分拆 CUDA wheel；Windows CUDA DLL 隨 PyTorch cu128 wheel 提供",
+    "nvidia-cuda-nvrtc-cu12": "Linux 分拆 CUDA wheel；Windows CUDA DLL 隨 PyTorch cu128 wheel 提供",
+    "nvidia-cuda-runtime-cu12": "Linux 分拆 CUDA wheel；Windows CUDA DLL 隨 PyTorch cu128 wheel 提供",
+    "nvidia-cudnn-cu12": "Linux 分拆 CUDA wheel；Windows CUDA DLL 隨 PyTorch cu128 wheel 提供",
+    "nvidia-cufft-cu12": "Linux 分拆 CUDA wheel；Windows CUDA DLL 隨 PyTorch cu128 wheel 提供",
+    "nvidia-cufile-cu12": "Linux 分拆 CUDA wheel；Windows CUDA DLL 隨 PyTorch cu128 wheel 提供",
+    "nvidia-curand-cu12": "Linux 分拆 CUDA wheel；Windows CUDA DLL 隨 PyTorch cu128 wheel 提供",
+    "nvidia-cusolver-cu12": "Linux 分拆 CUDA wheel；Windows CUDA DLL 隨 PyTorch cu128 wheel 提供",
+    "nvidia-cusparse-cu12": "Linux 分拆 CUDA wheel；Windows CUDA DLL 隨 PyTorch cu128 wheel 提供",
+    "nvidia-cusparselt-cu12": "Linux 分拆 CUDA wheel；Windows CUDA DLL 隨 PyTorch cu128 wheel 提供",
+    "nvidia-nccl-cu12": "Linux 分拆 CUDA wheel；Windows CUDA DLL 隨 PyTorch cu128 wheel 提供",
+    "nvidia-nvjitlink-cu12": "Linux 分拆 CUDA wheel；Windows CUDA DLL 隨 PyTorch cu128 wheel 提供",
+    "nvidia-nvtx-cu12": "Linux 分拆 CUDA wheel；Windows CUDA DLL 隨 PyTorch cu128 wheel 提供"
+  },
+  "windows_additions": {
+    "colorama": {
+      "requirement": "colorama==0.4.6",
+      "reason": "Windows 終端顏色，Click/IPython 平台依賴"
+    },
+    "pywin32": {
+      "requirement": "pywin32==306",
+      "reason": "Portalocker 等 Windows 檔案鎖與系統介面"
+    },
+    "pyreadline3": {
+      "requirement": "pyreadline3==3.5.4",
+      "reason": "Windows IPython readline 相容層"
+    },
+    "wheel": {
+      "requirement": "wheel==0.45.1",
+      "reason": "沿用 Dockerfile 的 editable 建置工具版本"
+    },
+    "docopt": {
+      "requirement": "docopt==0.6.2",
+      "reason": "原 freeze 未列出的 num2words 必要依賴；安裝後依賴檢查發現並明確補列，不是自動升級"
+    }
+  }
+}

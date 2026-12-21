@@ -1,0 +1,2 @@
+# Generated; same pins as requirements-windows.txt.
+leisaac @ git+https://github.com/LightwheelAI/leisaac.git@24d3bcd3f1e4585740fc79921782c41617237812#subdirectory=source/leisaac

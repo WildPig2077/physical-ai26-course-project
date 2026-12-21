@@ -1,0 +1,3 @@
+# Generated; same pins as requirements-windows.txt.
+torch==2.7.0+cu128
+torchvision==0.22.0+cu128
