@@ -1,5 +1,32 @@
 # physical-ai26-course-project — Robot Learning from Evaluation Feedback
 
+## 小組專案｜積木入盒（Toy Blocks Collection）
+
+**當三顆積木換到訓練時沒見過的位置，機械手臂還能把它們放進盒子嗎？** 本組在 Entry Level 只用模仿學習（IL），讓學生模型從教師示範學習抓放。泛化實驗改變積木的初始 XY 位置，固定朝向、尺寸、外觀與盒子位置。
+
+[官方公開評測](eval/toy_blocks_collection_eval.py)以 60 秒內三顆積木的根節點同時進入指定範圍為成功。本組另在保留情境比較**成功率、完成時間與流暢度**。所有有效回合都納入成功率，只有雙方都成功且有量測的配對才比較時間與流暢度。詳見[實驗設計](docs/entry-level/experiment-protocol.md)。
+
+### 分工與進度
+
+[雙人進度圖](docs/entry-level/physical-ai-execution-plan.md#分工總覽與平行依賴圖) · [46 項任務](docs/entry-level/tasks.md) · [各階段要解決的問題](docs/entry-level/physical-ai-execution-explained.md) · [協作規則](AGENTS.md)
+
+| 主責 | 工作 | 交接內容 |
+|---|---|---|
+| [WildPig2077](docs/entry-level/physical-ai-tasks-wildpig2077.md) | 教師抓放策略、示範蒐集與位置覆蓋 | 先交成功示範、失敗紀錄和初始條件，再交付定版資料與切分 |
+| [KamiTing](docs/entry-level/physical-ai-tasks-kamiting.md) | 工程對齊、IL 學生訓練與自主評測 | 驗證八維動作重播、短訓練和量測方法，交付模型與配對評測結果 |
+
+進度圖與清單用來查分工和先後順序，完成情況以合併紀錄與驗收證據為準。[PR #27](https://github.com/WildPig2077/physical-ai26-course-project/pull/27) 已完成 T001、T002 盤點。等 T003 的批次紀錄範本備妥，雙方就能一起確認紀錄、驗收與切分規則（T004–T006）。
+
+比較教師改進前後的表現，須先通過示範交接（T029）與量測驗證（T041）。正式訓練學生模型則等資料與切分定版（T036）。
+
+### 環境與工程驗證
+
+- **課程環境。** [安裝指南 §3.1](docs/getting_started.md#31-requirements)要求 Linux x86_64、NVIDIA RTX 顯卡、至少 16 GB 顯存與 570 以上驅動。一般環境與模擬環境的用途見下方 [Python environments](#python-environments)。
+- **本組 Windows 實測。** RTX 5070 Ti Laptop（12 GB）曾完成單環境雙相機試錄。整合版 `16aa6cc` 通過 13 項積木離線測試，完整錄製、資料驗證與訓練流程仍待驗證。本機舊啟動器 `sim51/run_blocks.py` 會選用其他工作目錄，重跑前請核對實際載入版本。詳見 [T001 環境盤點](docs/entry-level/execution-readiness.md)與 [T002 整合矩陣](docs/entry-level/integration-matrix.md)。
+- **查證實驗結果。** 先看[工程對齊規格](docs/entry-level/engineering-alignment.md)，再依問題查閱[入盒判定與資料保存](docs/entry-level/toy-blocks-success.md)、[橋形碰撞](docs/entry-level/bridge-collision.md)、[關節阻尼](docs/entry-level/damping-replay.md)或 [RMPflow 避牆測試](docs/entry-level/rmpflow-wall-test.md)。
+
+## Course framework
+
 This repository provides a simulation-based learning framework for robot manipulation, covering three pick-and-place tasks. It includes tools for recording demonstrations in Isaac Lab using a provided state machine or keyboard teleoperation, verifying collected datasets, training imitation-learning policies with LeRobot, and evaluating trained policies using a provided rollout script.
 
 > **Platform:** Linux with an NVIDIA GPU. Simulation runs on the host in the
@@ -13,8 +40,11 @@ diagnosis) and links to the detailed guides below.
 
 ## Python environments
 
-Two [uv](https://docs.astral.sh/uv/) environments are kept separate, because
-Isaac Sim needs older packages (NumPy 1.26, PyTorch 2.7) than training does.
+The two [uv](https://docs.astral.sh/uv/) environments keep Isaac Sim's dependencies
+separate from training and verification. The [general environment](pyproject.toml)
+uses NumPy 2.x from [uv.lock](uv.lock) and pins PyTorch 2.7.0. The
+[simulator environment](requirements-sim.txt) pins NumPy 1.26.0 and the
+CUDA 12.8 build of PyTorch 2.7.0 (`2.7.0+cu128`).
 
 | | General environment | Simulator environment |
 |---|---|---|
