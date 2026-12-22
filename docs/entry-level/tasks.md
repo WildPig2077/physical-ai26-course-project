@@ -24,7 +24,7 @@ constitution 仍為範本，協作以 repo 的 `AGENTS.md` 為準。正式 Spec 
 
 ## Phase 2：Foundational
 
-**目的**：定義所有故事共用的資料與驗收語意；T004–T006 完成後才進入故事實作。
+**兩人並行定義共用規則。** T001、T002 完成後即可開始 T005，無須等 T003。T003 完成後可開始 T004、T006。雙方共同確認 T004–T006 後才進入故事實作，先並行處理 T007–T014 與 T039。
 
 - [ ] T004 在 `docs/entry-level/attempt-record-contract.md` 定義資料集外的 batch、attempt、trajectory 格式：以 `run_id + round_id + env_id` 唯一識別、以 `case_id + repeat_id` 配對；分列成功／有效失敗／中止／未執行、判成功／寫入／採用、空值與原因，座標用環境局部 m、時間用模擬步號，限制同一寫入索引只對回一次嘗試。
 - [ ] T005 在 `docs/entry-level/validation-matrix.md` 列出各故事的固定初值、命令及必跑場景，明訂診斷資料與正式資料的隔離、官方與自主條件的區分；將重播容差、物理採用、模型、資料量及量測算法列入有負責人和依據的決策表，未決項明列禁止擴大量產的條件。
