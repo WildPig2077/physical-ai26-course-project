@@ -2,6 +2,98 @@
 
 日期：2026-12-22。依本次在專案目錄內執行 `gh pr view`、`gh issue view` 所取得的內文與留言規劃；未重跑來源作者的實驗。
 
+## 分工總覽與平行依賴圖
+
+本節為依 `tasks.md` 整理的分工建議，任務均未執行。每項任務指定一位主責，協作者提供證據或複核；正式驗收保留原任務前置條件。
+
+- [HTML 依賴圖與總覽](physical-ai-execution-plan.html)：離線可讀，兩人並列。
+- WildPig2077 個人清單：[Markdown](physical-ai-tasks-wildpig2077.md)／[HTML](physical-ai-tasks-wildpig2077.html)。
+- KamiTing 個人清單：[Markdown](physical-ai-tasks-kamiting.md)／[HTML](physical-ai-tasks-kamiting.html)。
+
+```mermaid
+flowchart TD
+  w0["WildPig2077 · T003<br/>批次 manifest 範本"]
+  k0["KamiTing · T001–T002<br/>環境與 PR 盤點"]
+  g0["T004–T006 · 共用規則<br/>W：T004、T006 / K：T005"]
+  w1["WildPig2077 · T007–T014<br/>追蹤 MVP：依序完成"]
+  prep["KamiTing · 準備工作<br/>診斷草稿、固定命令（非完成任務）"]
+  w2["WildPig2077 · T019<br/>整臂抓放與接觸診斷"]
+  k2["KamiTing · T015–T018<br/>四個獨立診斷入口 [P]"]
+  k3["KamiTing · T020–T022<br/>彙整 → 修正 → 回歸放行"]
+  w3["WildPig2077 · T023<br/>成功／失敗小樣本、初值與版本"]
+  w4["WildPig2077 · T025 [P]<br/>八維動作重播"]
+  k4["KamiTing · T024 [P]<br/>資料回讀與欄位檢查"]
+  k5["KamiTing · T026–T029<br/>容差／驗收 → 短訓練 → rollout"]
+  w5["WildPig2077 · T030–T036<br/>教師改進 → 位置規格 → 資料凍結"]
+  k6["KamiTing · T039 [P]<br/>先用合成紀錄開發分析模組"]
+  k7["KamiTing · T037–T038<br/>正式 IL 規格與訓練"]
+  k8["KamiTing · T040–T041<br/>日誌整合與量測算法定版"]
+  teacher["WildPig2077 · 協作 T042<br/>同 case/repeat 的教師對照"]
+  k9["KamiTing · T042–T043<br/>模型＋量測定版 → 評測與報告"]
+  w6["WildPig2077 · T044<br/>端到端重跑與交付指南"]
+  k10["KamiTing · T045<br/>整合回歸與文件檢查"]
+  w7["WildPig2077 · T046<br/>回填里程碑與交付摘要"]
+  w0 --> g0
+  k0 --> g0
+  g0 --> w1
+  g0 -.-> prep
+  w1 --> w2
+  w1 --> k2
+  prep -.-> k2
+  w2 --> k3
+  k2 --> k3
+  k3 --> w3
+  w3 --> w4
+  w3 --> k4
+  w4 --> k5
+  k4 --> k5
+  k5 --> w5
+  k5 --> k6
+  w5 --> k7
+  k6 --> k8
+  k7 --> k9
+  k8 --> k9
+  w5 -.-> teacher
+  teacher -.-> k9
+  k9 --> w6
+  k9 --> k10
+  w6 --> w7
+  k10 --> w7
+  classDef wild fill:#282238,stroke:#b6a0ff,color:#f0edf9
+  classDef kami fill:#1c2b38,stroke:#84baff,color:#f0edf9
+  classDef gate fill:#34271f,stroke:#ffbd8b,color:#f0edf9
+  class w0,w1,w2,w3,w4,w5,w6,w7 wild
+  class k0,k2,k3,k4,k5,k6,k7,k8,k9,k10 kami
+  class g0 gate
+```
+
+圖中實線表示必要交付或驗收前置，虛線表示可先準備或提供協作證據。工作包內部仍依 tasks.md 順序執行；同一人名下的工作不表示能同時操作。T039 與 T030–T036 可由兩人平行推進；T037–T038 等正式資料，T040–T041 等分析模組，兩條支線在 T042 匯合。共用 GPU 的模擬與訓練需排時段。
+
+| 任務 | 主責 | 工作包 | 交付與必要前置 |
+| --- | --- | --- | --- |
+| T001–T002 | KamiTing | 本機環境與 PR 整合盤點 | 環境版本、採用差異、回歸指令；與 T003 同時整理。 |
+| T003–T004 | WildPig2077 | 批次 manifest 與嘗試紀錄契約 | 版本範本、唯一鍵、結束／寫入／採用語意；T004 與 T005–T006 對齊。 |
+| T005 | KamiTing | 共用驗收矩陣 | 固定命令、必跑場景、未決門檻與停止條件；WildPig2077 複核資料端條件。 |
+| T006 | WildPig2077 | 情境與切分契約 | train/dev/holdout、實際初值與雜湊規則；KamiTing 複核評測隔離。 |
+| T007–T014 | WildPig2077 | 追蹤 MVP 與資料蒐集生命週期 | 獨自整合 attempt log、generate、Recorder、buffer、摘要及例外驗收，避免兩人同改錄製鏈。 |
+| T015–T018 | KamiTing | 成功判定、控制、影像、reset 診斷 | US1 後依 [P] 開發四個獨立入口與證據；可與 T019 同步。 |
+| T019 | WildPig2077 | 整臂抓放與接觸診斷 | US1 後比較原版／候選物理，交碰撞、滑落、搬運與堆疊證據。 |
+| T020–T022 | KamiTing | 工程彙整、最小修正與回歸 | 收齊 T015–T019 後定位差異；WildPig2077 提供教師端證據，通過才放行交接。 |
+| T023 | WildPig2077 | 最小交接包 | US1–US2 通過後交成功示範、失敗紀錄、初值、版本與索引。 |
+| T024 | KamiTing | 資料回讀檢查 | T023 後驗雙影像、九維狀態、八維動作與來源；和 T025 平行。 |
+| T025 | WildPig2077 | 八維重播入口 | T023 後用實際回讀動作重播並交證據；和 T024 平行。 |
+| T026–T029 | KamiTing | 交接驗收、短訓練與 checkpoint rollout | 先定容差再比較重播，通過後短訓練與載入；WildPig2077 確認交接結論。 |
+| T030–T036 | WildPig2077 | 教師改進、位置規格與正式資料 | US3 後依序完成基準、改進、凍結、取樣、覆蓋與資料發布；KamiTing 確認可讀回。 |
+| T037–T038 | KamiTing | 正式 IL 規格、基準與單項改進 | 須等 US4 資料凍結；之前只準備設定草稿與資源估算，不產正式訓練成績。 |
+| T039 | KamiTing | 成功率、時間與配對分析模組 | US3 後先用合成紀錄開發，可與 WildPig2077 的 T030–T036 平行。 |
+| T040–T041 | KamiTing | 量測日誌整合與算法驗收 | T039 後整合；generate 變更須與 WildPig2077 排定窗口，T042 前凍結量測。 |
+| T042–T043 | KamiTing | 公開／保留評測與結果分析 | 模型及量測定版後執行；WildPig2077 提供同 case/repeat 的教師對照軌跡。 |
+| T044 | WildPig2077 | 端到端重跑與交付指南 | US5 後整理重跑命令、資料與 checkpoint 位置；KamiTing 提供學生端命令及證據。 |
+| T045 | KamiTing | 整合回歸與文件檢查 | 依整合矩陣檢查既有回歸、版本與連結，列失敗和未驗證項。 |
+| T046 | WildPig2077 | 里程碑與最終交付摘要 | 收齊交付證據後回填 M0–M5；KamiTing 複核學生與評測結果。 |
+
+T004–T006 共同確認識別鍵、欄位、切分及驗收語意。T026 在比對前選定容差；T036 交付資料、版本、覆蓋與重播證據；T042 前鎖定模型與量測。錄製鏈由 WildPig2077 整合，rollout.py 由 KamiTing 整合；T021／T040 涉及 generate／Recorder 時約定整合窗口。正式資料與訓練不因圖中平行排版而跳過驗收。
+
 ## 範圍與現況
 
 主線依 [#5](https://github.com/WildPig2077/physical-ai26-course-project/issues/5)：純 IL、三顆積木初始 XY 泛化，分列成功率、完成時間、流暢度。WildPig2077 負責 [#4 教師與示範](https://github.com/WildPig2077/physical-ai26-course-project/issues/4)，KamiTing 負責 [#23 工程對齊、學生訓練與評測](https://github.com/WildPig2077/physical-ai26-course-project/issues/23)。切分、量測與交接條件共同確認。
