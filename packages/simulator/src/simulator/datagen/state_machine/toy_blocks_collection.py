@@ -15,6 +15,7 @@ from isaaclab.utils.math import (
 )
 
 from leisaac.datagen.state_machine.base import StateMachineBase
+from simulator.tasks.toy_blocks_collection.success import blocks_in_box, legacy_mask
 
 # ---------------------------------------------------------------------------
 # Module-level constants
@@ -89,10 +90,6 @@ _DROP_XY_OFFSET_PER_OBJECT: dict[str, tuple[float, float]] = {
     "blue_block": (0.02, 0.0),
     "red_block": (0.03, 0.04),
 }
-
-_SUCCESS_X_RANGE = (-0.12, 0.12)
-_SUCCESS_Y_RANGE = (-0.12, 0.12)
-_SUCCESS_Z_RANGE = (-0.08, 0.08)
 
 _FRANKA_REST_JOINT_POS = {
     "panda_joint1": 0.0,
@@ -236,17 +233,17 @@ class ToyBlocksCollectionStateMachine(StateMachineBase):
 
     def success_mask(self, env) -> torch.Tensor:
         """(num_envs,) bool: which envs completed the task."""
-        storage_pos = env.scene[_STORAGE_BOX_NAME].data.root_pos_w - env.scene.env_origins
-        done = torch.ones(env.num_envs, dtype=torch.bool, device=env.device)
-        for obj_name in _OBJECT_NAMES:
-            obj_pos = env.scene[obj_name].data.root_pos_w - env.scene.env_origins
-            done = torch.logical_and(done, obj_pos[:, 0] < storage_pos[:, 0] + _SUCCESS_X_RANGE[1])
-            done = torch.logical_and(done, obj_pos[:, 0] > storage_pos[:, 0] + _SUCCESS_X_RANGE[0])
-            done = torch.logical_and(done, obj_pos[:, 1] < storage_pos[:, 1] + _SUCCESS_Y_RANGE[1])
-            done = torch.logical_and(done, obj_pos[:, 1] > storage_pos[:, 1] + _SUCCESS_Y_RANGE[0])
-            done = torch.logical_and(done, obj_pos[:, 2] < storage_pos[:, 2] + _SUCCESS_Z_RANGE[1])
-            done = torch.logical_and(done, obj_pos[:, 2] > storage_pos[:, 2] + _SUCCESS_Z_RANGE[0])
-        return done
+        return blocks_in_box(env, _OBJECT_NAMES, _STORAGE_BOX_NAME)
+
+    def audit_success(self, env, current: torch.Tensor) -> dict:
+        """Compare both masks on the same pre-reset frame without affecting recording."""
+        old = legacy_mask(env, _OBJECT_NAMES, _STORAGE_BOX_NAME)
+        return {
+            "legacy": old.tolist(),
+            "box_frame": current.tolist(),
+            "false_accepts": int((old & ~current).sum().item()),
+            "false_rejects": int((~old & current).sum().item()),
+        }
 
     def check_success(self, env) -> bool:
         """True when every env completed the task."""
@@ -262,27 +259,14 @@ class ToyBlocksCollectionStateMachine(StateMachineBase):
         n_placed = self._current_object_idx
         if n_placed == 0:
             return False
-        storage = env.scene[_STORAGE_BOX_NAME].data.root_pos_w - env.scene.env_origins
-        for obj_name in _OBJECT_NAMES[:n_placed]:
-            p = env.scene[obj_name].data.root_pos_w - env.scene.env_origins
-            inside = (
-                (p[:, 0] < storage[:, 0] + _SUCCESS_X_RANGE[1])
-                & (p[:, 0] > storage[:, 0] + _SUCCESS_X_RANGE[0])
-                & (p[:, 1] < storage[:, 1] + _SUCCESS_Y_RANGE[1])
-                & (p[:, 1] > storage[:, 1] + _SUCCESS_Y_RANGE[0])
-                & (p[:, 2] < storage[:, 2] + _SUCCESS_Z_RANGE[1])
-                & (p[:, 2] > storage[:, 2] + _SUCCESS_Z_RANGE[0])
-            )
-            if not bool(inside.all().item()):
-                return True
-        return False
+        inside = blocks_in_box(env, _OBJECT_NAMES[:n_placed], _STORAGE_BOX_NAME)
+        return not bool(inside.all().item())
 
     def pre_step(self, env) -> None:
         pass
 
     def get_action(self, env) -> torch.Tensor:
         robot = env.scene["robot"]
-        robot.write_joint_damping_to_sim(damping=10.0)
 
         device = env.device
         num_envs = env.num_envs

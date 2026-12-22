@@ -7,7 +7,8 @@ name = "general"
 version = "0.1.0"
 description = "UV workspace root for the MVP repo."
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "LicenseRef-MITNC-1.0 AND MIT"
+license-files = ["LICENSE", "LICENSE-HCIS-Lab"]
 requires-python = ">=3.10, <3.12"
 dependencies = [
     "lerobot==0.4.4",

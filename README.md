@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-# physical-ai26-course-project
-=======
-# Robot Learning from Evaluation Feedback
+# physical-ai26-course-project — Robot Learning from Evaluation Feedback
 
 This repository provides a simulation-based learning framework for robot manipulation, covering three pick-and-place tasks. It includes tools for recording demonstrations in Isaac Lab using a provided state machine or keyboard teleoperation, verifying collected datasets, training imitation-learning policies with LeRobot, and evaluating trained policies using a provided rollout script.
 
@@ -60,5 +57,12 @@ in [Getting Started §3](docs/getting_started.md#3-step-0-set-up-the-machine).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
->>>>>>> upstream/main
+The physical-ai26-course-project team's original contributions are licensed under
+the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). Section 2 defines the
+excluded parties and uses. Commercial use by other licensees is permitted
+subject to the license terms.
+
+The [HCIS-Lab course framework](https://github.com/WildPig2077/physical-ai26-course-project/tree/99327bfdbab576536b0250055b45ba6d5448d718)
+retains its [MIT license](LICENSE-HCIS-Lab). In files derived from that
+framework, MITNC-1.0 applies only to the team's original additions. Third-party
+assets and dependencies retain their respective licenses.

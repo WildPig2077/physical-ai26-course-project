@@ -3,16 +3,16 @@ import math
 import isaaclab.sim as sim_utils
 import torch
 
-from isaaclab.assets import AssetBaseCfg, RigidObject, RigidObjectCfg
+from isaaclab.assets import AssetBaseCfg, RigidObjectCfg
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.managers import TerminationTermCfg as DoneTerm
 from isaaclab.sim.schemas import MassPropertiesCfg
 from isaaclab.utils import configclass
-from isaaclab.utils.math import quat_apply_inverse
 
 from leisaac.utils.domain_randomization import domain_randomization
 from leisaac.utils.general_assets import parse_usd_and_create_subassets
 from simulator import ASSETS_ROOT
+from simulator.tasks.toy_blocks_collection.success import X_RANGE, Y_RANGE, Z_RANGE, blocks_in_box
 from simulator.assets.scenes.living_room import LIVING_ROOM_CFG, LIVING_ROOM_USD_PATH
 from simulator.utils.domain_randomization import (
     randomize_light_conditions,
@@ -121,20 +121,14 @@ def toys_in_box(
     The block offset from the box root is rotated into the box frame, so the ranges follow the box
     when it is rotated (for example yawed by 90 degrees).
     """
-    storage_box: RigidObject = env.scene[storage_box_cfg.name]
-    box_pos = storage_box.data.root_pos_w
-    box_quat = storage_box.data.root_quat_w
-
-    done = torch.ones(env.num_envs, dtype=torch.bool, device=env.device)
-
-    for block_cfg in (green_block_cfg, blue_block_cfg, red_block_cfg):
-        block: RigidObject = env.scene[block_cfg.name]
-        offset = quat_apply_inverse(box_quat, block.data.root_pos_w - box_pos)
-        for axis, (low, high) in enumerate((x_range, y_range, z_range)):
-            done = torch.logical_and(done, offset[:, axis] > low)
-            done = torch.logical_and(done, offset[:, axis] < high)
-
-    return done
+    return blocks_in_box(
+        env,
+        (green_block_cfg.name, blue_block_cfg.name, red_block_cfg.name),
+        storage_box_cfg.name,
+        x_range,
+        y_range,
+        z_range,
+    )
 
 
 @configclass
@@ -151,9 +145,9 @@ class TerminationsCfg(SingleArmFrankaTerminationsCfg):
             # Ranges in the storage box's own frame. Footprint relative to its root (measured: x -0.1525..0.1432,
             # y -0.1059..0.1032, i.e. 0.296 m x 0.209 m), shrunk by 1 cm on every side so a block must be
             # inside the walls. z: above the box root (box bottom) and below it + 11 cm (box is 0.109 m tall).
-            "x_range": (-0.1425, 0.1332),
-            "y_range": (-0.0959, 0.0932),
-            "z_range": (0.0, 0.11),
+            "x_range": X_RANGE,
+            "y_range": Y_RANGE,
+            "z_range": Z_RANGE,
         },
     )
 

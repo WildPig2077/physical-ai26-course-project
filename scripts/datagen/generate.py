@@ -24,6 +24,7 @@ if multiprocessing.get_start_method() != "spawn":
     multiprocessing.set_start_method("spawn", force=True)
 
 import argparse
+import json
 import os
 import signal
 import time
@@ -45,6 +46,10 @@ parser.add_argument(
     type=int,
     default=0,
     help="Number of episodes to run (successful or not).",
+)
+parser.add_argument(
+    "--audit_toy_blocks", action="store_true",
+    help="Print old vs box-frame success masks for each toy-blocks round, before reset.",
 )
 parser.add_argument("--quality", action="store_true", help="Whether to enable quality render mode.")
 parser.add_argument("--use_lerobot_recorder", action="store_true", help="Whether to use lerobot recorder.")
@@ -74,6 +79,7 @@ from simulator.datagen.state_machine.toy_blocks_collection import ToyBlocksColle
 TASK_REGISTRY = {
     "HCIS-CupStacking-SingleArm-v0": (CupStackingStateMachine, "keyboard"),
     "HCIS-ToyBlocksCollection-SingleArm-v0": (ToyBlocksCollectionStateMachine, "keyboard"),
+    "HCIS-ToyBlocksCollection-BridgeCompound-SingleArm-v0": (ToyBlocksCollectionStateMachine, "keyboard"),
     "HCIS-CutleryArrangement-SingleArm-v0": (CutleryArrangementStateMachine, "keyboard"),
 }
 
@@ -215,6 +221,10 @@ def _on_episode_done(
     except Exception as e:
         print("Success check failed:", e)
         success_mask = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
+    else:
+        if args_cli.audit_toy_blocks:
+            audit = sm.audit_success(env, success_mask)
+            print("[toy-blocks-audit]", json.dumps({"first_attempt": next_episode_idx, **audit}))
     successes = success_mask.tolist()
     success = any(successes)
 
@@ -272,6 +282,8 @@ def main():
             f"Task '{task_name}' is not registered in TASK_REGISTRY.\nAvailable tasks: {list(TASK_REGISTRY.keys())}"
         )
     SMClass, device = TASK_REGISTRY[task_name]
+    if args_cli.audit_toy_blocks and not issubclass(SMClass, ToyBlocksCollectionStateMachine):
+        raise ValueError("--audit_toy_blocks requires a toy-blocks task.")
 
     output_dir = os.path.dirname(args_cli.dataset_file)
     output_file_name = os.path.splitext(os.path.basename(args_cli.dataset_file))[0]
