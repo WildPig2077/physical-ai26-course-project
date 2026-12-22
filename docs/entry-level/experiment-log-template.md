@@ -25,7 +25,7 @@
 | RUN_ID、關聯 Issue／PR、前一輪 ID、對照組 ID | |
 | 負責人、起訖時間與時區、階段 | |
 | 本輪問題、預期變化與會推翻預期的結果 | |
-| 本輪要改的 XY 範圍或取樣策略、控制條件、已知干擾 | |
+| 本輪改動（教師、IL 或取樣）、固定條件及已知干擾 | |
 | 主要指標、分母、容差／觀察窗及選擇依據 | |
 | 預定嘗試數、有效樣本數、重複數、停測條件 | |
 | 模型及 checkpoint 選擇規則 | |
@@ -66,6 +66,7 @@
 | A 碰撞與物理參數、實際支撐面 | | | |
 | B 雙視角、座標、姿態與觀測時序 | | | |
 | C 有效阻尼、控制頻率、同指令重播誤差 | | | |
+| C 教師八維回讀重播、額外速度目標、起點與首次分歧步 | | | |
 | D 逐環境入盒判定、誤收漏收、釋放與穩定性 | | | |
 | E 嘗試、寫入、回放及資料欄位一致性 | | | |
 
@@ -94,6 +95,7 @@
 | 保留整格、保留聯合排列、可補格清單及排除檢查 | | |
 | 光照、指令分布及實際配對方式、其他固定條件 | | |
 | 錄製方式、seed、平行環境數、時間步、影像與紀錄頻率 | | |
+| 教師類型與版本、控制模式、物理版本、模擬步長 `dt_s`（秒）及額外指令 | | |
 | 原有筆數、預定新增嘗試、是否續錄 | | |
 
 ### 本組另記的情境與初值
@@ -109,18 +111,20 @@
 另存 `attempts.csv` 或等價紀錄。以下為小組補記欄位，需另行收集。用 `run_id + round_id + env_id` 追查一次嘗試，續錄時沿用不重複的輪次或另開編號。位置與姿態等多值資料以 `scene_ref` 指向逐環境原始紀錄。保存索引留空時填原因。
 
 ```csv
-run_id,round_id,env_id,case_id,seed,split,group_id,scene_ref,sm_result,public_geometry,release_stable,saved_episode_index,included,train_episode_index,failure_stage,reason,evidence_ref
+run_id,round_id,env_id,case_id,seed,split,group_id,scene_ref,sm_result,public_geometry,release_stable,saved_episode_index,included,train_episode_index,failure_stage,reason,evidence_ref,repeat_id,start_step,first_success_step,end_step,end_reason,trace_ref
 ```
 
 `saved_episode_index` 對應原始資料集，`train_episode_index` 對應篩選後的訓練版本，兩者都要附資料集 ID。僅 `included=true` 的示範可計入合格筆數。失敗與中止保留嘗試紀錄，明確標示判定時刻與原因。
 
-`sm_result` 填狀態機原判定，`public_geometry` 填同一幀按公開公式重算的布林值，`release_stable` 填本組放手後觀察結果。公開 Rollout 成績只填第 4 節。
+`sm_result` 填狀態機原判定，未用狀態機填 N/A。`public_geometry` 填同一幀按公開公式重算的布林值，`release_stable` 填本組放手後觀察結果。公開 Rollout 成績只填第 4 節。
 
-| 批次 | 新嘗試 | 狀態機成功 | 失敗 | 中止／未判定 | 新寫入 | 最終採用 | 排除／漏存原因 |
+`start_step` 記 reset 完成時的步號，`first_success_step` 記首次達標步，未達標留空。`end_step` 及 `end_reason` 記實際結束步與原因。若繼續觀察，保留首次達標步。`trace_ref` 指向該環境的時間、實際關節位置與速度、八維命令及額外控制紀錄，缺測在 `reason` 註明。需要分析階段耗時時另附事件步號。
+
+| 批次 | 新嘗試 | 教師成功 | 失敗 | 中止／未判定 | 新寫入 | 最終採用 | 排除／漏存原因 |
 |---|---:|---:|---:|---:|---:|---:|---|
 | | | | | | | | |
 
-核對新嘗試數等於成功、失敗與中止／未判定的總和。核對結束 metadata 總筆數減原有筆數等於新寫入筆數。另列舊判定誤收、漏收、品質不符及缺失欄位。
+依首次達標與結束原因核對新嘗試數等於教師成功、失敗與中止／未判定的總和。核對結束 metadata 總筆數減原有筆數等於新寫入筆數。另列舊判定誤收、漏收、品質不符及缺失欄位。
 
 ### 官方工具按本組規格產出的結果
 
@@ -153,10 +157,13 @@ run_id,round_id,env_id,case_id,seed,split,group_id,scene_ref,sm_result,public_ge
 
 ### 本組提案的對照組與情境配對
 
-只填本輪採用的設計。B0、D0、D1、D2 是本組的實驗代號，課程沒有指定這四組。
+選擇教師前後、學生前後或教師與學生比較。B0、D0、D1、D2 僅在選做位置取樣對照時填寫。
 
 | 本組需核對的項目 | 實際值 |
 |---|---|
+| 甲與乙的教師版本或模型 checkpoint、資料版本、角色及控制模式 | |
+| 配對初值與容差、光照、指令、保留類別與實際覆蓋分類 | |
+| 時間起訖、模擬步長（秒）、速度取樣率（Hz）、濾波、差分與缺測規則 | |
 | B0 官方錄製範圍／D0 本組擴區／D1 定向補採／D2 隨機補採 | |
 | 基準合格筆數 M、補採合格筆數 K、總影格數、停止條件與成本 | |
 | D1 和 D2 共用的 D0 雜湊、可取樣區、篩選條件與採樣次序 | |
@@ -164,12 +171,14 @@ run_id,round_id,env_id,case_id,seed,split,group_id,scene_ref,sm_result,public_ge
 自主測試另存 `rollout_cases.csv`。用 `run_id + episode` 對回該次原始日誌。逐組用 `case_id + repeat_id` 找同一案例的同次重複，核對座標、光照及指令後才配對。若某組的實際覆蓋不符合預定類別，保留原分類及複核結果。
 
 ```csv
-run_id,episode,case_id,repeat_id,group_id,planned_class,observed_class,scene_ref,pose_match,light_match,instruction_match,paired,reason
+run_id,episode,case_id,repeat_id,group_id,planned_class,observed_class,scene_ref,pose_match,light_match,instruction_match,paired,reason,start_step,first_success_step,end_step,end_reason,trace_ref,completion_s,rms_jerk_rad_s3
 ```
+
+上列時間步與軌跡欄位沿用第 3 節。教師可用 `attempts.csv` 加上相同的計算欄位，跨組以 `case_id + repeat_id` 配對。`completion_s` 及 `rms_jerk_rad_s3` 依實驗流程 §5.2 計算。失敗或中止時兩項留空。若只缺一項，保留另一項量測值，在 `reason` 說明。原始公開日誌沒有逐步關節軌跡。
 
 ### 官方公開評測與本組自主測試分列
 
-每組模型及每個 seed 各填一張表。R 為預定回合，S、F、A 分別為成功、失敗與中止。有效回合 N = S + F。缺失數為 R − S − F − A，若不為零應說明。分母為零填 N/A。公開評測另抄錄程式原始輸出。 公開 Rollout 最終值為 S/R，官方 `compare` 用 S/N。
+每版教師或模型及每個 seed 各填一張表。R 為預定回合，S、F、A 分別為成功、失敗與中止。有效回合 N = S + F。缺失數為 R − S − F − A，若不為零應說明。分母為零填 N/A。公開評測另抄錄程式原始輸出。公開 Rollout 最終值為 S/R，官方 `compare` 用 S/N。
 
 | 評測情境 | R | S | F | A | 缺失 | N | S/N | 公開原始 S/R |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -196,9 +205,23 @@ run_id,episode,case_id,repeat_id,group_id,planned_class,observed_class,scene_ref
 
 | 甲與乙 | P | 甲勝乙敗 a | 乙勝甲敗 b | 同成功 | 同失敗 | 差距（百分點） | 未配對數與原因 |
 |---|---:|---:|---:|---:|---:|---:|---|
+| 改進教師與基準教師 | | | | | | | |
+| 改進 IL 與基準 IL | | | | | | | |
+| 定版 IL 與定版教師 | | | | | | | |
 | D0 與 B0，擴大範圍 | | | | | | | |
 | D1 與 D2，定向補採 | | | | | | | |
 | D2 與 D0，增加資料 | | | | | | | |
+
+### 本組完成時間與流暢度
+
+按版本、測試類別及覆蓋內外分表。單組中位數用各自成功且有該指標的回合。配對差用同一情境雙方皆成功且都有該指標的回合，先逐對算甲減乙，再取中位數。有效時間對數和 Jerk 對數可不同，均不得超過同成功數。
+
+| 甲與乙／類別 | 指標與單位 | 甲中位數（筆數） | 乙中位數（筆數） | 同成功數 | 有效對數 | 差值中位數 | 缺測原因與證據 |
+|---|---|---|---|---:|---:|---|---|
+| | 完成時間（秒） | | | | | | |
+| | RMS Jerk（rad/s³，候選） | | | | | | |
+
+**試填例，非實測。** 預定三回合，一次成功、一次逾時、一次中止。S/N = 1/2，S/R = 1/3。若只有甲成功而乙在該案例失敗，兩項指標的有效對數皆為 0，差值填 N/A。保留兩版成敗，另列停頓與震盪證據。
 
 ### 本組另測的抓取與入盒品質
 
