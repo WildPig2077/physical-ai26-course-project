@@ -40,7 +40,7 @@ T004、T006 以 T003 的批次範本為依據。雙方共同確認 T004–T006 �
 - [ ] **T010** [US1] 在 `packages/simulator/src/simulator/utils/episode_buffers.py` 提供可由 Recorder 取得的實際成功寫入索引／匯出結果，區分無影格、discard、寫入失敗與成功；索引只在實際保存成功後關聯，不以嘗試序號代替資料索引。
 - [ ] **T011** [US1] 串接 `scripts/datagen/generate.py` 與 `packages/simulator/src/simulator/utils/lerobot_recorder.py` 的最後一輪、手動停止、例外與 finalize 路徑；保留未完成嘗試原因，禁止為補數量而把未完成回合標成功或接到下一次 reset。
 - [ ] **T012** [US1] 新增 `scripts/analysis/summarize_attempts.py`，依 T004 從紀錄與資料集索引產生嘗試／判成功／寫入／採用四類數量與差額、重複鍵、缺失來源及各環境摘要；發現不一致時輸出可定位的鍵和非零退出碼。
-- [ ] **T013** [US1] 依 `docs/entry-level/validation-matrix.md` 執行兩環境一成一敗、交換成功者、受牽連中斷、無影格、末輪、停止與寫入失敗驗收，回讀雙視角與首末列，將逐次預期／實際結果寫入 `docs/entry-level/attempt-tracking-validation.md`，原始證據置於 `outputs/entry-level/us1/`。
+- [ ] **T013** [US1] 依 `docs/entry-level/validation-matrix.md` 執行兩環境一成一敗、交換成功者、受牽連中斷、無影格、末輪、停止與寫入失敗驗收，回讀雙視角與首末列，將逐次預期／實際結果寫入 `docs/entry-level/attempt-tracking-validation.md`，原始證據依 T003 按批次保存，在 `outputs/entry-level/us1/` 彙整摘要與批次索引。
 - [ ] **T014** [US1] 在 `docs/data_collection.md` 補上追蹤開關、實際 CLI、恢復與分析命令、失敗分類和資料索引反查範例，引用 T013 證據並明列已驗證的 Recorder／環境數模式及尚未支援的情況。
 
 ### US2：工程診斷
