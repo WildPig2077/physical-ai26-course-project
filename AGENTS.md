@@ -59,7 +59,7 @@
 | 分工、測試與送審 | [開發與協作流程](docs/entry-level/development-workflow.md) | 各類修改的最小測試與 PR 交付內容 |
 | 正式蒐集前驗收 | [工程對齊規格](docs/entry-level/engineering-alignment.md) | 物理、視覺、控制、入盒與資料完整性的驗收方法 |
 | 設計實驗與解讀結果 | [實驗設計與驗證流程](docs/entry-level/experiment-protocol.md) | XY 偏移換算、保留情境、擴區與等量補採對照、配對成功率 |
-| 建立單次實驗紀錄 | [實驗紀錄範本](docs/entry-level/experiment-log-template.md) | 複製到 `outputs/experiments/<RUN_ID>/log.md`，保留原範本 |
+| 建立單次實驗紀錄 | [實驗紀錄範本](docs/entry-level/experiment-log-template.md) | 複製到 `outputs/entry-level/<run_id>/log.md`，保留原範本 |
 | 查控制方式與動作欄位 | [機械手臂控制方式](docs/robot-arm-control.md) | 關節與末端控制、絕對目標、相對增量及殘差修正 |
 
 ### 本組正式蒐集前的檢查與實驗提案
