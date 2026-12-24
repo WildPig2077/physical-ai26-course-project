@@ -133,8 +133,8 @@ assert len(joint) == 9 and tuple(key) == (4, 3, 5) and joint[tuple(key)] == 0
 
 ```bash
 export RUN_ID=blocks-pilot-001
-export DATASET="$RUN_ID" RUN_DIR="outputs/experiments/$RUN_ID"
-mkdir -p outputs/experiments
+export DATASET="$RUN_ID" RUN_DIR="outputs/entry-level/$RUN_ID"
+mkdir -p outputs/entry-level
 mkdir "$RUN_DIR" &&
   cp docs/entry-level/experiment-log-template.md "$RUN_DIR/log.md" &&
   cp specs/toy_blocks_collection/object_pose.ttl "$RUN_DIR/object_pose.ttl"
