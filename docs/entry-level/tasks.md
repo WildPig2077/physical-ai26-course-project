@@ -2,7 +2,7 @@
 
 **輸入**：[physical-ai-execution-plan.md](physical-ai-execution-plan.md)，2026-12-22。
 **執行順序**見[雙人有向進度圖](physical-ai-execution-plan.md#分工總覽與平行依賴圖)。下方依主題保留原編號，T039–T041 提前執行。
-**產出範圍**：任務文件；本次未實作下列任務，所有 checkbox 保持未完成。
+**勾選依據**：依[執行規劃圖](physical-ai-execution-plan.html)已核對的 PR 交付及驗收證據勾選。
 
 ## 來源、規則與路徑
 
@@ -18,16 +18,16 @@ constitution 仍為範本，協作以 repo 的 `AGENTS.md` 為準。正式 Spec 
 
 **目的**：確認本機環境、版本與證據保存方式，不啟動正式訓練或雲端資源。
 
-- [ ] T001 依 `AGENTS.md`、`docs/getting_started.md`、`pyproject.toml` 與 `requirements-sim.txt` 核對本機一般／模擬環境的 Python、LeRobot、Isaac Sim、Isaac Lab 與 GPU 可用性，把已確認版本和無法執行項目寫入 `docs/entry-level/execution-readiness.md`。
-- [ ] T002 核對 PR #12、#15、#16、#20、#24 的採用 commit、變更檔案與目前分支差異，在 `docs/entry-level/integration-matrix.md` 列出可獨立整合項、衝突、未採用項及對應回歸指令；保留官方 eval 與原資產，合併操作另依協作規則處理。
-- [ ] T003 於 `docs/entry-level/experiment-log-template.md` 建立本機執行 manifest 範本，記錄 code commit、物理／控制／教師版本、資料與切分版本、模擬 dt、量測頻率、命令與輸出目錄，規定證據置於 `outputs/entry-level/<run_id>/` 且版本不明不得標為正式批次。
+- [x] T001 依 `AGENTS.md`、`docs/getting_started.md`、`pyproject.toml` 與 `requirements-sim.txt` 核對本機一般／模擬環境的 Python、LeRobot、Isaac Sim、Isaac Lab 與 GPU 可用性，把已確認版本和無法執行項目寫入 `docs/entry-level/execution-readiness.md`。
+- [x] T002 核對 PR #12、#15、#16、#20、#24 的採用 commit、變更檔案與目前分支差異，在 `docs/entry-level/integration-matrix.md` 列出可獨立整合項、衝突、未採用項及對應回歸指令；保留官方 eval 與原資產，合併操作另依協作規則處理。
+- [x] T003 於 `docs/entry-level/experiment-log-template.md` 建立本機執行 manifest 範本，記錄 code commit、物理／控制／教師版本、資料與切分版本、模擬 dt、量測頻率、命令與輸出目錄，規定證據置於 `outputs/entry-level/<run_id>/` 且版本不明不得標為正式批次。
 
 ## Phase 2：Foundational
 
 **兩人並行定義共用規則。** T001、T002 完成後即可開始 T005，無須等 T003。T003 完成後可開始 T004、T006。雙方共同確認 T004–T006 後才進入故事實作，先並行處理 T007–T014 與 T039。
 
-- [ ] T004 在 `docs/entry-level/attempt-record-contract.md` 定義資料集外的 batch、attempt、trajectory 格式：以 `run_id + round_id + env_id` 唯一識別、以 `case_id + repeat_id` 配對；分列成功／有效失敗／中止／未執行、判成功／寫入／採用、空值與原因，座標用環境局部 m、時間用模擬步號，限制同一寫入索引只對回一次嘗試。
-- [ ] T005 在 `docs/entry-level/validation-matrix.md` 列出各故事的固定初值、命令及必跑場景，明訂診斷資料與正式資料的隔離、官方與自主條件的區分；將重播容差、物理採用、模型、資料量及量測算法列入有負責人和依據的決策表，未決項明列禁止擴大量產的條件。
+- [x] T004 在 `docs/entry-level/attempt-record-contract.md` 定義資料集外的 batch、attempt、trajectory 格式：以 `run_id + round_id + env_id` 唯一識別、以 `case_id + repeat_id` 配對；分列成功／有效失敗／中止／未執行、判成功／寫入／採用、空值與原因，座標用環境局部 m、時間用模擬步號，限制同一寫入索引只對回一次嘗試。
+- [x] T005 在 `docs/entry-level/validation-matrix.md` 列出各故事的固定初值、命令及必跑場景，明訂診斷資料與正式資料的隔離、官方與自主條件的區分；將重播容差、物理採用、模型、資料量及量測算法列入有負責人和依據的決策表，未決項明列禁止擴大量產的條件。
 - [ ] T006 在 `docs/entry-level/split-contract.md` 定義 case 的三顆實際初始姿態、光照、指令與物理版本，區分訓練／開發／保留用途、逐顆格與聯合排列；規定凍結情境清單及其雜湊，禁止依保留測試結果選模或補採，具體區間與筆數留到 T032 依小批證據決定。
 
 ## Phase 3：US1 — 每次示範嘗試可追溯（P1，MVP）
