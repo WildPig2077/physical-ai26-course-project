@@ -98,18 +98,26 @@
     <span class="w"><b class="il-sign">W</b>WildPig2077</span>
     <span>↓ 匯合時需全部通過</span>
     <span class="il-up">↑ 提前量測</span>
-    <span class="il-tally tabular-nums" aria-live="polite" id="il-local-count">本圖已勾選 0 / 46</span>
+    <span class="il-tally tabular-nums" aria-live="polite" id="il-local-count">本圖已勾選 5 / 46</span>
   </div>
   <noscript>請開啟 JavaScript 或查看 <a href="physical-ai-execution-plan.md">Markdown 依賴圖</a>。下方主責表可直接閱讀。</noscript>
   <div class="il-map" id="il-plane" aria-label="從版本盤點到驗收交付，箭頭匯合處需收齊所有前置成果">
     <svg class="il-wires" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
   </div>
-  <div class="il-tail"><span>同列可並行 · 同一張 GPU 分時實測</span><span class="il-foot">勾選僅供本頁試排 · 重新整理即清除</span></div>
+  <div class="il-tail"><span>同列可並行 · 同一張 GPU 分時實測</span><span class="il-foot">預設勾選依 2026-12-25 GitHub 查核 · 重新整理恢復預設</span></div>
 </div>
 <script>
 (()=>{
  const root=document.getElementById("toy-il-route");
  const map=root.querySelector("#il-plane"), svg=map.querySelector("svg");
+ const taskPrs={
+   1:{number:27,merged:true},
+   2:{number:27,merged:true},
+   3:{number:31,merged:true},
+   4:{number:32,merged:true},
+   5:{number:30,merged:true},
+   6:{number:33,merged:false}
+ };
  const groups=[
  ["a","k","環境與整合盤點",[1,2],"盤點現有測試證據及版本紀錄"],
  ["b","w","批次版本範本",[3],"沿用既有實驗紀錄，補齊版本欄位"],
@@ -216,9 +224,17 @@
      for(const i of nums){
        const item=make(list,"div","il-item");
        const field=make(item,"label","form-check");
-       const cb=make(field,"input","form-check-input");cb.type="checkbox";cb.value=String(i);controls[i]=cb;
+       const pr=taskPrs[i];
+       const cb=make(field,"input","form-check-input");cb.type="checkbox";cb.value=String(i);
+       cb.defaultChecked=pr?.merged===true;
+       controls[i]=cb;
        make(field,"span","form-check-label",tag(i)+" "+tasks[i][0]);
-       make(item,"div","il-proof",tasks[i][1]);
+       const proof=make(item,"div","il-proof",tasks[i][1]);
+       if(pr){
+         make(proof,"br");
+         const link=make(proof,"a","","PR #"+pr.number+(pr.merged?" 已合併":" 提案待審"));
+         link.href="https://github.com/WildPig2077/physical-ai26-course-project/pull/"+pr.number;
+       }
        cb.addEventListener("change",update);
      }
      box.addEventListener("toggle",draw);
