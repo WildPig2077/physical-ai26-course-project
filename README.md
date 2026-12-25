@@ -15,7 +15,7 @@
 | [WildPig2077](docs/entry-level/physical-ai-tasks-wildpig2077.md) | 教師抓放策略、示範蒐集與位置覆蓋 | 先交成功示範、失敗紀錄和初始條件，再交付定版資料與切分 |
 | [KamiTing](docs/entry-level/physical-ai-tasks-kamiting.md) | 工程對齊、IL 學生訓練與自主評測 | 驗證八維動作重播、短訓練和量測方法，交付模型與配對評測結果 |
 
-進度圖與清單用來查分工和先後順序，完成情況以合併紀錄與驗收證據為準。[PR #27](https://github.com/WildPig2077/physical-ai26-course-project/pull/27) 已完成 T001、T002 盤點。等 T003 的批次紀錄範本備妥，雙方就能一起確認紀錄、驗收與切分規則（T004–T006）。
+進度圖與清單用來查分工和先後順序，完成情況以合併紀錄與驗收證據為準。正式蒐集前，雙方依[逐次紀錄](docs/entry-level/attempt-record-contract.md)、[驗收矩陣](docs/entry-level/validation-matrix.md)和 [Ground Truth 規格](docs/entry-level/ground-truth-collection.md)確認要保存哪些真值及如何回讀。
 
 比較教師改進前後的表現，須先通過示範交接（T029）與量測驗證（T041）。正式訓練學生模型則等資料與切分定版（T036）。
 

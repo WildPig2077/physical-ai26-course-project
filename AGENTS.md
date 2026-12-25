@@ -72,6 +72,7 @@
 |---|---|---|
 | 確認本機可用環境 | [T001 環境盤點](docs/entry-level/execution-readiness.md) | 官方需求、Windows 實測、載入路徑與未驗證項目 |
 | 核對整合版本 | [T002 整合矩陣](docs/entry-level/integration-matrix.md) | 已採用的提交、檔案重疊、未採用方案與回歸指令 |
+| 蒐集與使用 Ground Truth | [#35 真值規格](docs/entry-level/ground-truth-collection.md) | 依幀驗證標籤。已驗收的訓練真值僅可另作輔助監督，不得送入學生策略或替換八維動作 |
 | 第一次接手任務 | [完整實作流程](docs/entry-level/toy-blocks-implementation-guide.html) | 示範蒐集、資料驗證、模型訓練、評測迭代與課程交付要求 |
 | 檢查場景與物件 | [環境與場景說明](docs/entry-level/toy-blocks-environment.html) | 相機、物件配置、碰撞幾何與入盒判定 |
 | 核對入盒判定 | [入盒幾何與保存驗證](docs/entry-level/toy-blocks-success.md) | 盒座標、旋轉與邊界案例、判定和保存結果 |

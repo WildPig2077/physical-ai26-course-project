@@ -61,6 +61,8 @@
 
 **本組計時起點。** 每個環境在 reset 完成時記第 0 步，記下第一個命令、首筆有效影格和首次達標各自的步號。依 [#17](https://github.com/WildPig2077/physical-ai26-course-project/issues/17) 核對雙相機更新與關節觀測。錄製略過的前五步仍算任務時間。依 [#19](https://github.com/WildPig2077/physical-ai26-course-project/issues/19) 分開檢查重設後的手肘接觸、J2 偏移和運動途中碰牆，記錄實際初始狀態。
 
+**本組 #35 小批對照。** 沿用 #17 的實際拍攝步及 #3 的碰撞版本，依 [Ground Truth 規格](ground-truth-collection.md)把物件表面投影到兩台相機。用移動中的腕部畫面驗外參，逐指比對接觸、夾空與滑落。保留官方 Root XYZ 供覆蓋檢查。
+
 ## C　機械手臂與夾爪控制
 
 追蹤 [#6](https://github.com/WildPig2077/physical-ai26-course-project/issues/6) · [狀態機](../../packages/simulator/src/simulator/datagen/state_machine/toy_blocks_collection.py) · [Rollout](../../scripts/rollout.py) · [Franka 預設值](https://github.com/isaac-sim/IsaacLab/blob/4df6560e187f2cc66685b41b21b259f4485d0c22/source/isaaclab_assets/isaaclab_assets/robots/franka.py#L52-L69)
@@ -139,7 +141,7 @@
 
 **[逐次量測（#18）](https://github.com/WildPig2077/physical-ai26-course-project/issues/18)。** 在資料集外補記起始、首次達標及結束步號、結束原因與軌跡位置。自主評測沿用相同時間基準。分析用軌跡保留模擬時間、實際關節位置與速度、命令及額外速度目標（若有）。教師有明確階段事件才填階段耗時。每個環境各自截斷，避免納入自動重設後的下一回合。
 
-用成功、逾時及受其他環境牽連中斷各一例，從原始紀錄重算[第 5 節指標](experiment-protocol.md)，核對[實驗紀錄範本](experiment-log-template.md)的分母與缺測原因。失敗嘗試只保留追蹤紀錄，額外量測不放入學生輸入或標籤。
+用成功、逾時及受其他環境牽連中斷各一例，從原始紀錄重算[第 5 節指標](experiment-protocol.md)，核對[實驗紀錄範本](experiment-log-template.md)的分母與缺測原因。失敗嘗試和分析指標只供追蹤。通過 #35 驗收的訓練標籤可另算輔助損失，不能送入學生策略或取代八維動作。
 
 ### 本組位置泛化的小批驗收
 

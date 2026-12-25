@@ -57,7 +57,7 @@ constitution 仍為範本，協作以 repo 的 `AGENTS.md` 為準。正式 Spec 
 
 - [ ] T015 [P] [US2] 在 `docs/entry-level/toy-blocks-success.md` 複查 PR #12 的旋轉、邊界、單顆出界與小批保存，執行採用版本的 `tests/test_toy_blocks_success.py` 並與原始 `eval/toy_blocks_collection_eval.py` 比對；若該測試尚不存在先依 T002 記錄整合缺口，禁止宣告通過。
 - [ ] T016 [P] [US2] 在 `scripts/diagnostics/toy_blocks_control_alignment.py` 建立固定八維命令對照，讀回兩端初始化、第一動作、抓取和 reset 後的有效阻尼／剛性／力矩與速度限制；原版覆寫與共用設定分開記錄，不用模型或 IK 差異代替控制比較。
-- [ ] T017 [P] [US2] 在 `scripts/diagnostics/toy_blocks_observation_timing.py` 以移動、停住、閉爪、開爪的固定命令記雙相機更新步號、步進前九維狀態、八維動作和步進後姿態；保留兩端原 reset 行為，換前後回合物件位置查殘影，避免以靜止同圖推定無新幀。
+- [ ] T017 [P] [US2] 在 `scripts/diagnostics/toy_blocks_observation_timing.py` 以移動、停住、閉爪、開爪的固定命令記雙相機更新步號、步進前九維狀態、八維動作和步進後姿態；保留兩端原 reset 行為，換前後回合物件位置查殘影，避免以靜止同圖推定無新幀。保留各相機拍攝步與當下外參，供 #35 投影核對。
 - [ ] T018 [P] [US2] 在 `scripts/diagnostics/toy_blocks_reset_contact.py` 固定機座、實體牆與控制設定，只調初始關節角度，重複比較原版／候選的全連桿穿透、接觸、首步角度／速度及穩定性，記錄相同物件條件下雙相機首幀；不得透過移除實體牆作為正式修正。
 - [ ] T019 [P] [US2] 在 `scripts/diagnostics/toy_blocks_manipulation_contact.py` 以原版和 PR #15 獨立任務做對照，讀回碰撞幾何、質量、質心、慣性與接觸材質，保存實際指尖抓取、滑落、整臂搬運、釋放和盒內堆疊證據；不把夾具結果外推為整臂成功率。
 - [ ] T020 [US2] 執行 T016–T019，把有效參數、雙視角逐步對照、首次分歧與 reset 差異寫入 `docs/entry-level/engineering-diagnostics.md`，原始證據依 T003 按批次保存，在 `outputs/entry-level/us2/` 彙整摘要與批次索引；將候選物理／姿態是否採用、未決項和正式批次 gate 回填 T005。
@@ -66,18 +66,18 @@ constitution 仍為範本，協作以 repo 的 `AGENTS.md` 為準。正式 Spec 
 
 ## Phase 5：US3 — 教師資料能以官方八維介面交接（P2）
 
-**使用者故事**：#23 可取得 #4 的小樣本與初值，回讀、重播並跑通短訓練和 checkpoint rollout。對應 #4、#23、M2。
+**使用者故事**：#23 可取得 #4 的小樣本與初值，回讀、重播並跑通短訓練和 checkpoint rollout。對應 #4、#23、M2。[#35 真值規格](ground-truth-collection.md)另驗影格與事件對應。
 
 **依賴**：T022 工程驗收通過且 T040 日誌接通。此階段可用隔離的小樣本，不要求 US4 的正式資料；未完成物理驗收前不得擴大訓練。
 
 **獨立驗收**：一段成功示範、一筆失敗紀錄及初始條件可唯一追溯；原教師與八維回讀軌跡在事先選定容差下可比較；短訓練 checkpoint 能載入並輸出八維動作，不以此聲稱已學會任務。
 
-- [ ] T023 [US3] 在 `docs/entry-level/handoff-manifest.md` 登記一段成功示範、一筆失敗嘗試、兩者初始姿態／光照／文字、控制／物理／教師版本、資料索引及本機路徑，標記只供流程試跑，連到 US1 的唯一嘗試鍵。
-- [ ] T024 [P] [US3] 新增 `scripts/analysis/validate_handoff.py`，按 T023 清單讀回 LeRobot v3 雙影像、九維實測狀態、八維動作、文字、物件欄位與首末影格；檢查維度、有限值、索引／來源與時間對應，拒絕把真值或額外速度當學生輸入或標籤。
+- [ ] T023 [US3] 在 `docs/entry-level/handoff-manifest.md` 登記一段成功示範、一筆失敗嘗試、兩者初始姿態／光照／文字、控制／物理／教師版本、資料索引及本機路徑，標記只供流程試跑，連到 US1 的唯一嘗試鍵。附 #35 已啟用的真值索引或缺值原因。
+- [ ] T024 [P] [US3] 新增 `scripts/analysis/validate_handoff.py`，按 T023 清單讀回 LeRobot v3 雙影像、九維實測狀態、八維動作、文字、物件欄位與首末影格；檢查維度、有限值、索引／來源與時間對應，分開驗證 #35 影格與事件對應。拒絕將真值、教師額外速度或未來影格當學生輸入或八維動作。
 - [ ] T025 [P] [US3] 新增 `scripts/diagnostics/toy_blocks_replay.py`，恢復 T023 的初值，分別標出 reset 與首筆狀態，以實際回讀的七軸絕對角度加夾爪重播；沿用 Rollout 的八維展開與控制邏輯，不暗中補送教師額外速度目標。
 - [ ] T026 [US3] 在 `docs/entry-level/replay-acceptance.md` 先依 US2 量測選定軌跡、末端、夾爪與物件偏差的容差和比對區間，再用 T024 回讀與 T025 重播的證據比較原教師與八維重播的抓取／釋放／入盒，RMPflow 額外速度依賴者只列診斷，未通過不得採用。
 - [ ] T027 [US3] 在 `docs/entry-level/il-smoke-run.md` 依 `docs/lerobot_training.md` 選一個現有雙相機、九維狀態、八維動作相容的 IL 模型，列出小樣本、seed、短步數、本機輸出及不推送設定並執行短訓練；保留實際設定與退出結果，模型只是流程試跑選擇。
-- [ ] T028 [US3] 依 `docs/rollout.md` 用 T027 checkpoint 執行 `scripts/rollout.py`，核對 processor、輸入維度、八維輸出及 episode 結束，將命令、成敗、缺檔和異常寫入 `docs/entry-level/il-smoke-run.md`，不修改官方公開評測來迎合樣本。
+- [ ] T028 [US3] 依 `docs/rollout.md` 用 T027 checkpoint 執行 `scripts/rollout.py`，核對 processor、輸入維度、八維輸出及 episode 結束，將命令、成敗、缺檔和異常寫入 `docs/entry-level/il-smoke-run.md`，停用外部真值讀取，不改官方公開評測。
 - [ ] T029 [US3] 在 `docs/entry-level/handoff-manifest.md` 彙整 T024–T028 的回讀／重播／短訓練／載入結果與雙方交接判定，依 `outputs/entry-level/us3/` 的批次索引引用各批原始證據；未通過時列可重現原因及回到 US2 或教師修正的入口。
 
 ## Phase 6：US4 — 教師改進與正式資料可驗收（P2）
@@ -93,8 +93,8 @@ constitution 仍為範本，協作以 repo 的 `AGENTS.md` 為準。正式 Spec 
 - [ ] T032 [US4] 在 `docs/entry-level/position-protocol.md` 依小批可達性、視野、物件間距、抓放與成功篩選結果，決定三顆訓練／驗證區、網格、每格最低筆數、正式資料量與評測回合；按 T006 凍結 train/dev/holdout 清單及雜湊，未有足夠依據則明列停止量產。
 - [ ] T033 [US4] 新增 `scripts/datagen/toy_blocks_sampling.py`，將 T032 的隔離取樣規格轉成各顆相對錄製中心的 pose_ranges，記錄目標、重抽、實際初值和間距；在 `scripts/datagen/generate.py` 加入明確選用入口，不因重抽達上限便把重疊案例當可操作成功。
 - [ ] T034 [US4] 新增 `scripts/analysis/toy_blocks_coverage.py`，依 T032 與實際 LeRobot 首筆欄位產生逐顆格、三顆聯合排列、區外及保留洩漏摘要，並按 US1 嘗試／成功／採用分布分列；於 `docs/entry-level/position-protocol.md` 記錄現有 `ingest → verify → compare` 命令及配套規格位置。
-- [ ] T035 [US4] 在 T032 核准的規格與預算內分批蒐集正式資料，按教師／物理／控制版本分開保存，執行 T012、T024、T025、T034，將批次索引與未達格寫入 `docs/entry-level/dataset-release.md`，實際資料留在 `datasets/`，不得把失敗嘗試混入成功訓練示範。
-- [ ] T036 [US4] 在 `docs/entry-level/dataset-release.md` 交付教師基準／改進結果、版本、命令、資料與切分清單、覆蓋圖、缺額、失敗摘要和重播證據；確認 #23 可讀回後凍結版本，擴區與等量補採另列選做，不更動已凍結保留集。
+- [ ] T035 [US4] 依 T032 規格與預算、雙方確認的 #35 欄位分批蒐集正式資料，按教師／物理／控制版本分開保存，執行 T012、T024、T025、T034，將批次索引與未達格寫入 `docs/entry-level/dataset-release.md`，實際資料留在 `datasets/`，不得把失敗嘗試混入成功訓練示範。
+- [ ] T036 [US4] 在 `docs/entry-level/dataset-release.md` 交付教師基準／改進結果、版本、命令、資料與切分清單、覆蓋圖、缺額、失敗摘要和重播證據；確認 #23 可讀回後連同已採用的真值索引凍結版本，擴區與等量補採另列選做，不更動已凍結保留集。
 
 ## Phase 7：US5 — 固定資料比較 IL 並完成配對評測（P3）
 
@@ -104,8 +104,8 @@ constitution 仍為範本，協作以 repo 的 `AGENTS.md` 為準。正式 Spec 
 
 **獨立驗收**：固定正式資料和預算，基準／單項改進各有設定、曲線、checkpoint 與自主 rollout；原始公開評測及保留情境分報，成敗分母、配對、缺測和未改善案例可由原始紀錄重算。
 
-- [ ] T037 [US5] 在 `docs/entry-level/il-experiment-protocol.md` 依 US3 相容性與本機資源選定正式基準模型，凍結資料／切分版本、預算、seed 組與選模規則；從開發集選一項 IL 改動並鎖定容許取捨，未使用保留測試選值。
-- [ ] T038 [US5] 按 T037 執行基準與單項改進訓練，將實際命令、超參數、曲線、訓練步數、時間、checkpoint 路徑與中止記錄寫入 `docs/entry-level/il-training-results.md`，權重留在 `outputs/train/`；資源不足先降低已記錄的試跑規模或明列未執行，不自行開雲端。
+- [ ] T037 [US5] 在 `docs/entry-level/il-experiment-protocol.md` 依 US3 相容性與本機資源選定正式基準模型，凍結資料／切分版本、預算、seed 組與選模規則；以官方觀測和八維動作為基準。依開發集選一項改動，可選 #35 已驗收的訓練標籤作輔助監督。鎖定容許取捨，不用保留測試選值。
+- [ ] T038 [US5] 按 T037 執行基準與單項改進訓練，將實際命令、超參數、曲線、訓練步數、時間、checkpoint 路徑與中止記錄寫入 `docs/entry-level/il-training-results.md`，權重留在 `outputs/train/`；資源不足先降低已記錄的試跑規模或明列未執行，不自行開雲端。若採輔助監督，記錄來源、損失、權重與有效比例，停用外部標籤後驗證自主執行。
 - [ ] T039 [P] [US5] 新增 `scripts/analysis/toy_blocks_metrics.py`，以 US1 契約計算 S/(S+F) 並另列官方 S/R、中止與缺失；由 reset 至首次達標算模擬時間；以 `case_id + repeat_id` 和實際條件核對配對，時間／流暢度只比較雙方都成功且有量測者，零分母與不足樣本填 N/A。
 - [ ] T040 [US5] 在 `packages/simulator/src/simulator/utils/rollout_log.py` 與 `scripts/rollout.py` 增補相容的資料集外情境鍵、開始／首次達標／結束步及獨立軌跡連結；教師端在 `scripts/datagen/generate.py` 使用同一時鐘語意，保留既有日誌讀取相容性，不把分析真值送入策略。
 - [ ] T041 [US5] 在 `docs/entry-level/metrics-validation.md` 先用靜止、等速、急停及不足樣本核對 RMS Jerk 候選，決定並凍結七軸實測速度的取樣、濾波、二階差分和起訖；以成功／逾時／牽連中止三筆驗證分母與計時，透過 T039 重算並檢查未接入下一回合 reset。
