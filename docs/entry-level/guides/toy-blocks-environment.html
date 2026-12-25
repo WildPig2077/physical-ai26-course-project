@@ -61,8 +61,8 @@
 <p><strong>成功條件不同：</strong>示範狀態機使用世界座標相對盒子 X/Y ±12 cm、Z ±8 cm；環境／評估使用盒子局部座標 X=(−14.25,13.32)、Y=(−9.59,9.32)、Z=(0,11) cm，採嚴格不等式。兩者只檢查三個 root，未要求整體入盒或穩定停留。收集腳本另移除 60 秒 timeout。</p>
 </details>
 <details><summary>來源與接觸驗證方式</summary><p>外觀圖由 USD 網格以面片著色繪製，並非材質渲染實景；碰撞包絡為同網格的離線凸包，與外觀採同視角疊合，不是 PhysX 烘焙完成的 collider。SDF 細節與 contactOffset／restOffset 生效值未在執行時檢查。</p><p>驗證下一步：顯示碰撞幾何，逐步執行接近與閉爪，記錄手指姿態及接觸物件對、位置、法向與力，再疊回場景確認。本次未啟動模擬或更動控制設定。</p><ul>
-<li><a href="../../packages/simulator/src/simulator/tasks/toy_blocks_collection/toy_blocks_collection_env_cfg.py">場景、物件、位置與光照設定</a></li>
-<li><a href="../../packages/simulator/src/simulator/datagen/state_machine/toy_blocks_collection.py">狀態機：抓取補正與成功判定</a></li>
-<li><a href="../../packages/simulator/src/simulator/tasks/template/single_arm_franka_cfg.py">手臂控制、相機及參考 frame</a></li>
-<li><a href="../../eval/toy_blocks_collection_eval.py">公開評估設定</a> · <a href="../../scripts/datagen/generate.py">收集腳本</a></li>
-<li>USD：<a href="../../packages/simulator/assets/scenes/living_room/objects/Bridge/Bridge.usd">橋形</a> · <a href="../../packages/simulator/assets/scenes/living_room/objects/Cylinder/Cylinder.usd">圓柱</a> · <a href="../../packages/simulator/assets/scenes/living_room/objects/Triangle/Triangle.usd">三角柱</a> · <a href="../../packages/simulator/assets/scenes/living_room/objects/Storage_Box/storage_box.usd">收納盒</a></li></ul></details></aside></main></body></html>
+<li><a href="../../../packages/simulator/src/simulator/tasks/toy_blocks_collection/toy_blocks_collection_env_cfg.py">場景、物件、位置與光照設定</a></li>
+<li><a href="../../../packages/simulator/src/simulator/datagen/state_machine/toy_blocks_collection.py">狀態機：抓取補正與成功判定</a></li>
+<li><a href="../../../packages/simulator/src/simulator/tasks/template/single_arm_franka_cfg.py">手臂控制、相機及參考 frame</a></li>
+<li><a href="../../../eval/toy_blocks_collection_eval.py">公開評估設定</a> · <a href="../../../scripts/datagen/generate.py">收集腳本</a></li>
+<li>USD：<a href="../../../packages/simulator/assets/scenes/living_room/objects/Bridge/Bridge.usd">橋形</a> · <a href="../../../packages/simulator/assets/scenes/living_room/objects/Cylinder/Cylinder.usd">圓柱</a> · <a href="../../../packages/simulator/assets/scenes/living_room/objects/Triangle/Triangle.usd">三角柱</a> · <a href="../../../packages/simulator/assets/scenes/living_room/objects/Storage_Box/storage_box.usd">收納盒</a></li><li><a href="../README.md">積木入盒工作索引</a> · <a href="../progress/physical-ai-execution-plan.html">雙人進度圖</a></li></ul></details></aside></main></body></html>

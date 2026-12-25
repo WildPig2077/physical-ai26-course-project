@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WildPig2077 的檢查清單｜積木入盒</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: #f5f6f8; --card: #fff; --ink: #192b40; --muted: #516477; --border: #d9e1e7;
+  --k: #2754ae; --w: #a54c18; --b: #076b5a; --edge: #778798;
+}
+@media(prefers-color-scheme:dark){
+  :root{--paper:#101821;--card:#192532;--ink:#edf2fa;--muted:#b4c2d3;--border:#344353;
+    --k:#94baff;--w:#ffbc86;--b:#70d5ba;--edge:#8ba1b7}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Segoe UI","Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
+main{max-width:1120px;margin:auto;padding:0 32px 42px}
+a{color:var(--k);text-underline-offset:3px}
+a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--k);outline-offset:3px}
+h1,h2,h3,p{margin:0}
+nav,.links,.heading,.bar,.label,summary,footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+nav,.heading,.bar,footer{justify-content:space-between}
+nav{border-bottom:1px solid var(--border);padding:18px 0;font-size:14px}
+nav b{display:flex;align-items:center;gap:10px}
+.links{gap:4px 16px}
+.links a,footer a{text-decoration:none;color:var(--muted)}
+.links a:hover,footer a:hover{text-decoration:underline}
+.links [aria-current]{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--b);text-underline-offset:6px}
+.heading{margin:26px 0 20px;align-items:end}
+h1{font-size:clamp(25px,3vw,34px);line-height:1.3;letter-spacing:.01em}
+h2{font-size:21px;line-height:1.45}
+h3{font-size:16px}
+p,footer{color:var(--muted)}
+.heading p{margin-top:7px;max-width:740px;font-size:15px}
+.count{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.count b{font-size:21px;color:var(--ink)}
+[data-owner=k]{--accent:var(--k)}
+[data-owner=w]{--accent:var(--w)}
+[data-owner=b]{--accent:var(--b)}
+.key{display:inline-grid;place-items:center;color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,var(--card));font:bold 16px/1 "Segoe UI",sans-serif;width:30px;height:30px;border-radius:9px;flex:none}
+.gates{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:14px}
+.gates article{border-top:2px solid var(--border);padding-top:11px}
+.gates span{font-size:13px;margin-right:9px;color:var(--b);font-variant-numeric:tabular-nums}
+.gates p{margin-top:5px;font-size:14px}
+.bar{margin-top:28px;margin-bottom:12px}
+details{scroll-margin:16px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin:9px 0}
+summary{padding:15px 18px;list-style:none;cursor:pointer;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";font-size:20px;line-height:1;color:var(--muted)}
+details[open]>summary::after{content:"−"}
+summary small{font-size:13px;color:var(--muted)}
+summary .track{margin-left:auto}
+.track{font-size:13px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.detail{padding:0 18px 15px}
+.detail p{font-size:15px;margin-bottom:11px}
+.row{border-top:1px solid var(--border);padding:10px 0;display:flex;align-items:start;gap:9px}
+.row label{cursor:pointer;display:flex;gap:10px;align-items:start;flex:1}
+.row input{accent-color:var(--accent);width:17px;height:17px;margin:4px 0 0;flex:none}
+.row label span{flex:1;font-size:15px}
+.row label strong{font-weight:600}
+.row label em{font-style:normal;color:var(--muted);display:block;font-size:14px}
+code,.owner{font:600 13px/1.8 "Segoe UI",sans-serif;letter-spacing:.025em}
+code{color:var(--muted);margin-right:8px}
+.owner{color:var(--accent)}
+.row a,.detail>a{font-size:13px}
+.row a{flex:none}
+button{cursor:pointer;font:inherit;font-size:14px;color:var(--ink);padding:6px 10px;background:var(--card);border:1px solid var(--border);border-radius:7px}
+button:hover{border-color:var(--muted)}
+.note{font-size:14px;margin:10px 0}
+footer{margin-top:24px;border-top:1px solid var(--border);padding-top:15px;font-size:14px}
+@media(max-width:740px){
+  main{padding:0 16px 25px}
+  .gates{grid-template-columns:1fr;gap:11px}
+  .gates article{border-top-width:1px}
+  nav{padding:12px 0}.links{gap:6px 13px}
+  .heading{margin:20px 0 12px}
+  summary{padding:12px;gap:7px}
+  summary small{width:100%;order:3}
+  .detail{padding:0 12px 10px}
+  .row{flex-direction:column;gap:3px}
+  .row a{padding-left:27px}
+  .row input{width:20px;height:20px}
+  .row label{padding:3px 0;min-height:44px}
+  button{min-height:44px}
+}
+@media print{
+  :root{color-scheme:light}
+  nav,button,footer{display:none}
+  main{max-width:none;padding:0}
+  .row,summary,.gates{break-inside:avoid}
+  .row{padding:5px 0}
+}
+
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="專案文件"><b><svg width="62" height="23" viewBox="0 0 62 23" aria-hidden="true"><path fill="#239f80" fill-rule="evenodd" d="M0 21V3h19v18h-5v-6a4.5 4.5 0 0 0-9 0v6Z"/><circle cx="31" cy="12" r="9.5" fill="#4d85de"/><path d="M42 21 52 2l10 19Z" fill="#e26853"/></svg> 積木入盒 · 純 IL</b><div class="links"><a href="../README.md">工作索引</a><a href="physical-ai-execution-plan.html">雙人進度圖</a><a href="physical-ai-tasks-kamiting.html">KamiTing</a><a href="physical-ai-tasks-wildpig2077.html" aria-current="page">WildPig2077</a><a href="physical-ai-execution-explained.html">驗收說明</a></div></nav>
+<header class="heading">
+  <div><h1>WildPig2077 的檢查清單</h1><p>先確認 B 的情境切分，同時準備 C 的抓放策略。錄製追蹤通過後補 A 的整臂測試。先小批交接，再正式蒐集。</p></div>
+  <div class="count" aria-live="polite"><span id="scope">已核對細項</span>　<b id="counter"></b></div>
+</header>
+<h2 class="bar">三次交接</h2>
+<div class="gates">
+<article><h3><span>01</span>共用規格</h3><p>提供批次與嘗試格式，與 KamiTing 確認情境切分及驗收方法。</p></article>
+<article><h3><span>02</span>小批交接 · E</h3><p>T022、T040 通過後交 T023 樣本及 T025 重播證據，收 T029、T041 結論。</p></article>
+<article><h3><span>03</span>資料定版 · F</h3><p>T035 前共同確認 #35 欄位，交付資料版本、切分與覆蓋證據，待 KamiTing 讀回後凍結。</p></article>
+</div>
+<div class="bar"><h2>我的工作與交付</h2><button type="button" id="restore">還原預設勾選</button></div>
+<p class="note">勾選只供本頁試排，重新開啟會回到已合併且通過驗收的標記。各頁獨立，不同步 GitHub。</p>
+<details id="work-B" data-owner="w">
+<summary><span class="key">B</span><strong>資料蒐集系統</strong><small>主責</small><span class="track" data-count="work-B"></span></summary>
+<div class="detail">
+<h3>每筆示範都能追到原始嘗試</h3><p>我交付批次版本、情境切分及可追溯的示範索引，分開記錄失敗、中止、漏存與未採用原因。</p>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="3" autocomplete="off" checked>
+  <span><code>T003</code><strong>建立批次紀錄範本</strong> <em>每批可追溯程式、教師、物理、控制、資料版本、時間步長與輸出位置。</em></span></label><a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/31">PR #31 · 已合併</a>
+</div>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="4" autocomplete="off" checked>
+  <span><code>T004</code><strong>定義逐次紀錄</strong> <em>區分成功、失敗、中止、寫入與採用，建立唯一嘗試鍵及配對鍵。</em></span></label><a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/32">PR #32 · 已合併</a>
+</div>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="6" autocomplete="off">
+  <span><code>T006</code><strong>隔離測試情境</strong> <em>按三顆 XY、光照、指令與物理版本切分。實際範圍和數量留待 T032。</em></span></label><a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/33">PR #33 · 切分契約待驗收</a>
+</div>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="7" autocomplete="off">
+  <span><code>T007</code><strong>建立嘗試紀錄</strong> <em>每次嘗試只有一個識別碼，例外與重複結束可追查。</em></span></label>
+</div>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="8" autocomplete="off">
+  <span><code>T008</code><strong>串接重設與停止</strong> <em>分開自身失敗、其他環境牽連中斷及手動停止。</em></span></label>
+</div>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="9" autocomplete="off">
+  <span><code>T009</code><strong>記錄首筆有效影格</strong> <em>保留重設與跳過前五步後的實際位置、時間及有效影格數。</em></span></label>
+</div>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="10" autocomplete="off">
+  <span><code>T010</code><strong>核對寫入索引</strong> <em>只在保存成功後關聯資料集索引。</em></span></label>
+</div>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="11" autocomplete="off">
+  <span><code>T011</code><strong>處理末輪和例外</strong> <em>未完成回合不得跨到下一次重設。</em></span></label>
+</div>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="12" autocomplete="off">
+  <span><code>T012</code><strong>重算資料差額</strong> <em>核對嘗試、成功、寫入、採用四種數量與來源。</em></span></label>
+</div>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="13" autocomplete="off">
+  <span><code>T013</code><strong>雙環境驗收</strong> <em>一成一敗、交換成功者、牽連中斷、無影格與末輪等案例均可反查。</em></span></label>
+</div>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="14" autocomplete="off">
+  <span><code>T014</code><strong>交付追蹤操作方式</strong> <em>記錄命令、恢復方法及已驗證的環境數與錄製模式。</em></span></label>
+</div>
+<a href="../tasks.md#b-資料蒐集系統">完整驗收條件與檔案路徑 ↗</a>
+</div>
+</details>
+<details id="work-C" data-owner="w">
+<summary><span class="key">C</span><strong>教師最佳化</strong><small>主責</small><span class="track" data-count="work-C"></span></summary>
+<div class="detail">
+<h3>可重現的抓放策略與對照</h3><p>我先開發抓放策略。收到交接與量測結論後，再正式比較基準與改進，保留所有嘗試和重播結果。</p>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="30" autocomplete="off">
+  <span><code>T030</code><strong>取得教師基準</strong> <em>用相同開發情境測官方狀態機。不同教師分開記錄，計入失敗。</em></span></label>
+</div>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="31" autocomplete="off">
+  <span><code>T031</code><strong>改善一項操作</strong> <em>依對準、越過盒緣、放手或等待的證據調整，再做八維重播。</em></span></label>
+</div>
+<a href="../tasks.md#c-教師最佳化">完整驗收條件與檔案路徑 ↗</a>
+</div>
+</details>
+<details id="work-A" data-owner="w">
+<summary><span class="key">A</span><strong>工程環境與對齊</strong><small>支援 KamiTing</small><span class="track" data-count="work-A"></span></summary>
+<div class="detail">
+<h3>可重跑的環境與一致的時序</h3><p>我支援 KamiTing 的工程對齊，交付整臂接觸與夾持實測，供 T020 彙整。</p>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="19" autocomplete="off">
+  <span><code>T019</code><strong>驗證實際夾持</strong> <em>對照接觸、滑落、整臂搬運及堆疊，補足獨立夾具的限制。</em></span></label>
+</div>
+<a href="../tasks.md#a-工程環境與對齊">完整驗收條件與檔案路徑 ↗</a>
+</div>
+</details>
+<details id="work-E" data-owner="w">
+<summary><span class="key">E</span><strong>小批資料交接</strong><small>共同交付</small><span class="track" data-count="work-E"></span></summary>
+<div class="detail">
+<h3>一成一敗、八維重播與試訓</h3><p>我交一段成功示範和一筆失敗紀錄，連同初值與版本，並只用回讀的八維命令重播。 T022、T040 通過後交 T023。T024、T025、T041 並行，T026 先定容差再判讀。重播通過後接 D 的試訓，T029 和 T041 共同決定能否進入正式比較。</p>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="23" autocomplete="off">
+  <span><code>T023</code><strong>提供可追溯樣本</strong> <em>附初值、光照、指令、版本、索引及一成一敗的嘗試鍵。</em></span></label>
+</div>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="25" autocomplete="off">
+  <span><code>T025</code><strong>重現教師的動作</strong> <em>從對齊的起點執行七軸絕對角度與夾爪。不可額外補送教師速度。若 RMPflow 依賴額外速度，該示範僅供診斷。</em></span></label>
+</div>
+<a href="../tasks.md#e-小批資料交接">完整驗收條件與檔案路徑 ↗</a>
+</div>
+</details>
+<details id="work-F" data-owner="w">
+<summary><span class="key">F</span><strong>正式資料蒐集</strong><small>主責</small><span class="track" data-count="work-F"></span></summary>
+<div class="detail">
+<h3>凍結資料、切分與覆蓋證據</h3><p>我依開發案例決定取樣，檢查逐顆及聯合覆蓋。請 KamiTing 讀回後再凍結資料與切分。</p>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="32" autocomplete="off">
+  <span><code>T032</code><strong>確定位置與資料量</strong> <em>依可達性、視野、間距及小批成功分布決定網格和筆數。鎖定切分。</em></span></label>
+</div>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="33" autocomplete="off">
+  <span><code>T033</code><strong>實作隔離取樣</strong> <em>記錄目標位置、重抽次數、實際初值與間距。</em></span></label>
+</div>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="34" autocomplete="off">
+  <span><code>T034</code><strong>核對資料覆蓋</strong> <em>分列各顆網格、三顆聯合排列、篩選前後分布及保留集洩漏。</em></span></label>
+</div>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="35" autocomplete="off">
+  <span><code>T035</code><strong>分批正式錄製</strong> <em>依 #35 定案欄位分批保存，核對來源、回讀、重播與覆蓋。不同版本分開保存。</em></span></label>
+</div>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="36" autocomplete="off">
+  <span><code>T036</code><strong>凍結正式資料</strong> <em>確認學生端讀得回，交付資料版本、覆蓋、失敗與教師表現。</em></span></label>
+</div>
+<a href="../tasks.md#f-正式資料蒐集">完整驗收條件與檔案路徑 ↗</a>
+</div>
+</details>
+<details id="work-H" data-owner="w">
+<summary><span class="key">H</span><strong>正式評測與交付</strong><small>共同交付</small><span class="track" data-count="work-H"></span></summary>
+<div class="detail">
+<h3>配對評測、回歸與交付報告</h3><p>我提供配對教師軌跡，重跑最小流程，收齊評測與回歸證據後彙整交付。 T038 定版後做 T042–T043。只在雙方皆成功且量測完整的配對比較時間及流暢度。T044、T045 可並行，最後以 T046 彙整。</p>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="44" autocomplete="off">
+  <span><code>T044</code><strong>驗證可重跑性</strong> <em>依環境、資料、命令與版本重跑小批追蹤和交接流程。</em></span></label>
+</div>
+<div class="row" data-owner="w">
+  <label><input type="checkbox" value="46" autocomplete="off">
+  <span><code>T046</code><strong>交付里程碑摘要</strong> <em>彙整教師和學生的操作結果、位置泛化、剩餘限制及未決項。</em></span></label>
+</div>
+<a href="../tasks.md#h-正式評測與交付">完整驗收條件與檔案路徑 ↗</a>
+</div>
+</details>
+<p class="note">依作業 §5.4–5.8、§6.4 保留官方評測。本組驗證初始 XY 泛化，分列成功率、時間與流暢度。資料與控制由 <a href="https://github.com/WildPig2077/physical-ai26-course-project/issues/4">#4</a>、<a href="https://github.com/WildPig2077/physical-ai26-course-project/issues/23">#23</a> 依 <a href="https://github.com/WildPig2077/physical-ai26-course-project/issues/5">#5</a> 共同核對。</p>
+<footer><span>Physical AI · Toy Blocks Collection</span><div class="links"><a href="../README.md">工作索引</a><a href="physical-ai-tasks-wildpig2077.md">Markdown 版</a><a href="../tasks.md">驗收細項</a><a href="../validation-matrix.md">驗收矩陣</a></div></footer>
+</main>
+<script>
+const checks = [...document.querySelectorAll('input[type=checkbox]')];
+const panels = [...document.querySelectorAll('details')];
+function update() {
+  const count = checks.filter(c => c.checked).length;
+  const changed = checks.some(c => c.checked !== c.defaultChecked);
+  document.querySelector('#counter').textContent = count + ' / ' + checks.length;
+  document.querySelector('#scope').textContent = changed ? '本頁試勾' : '已核對細項';
+  for (const panel of panels) {
+    const all = panel.querySelectorAll('input').length;
+    const n = panel.querySelectorAll('input:checked').length;
+    document.querySelectorAll('[data-count="'+panel.id+'"]').forEach(el => {
+      el.textContent = (all === n ? '✓ ' : '') + n + ' / ' + all;
+    });
+  }
+}
+function defaults() {
+  for (const box of checks) box.checked = box.defaultChecked;
+  update();
+}
+document.addEventListener('change', update);
+document.querySelector('#restore').onclick = defaults;
+window.addEventListener('pageshow', defaults);
+defaults();
+function openWork(){
+  const panel = panels.find(p => '#'+p.id === location.hash);
+  if (panel) {
+    panel.open = true;
+    panel.scrollIntoView({block:'start'});
+    panel.querySelector('summary').focus({preventScroll:true});
+  }
+}
+window.addEventListener('hashchange',openWork);
+openWork();
+const opened = new Set();
+window.addEventListener('beforeprint', () => {
+  for (const p of panels) { if (p.open) opened.add(p); p.open = true; }
+});
+window.addEventListener('afterprint', () => {
+  for (const p of panels) p.open = opened.has(p);
+  opened.clear();
+});
+
+</script>
+</body>
+</html>
