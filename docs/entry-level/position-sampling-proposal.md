@@ -12,19 +12,21 @@
 | 藍色圓柱 | `(3.40, 0.80)` | `3.20–3.60` | `0.60–1.00` |
 | 紅色三角柱 | `(3.50, 0.90)` | `3.30–3.70` | `0.70–1.10` |
 
-當錄製中心沿用上表，三顆積木各自的 `pose_ranges` 都設為 `x=(-0.20, 0.20)`、`y=(-0.20, 0.20)`、`z=(0.0, 0.0)`，單位為 m。自主試錄使用 `HCIS-ToyBlocksCollection-BridgeCompound-SingleArm-v0` 的獨立設定，沿用初始 Z `0.45 m`、各顆朝向及盒子位置。光照與指令沿用同一控制條件進行比較。以同一任務版本測試中心與邊界，讀回 reset 時的實際局部座標。[BridgeCompound 設定](../../packages/simulator/src/simulator/tasks/toy_blocks_collection/bridge_compound_env_cfg.py) · [工程對齊規格](engineering-alignment.md)
+當錄製中心沿用上表，三顆積木各自的 `pose_ranges` 都設為 `x=(-0.20, 0.20)`、`y=(-0.20, 0.20)`、`z=(0.0, 0.0)`，單位為 m。T032 若採用此候選設定進行自主試錄，使用 `HCIS-ToyBlocksCollection-BridgeCompound-SingleArm-v0` 的獨立設定，沿用初始 Z `0.45 m`、各顆朝向及盒子位置。光照與指令沿用同一控制條件進行比較。以同一任務版本測試中心與邊界，讀回 reset 時的實際局部座標。[BridgeCompound 設定](../../packages/simulator/src/simulator/tasks/toy_blocks_collection/bridge_compound_env_cfg.py) · [工程對齊規格](engineering-alignment.md)
 
 官方公開評測以各自的中心沿 X、Y 各抽 ±3 cm。與上表比較，藍色公開區完整落在候選區內，綠色公開 X 上界 `3.48 m` 超出候選上界 `0.03 m`，紅色公開 Y 下界 `0.69 m` 超出候選下界 `0.01 m`。公開評測沿用原版，成績獨立回報。[官方公開評測設定](../../eval/toy_blocks_collection_eval.py) · [實驗流程 §2.1](experiment-protocol.md)
 
-## 2. 候選場景採用條件
+## 2. T032 複驗計畫
 
-| 項目 | 官方程式行為或本組依據 | 本組要做的事與驗證方式 |
+下列案例供 T032 驗證篩選規則，使用同一 BridgeCompound 任務與資產版本，並留在開發／複驗用途。這些位置是刻意選取的對照案例，結果只用於判斷篩選規則能否辨識問題。全候選區的失敗率需另按適合估計比例的方式取樣。[KamiTing 的複驗建議](https://github.com/WildPig2077/physical-ai26-course-project/pull/33#issuecomment-8066052637)
+
+| 複驗順序 | 既有實驗依據 | T032 驗證方式 |
 |---|---|---|
-| 初篩與拒絕 | 最小根節點 XY 間距為 `0.08 m`，預設最多重抽五次，超限時原程式仍採用最後一組。 | 保留根節點初篩，記錄重抽與最終間距。不合格的候選留拒絕原因。實際幾何、無操作沉降及支撐依切分契約確認。 |
-| 區域修訂 | 審查在靠盒處觀察到未操作即入盒，在交換排列時觀察到不同碰撞結果。 | 檢查中心、邊界、角落及靠盒案例，依一致的場景有效性規則排除初始已入盒、沉降入盒、穿插及缺乏支撐。若以不可達為由縮區，另留與當前教師成敗無關的證據。 |
-| 視野與抓放 | 官方覆蓋工具讀取首筆錄製影格。手臂可達性、視野與夾爪空間也會影響抓放。 | 分開記錄前視及腕部相機可見性。在有效場景另測教師的靠近、夾取、搬運、放手與穩定入盒，保留碰盒、夾空與逾時的案例與紀錄。 |
+| 1. 綠塊靠盒緣 | §3 的 `(3.11, 0.80) m` 案例出現起初在盒外、未操作即入盒。 | 用同表中起始已入盒、沉降後仍在盒外的案例作對照。重設後逐步記錄單顆入盒旗標及步號，確認能分出初始入盒、無操作沉降入盒與全程在盒外。第 30 個物理步是既有觀察點，正式觀察窗由 T032 決定。 |
+| 2. 紅藍、綠藍互換 | §3 的紅藍 90 mm、綠藍 85 mm 對照，各自在保持 Root 距離時出現不同接觸結果。 | 依原審查的排列互換位置，保持高度、朝向與 Root 距離。記錄接觸點、最小分離距離及穿入結果，確認篩選能辨識兩種排列。 |
+| 3. 補查候選區 | §1 的 ±20 cm 仍是候選範圍。 | 補查中心、邊界、角落的桌面支撐、盒子干涉、前視及腕部可見性與可達性，再決定正式範圍。保留物理無效與教師失敗的不同原因，縮區依據按 T006。 |
 
-初始場景有效性依[切分契約 §4](split-contract.md#4-初始場景有效性)。實際碰撞幾何及沉降讀值供有效性查核。覆蓋用 Root 的首筆有效影格，評測配對用實際 reset。視覺與抓取標籤另依 Ground Truth 規格。正式幾何判準、沉降條件與區間由 T032 決定。[重設程式](../../packages/simulator/src/simulator/utils/domain_randomization.py) · [Ground Truth #35](https://github.com/WildPig2077/physical-ai26-course-project/issues/35)
+正式幾何判準、沉降觀察窗、取樣區、網格及數量由 T032 記入 `position-protocol.md`。取樣、幾何篩選與重抽由 T033 實作，覆蓋與洩漏檢查由 T034 實作。教師策略與完整抓放比較依 #4，Ground Truth 錄製與標籤驗收依 #35。[切分契約 §4–5](split-contract.md#4-初始場景有效性) · [任務清單](tasks.md) · [教師策略 #4](https://github.com/WildPig2077/physical-ai26-course-project/issues/4) · [Ground Truth #35](https://github.com/WildPig2077/physical-ai26-course-project/issues/35)
 
 ## 3. 審查實測與離線試算
 
@@ -54,4 +56,4 @@
 | [位置覆蓋](../../tests/test_object_position_coverage.py) | 首筆影格的單顆網格、邊界與越界統計。 |
 | [Rollout 比對](../../tests/test_rollout_comparison.py) | Rollout 初值與訓練覆蓋比對、中止回合的計數。 |
 | [錄製緩衝區](../../tests/test_episode_buffers.py) | 多環境保存順序、失敗回合丟棄與資料回讀。 |
-| [入盒判定](../../tests/test_toy_blocks_success.py)與[橋形碰撞](../../tests/test_bridge_collision.py) | 入盒判定邊界與橋形靜態碰撞幾何。實際接觸和抓放依本提案第 2 節在 Isaac Sim 驗證。 |
+| [入盒判定](../../tests/test_toy_blocks_success.py)與[橋形碰撞](../../tests/test_bridge_collision.py) | 入盒判定邊界與橋形靜態碰撞幾何。實際接觸由 T032 複驗，完整抓放比較由教師任務處理。 |
