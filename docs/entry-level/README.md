@@ -34,7 +34,7 @@ HTML 請在本機用瀏覽器開啟。試勾只在當頁有效，重新整理會
 
 - **執行環境與版本**　[本機盤點 T001](execution-readiness.md) · [整合與回歸 T002](integration-matrix.md)
 - **文件驗證**　[批次範本 T003](t003-manifest-validation.md) · [逐次紀錄 T004](t004-contract-validation.md)
-- **模擬診斷**　[入盒與保存](toy-blocks-success.md) · [橋形碰撞](bridge-collision.md) · [關節阻尼](damping-replay.md) · [RMPflow 避牆與抓放](rmpflow-wall-test.md)
+- **模擬診斷**　[入盒與保存](toy-blocks-success.md) · [橋形碰撞](bridge-collision.md) · [關節阻尼](damping-replay.md) · [RMPflow 避牆與抓放](rmpflow-wall-test.md) · [右指碰盒與五組起點](rmpflow-box-contact.md)
 
 ## 本組教學頁
 
