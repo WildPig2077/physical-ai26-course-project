@@ -26,6 +26,49 @@
 - 控制 60 Hz、兩相機各 30 Hz。保持開爪，步 44 到 68 將 J6、J7 目標從預設值線性增加 15°、12°，其後保持。步後讀 RGB、實例 ID、光軸深度和當下相機位姿。以 ID 對場景路徑辨識積木，光學軸依序向右、下、前。
 - 從可見網格納入一次尺度。以齊次直行向量計算 `p_C = inverse(T_E_C) · T_E_R · T_R_O · p_O`。用拍攝時內參 K 投影正深度點，像素中心採 (u + 0.5, v + 0.5)。以三角面最前交點對照深度，不能直接用幾何原點的深度代表表面。
 
+## 重跑四張疊圖與十二組量測
+
+從包含本頁及兩支診斷腳本的儲存庫根目錄執行。先選擇重算原始檔或重新擷取，再跑同一支量測腳本。輸出目錄須為新路徑，避免覆寫舊證據。以下只檢查步 126 的四個視角，其他步的負對照另列。
+
+### 選擇輸入
+
+**重算原始檔。** 原始場景版本 `97743cc`。登入有倉庫讀取權限的 GitHub 帳號，下載 [gt35-step126-97743cc.zip](https://github.com/WildPig2077/physical-ai26-course-project/releases/download/gt35-projection-97743cc/gt35-step126-97743cc.zip)。交接包含四組原始 PNG、NPZ、實例對照 JSON，以及兩組逐步紀錄與去除本機路徑的 manifest。原始資料放在[預發行附件](https://github.com/WildPig2077/physical-ai26-course-project/releases/tag/gt35-projection-97743cc)，重算腳本請用本 PR 的版本。將 ZIP 放在儲存庫根目錄，先核對 SHA-256，再解壓到本機。
+
+```text
+978615662de8b51a267513e6ba82b4a6049fe75b9b2ea244944f1618d547acd7
+```
+
+```bash
+python -m zipfile -e gt35-step126-97743cc.zip outputs/entry-level/gt35-reference
+```
+
+**重新擷取。** 沒有交接包也可以從頭跑。使用[模擬器環境](../../getting_started.md)，確認載入本分支的 simulator、Isaac Lab、LeIsaac 和 Isaac Sim 5.1.0，且可讀取官方 Franka 資產。下列是本組 Windows 單 GPU 實測參數。Linux 依安裝環境省略整個 `--kit_args` 參數。
+
+```bash
+python scripts/diagnostics/capture_block_projection.py --headless --device cuda:0 --out outputs/entry-level/gt35-run/raw "--kit_args=--/app/vulkan=false --d3d12 --/renderer/multiGpu/enabled=false"
+```
+
+[擷取腳本](../../../scripts/diagnostics/capture_block_projection.py) 開啟相機，兩台均設 `update_latest_camera_pose=True`、`data_types=["rgb", "distance_to_image_plane", "instance_id_segmentation_fast"]`、`colorize_instance_id_segmentation=False`。成功時印出 `Completed 4 views`。核對 `raw/` 下 `{table,yaw}-126-{front,wrist}` 四組各有下列三個檔案，不能只看程序結束碼。
+
+| 檔案 | 用來核對的內容 |
+|---|---|
+| PNG | 640 × 480 原始 RGB |
+| NPZ | `K`（px）、`pose`（相機光學座標系）、`obj`（綠、藍、紅及盒子 Root），位姿為 XYZ（m）與 wxyz。`z` 為光軸深度（m），`mask` 為原始實例 ID，另有 `step`、`frame`。新擷取另存 `stamp`（模擬 s），原始包從同擺位逐步 JSON 查時間 |
+| JSON | 本次擷取的實例 ID 與場景路徑對照。每次重跑都按路徑辨識積木，不沿用前次整數 ID |
+
+### 離線計算
+
+使用獨立 Python 3.11 環境。本機驗過 NumPy 1.26.0、SciPy 1.15.3、OpenCV 4.11.0、Pillow 11.3.0、usd-core 26.11。下列套件僅供離線診斷，避免在模擬器環境另外安裝 USD。若使用新擷取，把 `--raw` 改為 `outputs/entry-level/gt35-run/raw`，並指定不同的輸出目錄。
+
+```bash
+python -m pip install numpy==1.26.0 scipy==1.15.3 opencv-python-headless==4.11.0.86 Pillow==11.3.0 usd-core==26.11
+python scripts/diagnostics/check_block_projection.py --raw outputs/entry-level/gt35-reference/raw --out outputs/entry-level/gt35-reference/check
+```
+
+[量測腳本](../../../scripts/diagnostics/check_block_projection.py) 核對資產雜湊後，輸出四張同名疊圖及 `metrics.json`。逐一比對下表的 `rgb_centroid_px`、`valid_depth`、`depth_p95_um`，另查每顆的 `iou` 和每組的 `delta_mm`。本腳本針對三顆完整入鏡、可由固定色相分離的校準畫面，不處理一般遮擋。
+
+**本機複驗。** 原始包解壓重算的四張疊圖與本頁 PNG 逐位元相同。另用 Isaac Sim 重新擷取，四個視角均為第 64 幀。按物件路徑對應後，12 組遮罩逐像素相同，IoU 皆為 1.000，有效點數及深度 P95 一致。兩次 RGB 形心誤差之差取絕對值，12 組最大為 0.016 px（四捨五入）。不同字型與重新渲染可能改變圖檔，以上數字不作正式驗收門檻。
+
 ## 量測結果與限制
 
 每格依序為**綠、藍、紅**。下列數字來自上圖對應的原始 640 × 480 影格，僅描述本次結果，正式容差另由小批資料校準。
