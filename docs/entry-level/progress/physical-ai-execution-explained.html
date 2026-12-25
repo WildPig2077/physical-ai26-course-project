@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="讀懂純 IL 積木入盒的 46 項任務：追蹤、工程驗收、八維重播、教師資料與學生評測。">
+<meta name="description" content="讀懂純 IL 積木入盒的八項工作：追蹤、工程驗收、八維重播、教師資料與學生評測。">
 <title>從一筆示範，到可信的 IL 結果｜Physical AI 執行規劃</title>
 <style>
 :root{color-scheme:dark;--paper:#12131d;--surface:#1c1e2e;--ink:#f0edf9;--muted:#b5b5cc;--accent:#b6a0ff;--warning:#ffbd8b;--warn:var(--warning);--line:color-mix(in srgb,var(--ink) 20%,var(--paper));--soft:color-mix(in srgb,var(--accent) 10%,var(--surface));--panel:color-mix(in srgb,var(--ink) 6%,var(--surface));--notice:color-mix(in srgb,var(--warning) 10%,var(--surface));--radius:18px}
@@ -20,34 +20,33 @@
 <body>
 <a class="skip" href="#main">跳至主要內容</a>
 <header class="hero">
-<div class="topline"><p class="eyebrow">Physical AI · Execution Field Guide</p><span class="state">規劃說明 · 尚未執行任務</span></div>
+<div class="topline"><p class="eyebrow">Physical AI · Execution Field Guide</p><span class="state">本組分工與驗收</span></div>
 <h1>從一筆示範，<br>到<span>可信的 IL 結果。</span></h1>
 <p class="lead">讓 Franka 把三顆積木放進盒子只是終點。這份計畫先回答：資料有沒有留下、兩端條件是否一致、教師動作能否重播，最後才比較學生在未見位置的表現。</p>
 <div class="objects" aria-label="綠色橋形、藍色圓柱、紅色三角柱"><span class="object bridge"></span><span class="object cylinder"></span><span class="object triangle"></span><small>純模仿學習 IL · 泛化軸：三顆積木的初始 XY</small></div>
-<div class="stats"><div class="stat"><strong>46</strong><span>待執行任務</span></div><div class="stat"><strong>5</strong><span>可分階段驗收的故事</span></div><div class="stat"><strong>14</strong><span>首個 MVP 的任務數</span></div><div class="stat"><strong>8</strong><span>附前置條件的平行項目</span></div></div>
+<div class="stats"><div class="stat"><strong>8</strong><span>主要工作</span></div><div class="stat"><strong>4</strong><span>可同步準備</span></div><div class="stat"><strong>3</strong><span>雙方交接點</span></div><div class="stat"><strong>5</strong><span>驗收主題</span></div></div>
 </header>
 <main id="main">
-<nav aria-label="文件章節"><a href="#route">執行路線</a><a href="#stories">五個故事</a><a href="#handoff">分工與平行安排</a><a href="#measure">怎樣比較</a><a href="#start">從哪裡開始</a></nav>
+<nav aria-label="文件章節"><a href="#route">執行路線</a><a href="#stories">五項驗收</a><a href="#handoff">三次交接</a><a href="#measure">怎樣比較</a><a href="#start">從哪裡開始</a></nav>
 <section id="route">
 <div class="section-head"><span class="section-no">01 /</span><h2>先看整條路，再開始第一步</h2></div>
-<p class="intro">46 項任務分成準備、共用規則、五個故事和收尾。每一階段都留下下一階段可用的證據；任務數表示工作分解，沒有估算工時，也不表示完成比例。</p>
-<div class="route" aria-label="依賴順序，共八個階段">
-<a href="#foundation"><span class="tag">01 · T001–T003</span><b>確認環境與版本</b><small>Setup · 3 項</small></a>
-<a href="#foundation"><span class="tag">02 · T004–T006</span><b>定義紀錄與切分</b><small>Foundation · 3 項</small></a>
-<a class="mvp" href="#us1"><span class="tag">03 · T007–T014</span><b>追到每次嘗試</b><small>US1 · 8 項 · MVP 邊界</small></a>
-<a href="#us2"><span class="tag">04 · T015–T022</span><b>定位工程差異</b><small>US2 · 8 項</small></a>
-<a href="#us3"><span class="tag">05 · T023–T029</span><b>跑通最小交接</b><small>US3 · 7 項</small></a>
-<a href="#us4"><span class="tag">06 · T030–T036</span><b>凍結正式資料</b><small>US4 · 7 項</small></a>
-<a href="#us5"><span class="tag">07 · T037–T043</span><b>比較學生表現</b><small>US5 · 7 項</small></a>
-<a href="#start"><span class="tag">08 · T044–T046</span><b>整合重跑與交付</b><small>Polish · 3 項</small></a>
+<p class="intro">A–D 可以並行準備。選取工作查看雙人進度圖的對應細項，US1–US5 保留為驗收主題。</p>
+<div class="route" aria-label="八項主要工作">
+<a href="physical-ai-execution-plan.html#work-A"><span class="tag">A · KamiTing</span><b>工程環境與對齊</b><small>可重跑的環境與一致的時序</small></a>
+<a href="physical-ai-execution-plan.html#work-B"><span class="tag">B · WildPig2077</span><b>資料蒐集系統</b><small>每筆示範都能追到原始嘗試</small></a>
+<a href="physical-ai-execution-plan.html#work-C"><span class="tag">C · WildPig2077</span><b>教師最佳化</b><small>可重現的抓放策略與對照</small></a>
+<a href="physical-ai-execution-plan.html#work-D"><span class="tag">D · KamiTing</span><b>學生模型開發</b><small>能讀取示範並輸出八維動作</small></a>
+<a href="physical-ai-execution-plan.html#work-E"><span class="tag">E · 雙方</span><b>小批資料交接</b><small>一成一敗、八維重播與試訓</small></a>
+<a href="physical-ai-execution-plan.html#work-F"><span class="tag">F · WildPig2077</span><b>正式資料蒐集</b><small>凍結資料、切分與覆蓋證據</small></a>
+<a href="physical-ai-execution-plan.html#work-G"><span class="tag">G · KamiTing</span><b>學生訓練與最佳化</b><small>固定資料的基準與單項改進</small></a>
+<a href="physical-ai-execution-plan.html#work-H"><span class="tag">H · 雙方</span><b>正式評測與交付</b><small>配對評測、回歸與交付報告</small></a>
 </div>
-<p class="route-note">閱讀順序：上排由左至右，再讀下排。編號按主題分組。T004–T006 後即可試算 T039，T029 與 T041 通過後才開始 T030。</p>
-<div class="callout"><strong>先做 T001–T014。</strong> 這個 MVP 的價值是：即使某次操作失敗，也知道它在哪個步驟結束、是否寫入、為什麼被排除。完成 MVP 後，仍要通過工程與物理驗收，才能擴大正式資料與訓練。</div>
+<p class="route-note">E 先交小樣本，再用 D 的介面試訓。C 可先開發，正式比較等 E 驗收。F 資料定版後做 G，模型定版後進入 H。</p>
 </section>
 <section id="stories">
-<div class="section-head"><span class="section-no">02 /</span><h2>每個故事，都有一個清楚的出口</h2></div>
-<p class="intro">US 是使用者故事的代號；P1、P2、P3 表示規劃優先序。下列故事依執行規劃整理，具有實際交接依賴；下列為驗收順序，可平行的開發窗口與主責見第 03 節。</p>
-<div class="foundation" id="foundation"><h3>開始故事前：先完成六項共用準備</h3><div class="foundation-grid"><p><b>T001–T003 · 知道在哪裡跑</b>核對本機環境與採用 PR 版本；每批留下模擬、控制、教師和資料版本。</p><p><b>T004–T005 · 知道怎樣記</b>定義嘗試、結束、寫入與採用的意義，並列出驗收場景及未決門檻。</p><p><b>T006 · 知道哪些不能偷看</b>定義訓練、開發、保留情境；保存清單與雜湊，避免選模或補採時洩漏。</p></div></div>
+<div class="section-head"><span class="section-no">02 /</span><h2>五項驗收各自要證明什麼</h2></div>
+<p class="intro">US 編號對應驗收矩陣。P1、P2、P3 表示原規劃優先序。交接與主責見第 03 節。</p>
+<div class="foundation" id="foundation"><h3>共用規格與版本</h3><div class="foundation-grid"><p><b>T001–T003 · 知道在哪裡跑</b>核對本機環境與採用 PR 版本；每批留下模擬、控制、教師和資料版本。</p><p><b>T004–T005 · 知道怎樣記</b>定義嘗試、結束、寫入與採用的意義，並列出驗收場景及未決門檻。</p><p><b>T006 · 知道哪些不能偷看</b>定義訓練、開發、保留情境；保存清單與雜湊，避免選模或補採時洩漏。</p></div></div>
 <article class="story" id="us1"><div class="story-head"><span class="story-index">US1</span><div><h3>資料少了，先知道少在哪裡</h3><span class="pill">P1 · #18 · 追蹤 MVP</span></div><span class="task-range">T007–T014 / 8 項</span></div><p class="story-deck">只看成功資料集，分不清「沒抽到這個位置」與「試了很多次但沒留下來」。因此先把每次嘗試接到實際寫入索引，再分析覆蓋與成敗。</p><div class="story-grid"><div><h4>要做什麼</h4><p>從 reset、首筆有效影格到結束與匯出，保存每個環境的來源、終止原因、成功、寫入與採用狀態。</p></div><div><h4>怎樣才通過</h4><p>兩環境一成一敗、交換成功者、牽連中斷、零影格、末輪與停止都能解釋；沒有漏存、重複或跨環境串接。</p></div></div><details><summary>看實作重點與下游依賴</summary><p>新增 attempt log，串起 generate、Recorder 和 episode buffer，再做摘要工具與小批驗收。<code>run_id + round_id + env_id</code> 唯一辨識一次嘗試；資料索引只在實際保存成功後關聯。這是 US2–US5 的共用觀測基礎。</p></details></article>
 <article class="story" id="us2"><div class="story-head"><span class="story-index">US2</span><div><h3>同一個動作，兩端為何不同？</h3><span class="pill">P1 · #2 #3 #6 #17 #19</span></div><span class="task-range">T015–T022 / 8 項</span></div><p class="story-deck">先固定初值和命令，排除模型與策略差異，再查成功判定、阻尼、影像時序、reset 穿透與實際抓放接觸。</p><div class="story-grid"><div><h4>要做什麼</h4><p>分開執行五組診斷，找出首次分歧；只對可重現且已定位的問題做最小修正，再跑回歸。</p></div><div><h4>怎樣才通過</h4><p>幾何邊界、有效控制參數、雙相機逐步表和原版／候選接觸都有版本化證據，正式採用的物理與控制條件可說明。</p></div></div><details><summary>看最容易混淆的兩件事</summary><p>移動時零碰牆，不能證明 reset 沒穿透；獨立夾具測到合理接觸，也不能代替整臂搬運與盒內堆疊驗收。<span class="gate">未驗收的批次維持診斷用途。</span> T015–T019 的入口開發可平行，GPU 實驗需循序或隔離資源。</p></details></article>
 <article class="story" id="us3"><div class="story-head"><span class="story-index">US3</span><div><h3>教師做得到，資料也要重播得出來</h3><span class="pill">P2 · #4 → #23 · 最小交接</span></div><span class="task-range">T023–T029 / 7 項</span></div><p class="story-deck">先交一段成功示範與一筆失敗紀錄。學生端從資料回讀，僅透過官方八維動作介面重播，再跑短訓練和 checkpoint rollout。</p><div class="story-grid"><div><h4>要做什麼</h4><p>核對雙影像、九維關節狀態、八維動作、文字、索引及初值；依事先選定容差比較原教師與回讀重播。</p></div><div><h4>怎樣才通過</h4><p>來源唯一、時間對齊、八維重播可驗收，短訓練 checkpoint 能載入並輸出正確維度；流程跑通與任務學會分別記錄。</p></div></div><details><summary>為什麼 RMPflow 還只是候選教師？</summary><p>候選控制模式可能額外送出七軸速度目標，官方八維動作只含七軸絕對角度和夾爪。<span class="gate">另存速度不能證明學生可重現。</span> 若缺速度便無法重播，該批只作診斷。原規劃引用的七輪一次入盒是探索紀錄，不能當穩定泛化的證據。</p></details></article>
@@ -56,15 +55,13 @@
 <div class="parallel"><p><b>8 個可平行項目，分成三組。</b> T015–T019：五個診斷入口。T024–T025：回讀檢查與八維重播。T039：共用規則確認後，與 T007–T014 平行試算指標。共用程式整合及正式評測仍按依賴順序執行。</p></div>
 </section>
 <section id="handoff"><div class="section-head"><span class="section-no">03 /</span><h2>誰負責什麼，哪些可以同時開始</h2></div>
-<p class="intro">依 tasks.md 的 46 項任務指定單一主責；這是本次分工建議，任務均尚未執行。沿用既有角色：WildPig2077 負責教師與資料，KamiTing 負責工程、學生與評測。協作者提供證據或複核，由主責整合交付。</p>
+<p class="intro">A、D、G 由 KamiTing 主責。B、C、F 由 WildPig2077 主責，另支援 A 的 T019。E、H 共同交付。</p>
 <div class="owner-grid"><article><p class="eyebrow">WildPig2077 · #4</p><h3>教師、追蹤與資料交付</h3><p>主責錄製鏈、教師行為、位置分布、資料品質與教師對照；交出能追溯、讀回及重播的資料。</p></article><article><p class="eyebrow">KamiTing · #23</p><h3>工程、學生與評測交付</h3><p>主責工程對齊、交接驗收、IL 訓練、量測及結果分析；交出可重跑的設定與評測證據。</p></article></div>
-<div class="footlinks"><a href="physical-ai-execution-plan.html">總覽與平行依賴圖 ↗</a><a href="physical-ai-tasks-wildpig2077.html">WildPig2077 個人清單 ↗</a><a href="physical-ai-tasks-kamiting.html">KamiTing 個人清單 ↗</a></div>
-<h3 class="subhead">可平行推進的四個工作窗口</h3><div class="work-windows"><article><h4>準備期｜兩邊同時盤點</h4><p>WildPig2077：T003 manifest 範本。KamiTing：T001–T002 環境與版本盤點。Setup 完成後共同對齊 T004–T006；共同確認後，WildPig2077 做 T007–T014，KamiTing 同步做 T039。</p></article><article><h4>工程期｜接觸與控制診斷分開</h4><p>US1 通過後，WildPig2077 做 T019，KamiTing 做 T015–T018。入口與證據檔分開；共用 GPU 的模擬排時段執行，最後在 T020 匯總。T014 和 T039 完成後，KamiTing 另接 T040 的兩端日誌。</p></article><article><h4>交接期｜讀回與重播同時做</h4><p>T022 與 T040 完成後交 T023。WildPig2077 做 T025 重播，KamiTing 做 T024 回讀，另用 T041 驗證量測。回讀與重播完成，再由 T026 驗收；T027–T028 仍依序執行。</p></article><article><h4>資料期｜比較教師並準備 IL 設定</h4><p>T029 與 T041 都通過後，WildPig2077 依序做 T030–T036，KamiTing 準備 IL 設定草稿。T036 資料定版後才做 T037–T038。</p></article></div>
-<h3 class="subhead">46 項任務的主責對照</h3><div class="table-wrap"><table class="ownership"><caption>每項任務只有一位主責；編號與驗收要求仍以 tasks.md 為準。</caption><thead><tr><th scope="col">任務</th><th scope="col">主責</th><th scope="col">工作包</th><th scope="col">交付與必要前置</th></tr></thead><tbody><tr><td>T001–T002</td><td>KamiTing</td><td>本機環境與 PR 整合盤點</td><td>環境版本、採用差異、回歸指令；與 T003 同時整理。</td></tr><tr><td>T003–T004</td><td>WildPig2077</td><td>批次 manifest 與嘗試紀錄契約</td><td>版本範本、唯一鍵、結束／寫入／採用語意；T004 與 T005–T006 對齊。</td></tr><tr><td>T005</td><td>KamiTing</td><td>共用驗收矩陣</td><td>固定命令、必跑場景、未決門檻與停止條件；WildPig2077 複核資料端條件。</td></tr><tr><td>T006</td><td>WildPig2077</td><td>情境與切分契約</td><td>train/dev/holdout、實際初值與雜湊規則；KamiTing 複核評測隔離。</td></tr><tr><td>T007–T014</td><td>WildPig2077</td><td>追蹤 MVP 與資料蒐集生命週期</td><td>獨自整合 attempt log、generate、Recorder、buffer、摘要及例外驗收，避免兩人同改錄製鏈。</td></tr><tr><td>T015–T018</td><td>KamiTing</td><td>成功判定、控制、影像、reset 診斷</td><td>US1 後依 [P] 開發四個獨立入口與證據；可與 T019 同步。</td></tr><tr><td>T019</td><td>WildPig2077</td><td>整臂抓放與接觸診斷</td><td>US1 後比較原版／候選物理，交碰撞、滑落、搬運與堆疊證據。</td></tr><tr><td>T020–T022</td><td>KamiTing</td><td>工程彙整、最小修正與回歸</td><td>收齊 T015–T019 後定位差異；WildPig2077 提供教師端證據，通過才放行交接。</td></tr><tr><td>T023</td><td>WildPig2077</td><td>最小交接包</td><td>T022 工程驗收與 T040 日誌整合完成後，交成功示範、失敗紀錄、初值、版本、索引與軌跡。</td></tr><tr><td>T024</td><td>KamiTing</td><td>資料回讀檢查</td><td>T023 後驗雙影像、九維狀態、八維動作與來源；和 T025 平行。</td></tr><tr><td>T025</td><td>WildPig2077</td><td>八維重播入口</td><td>T023 後用實際回讀動作重播並交證據；和 T024 平行。</td></tr><tr><td>T026–T029</td><td>KamiTing</td><td>交接驗收、短訓練與 checkpoint rollout</td><td>先定容差再比較重播，通過後短訓練與載入；WildPig2077 確認交接結論。</td></tr><tr><td>T030–T036</td><td>WildPig2077</td><td>教師改進、位置規格與正式資料</td><td>T029 與 T041 都通過後，先比較教師基準與單項改進，再取樣、檢查覆蓋並凍結資料。KamiTing 確認可讀回。</td></tr><tr><td>T037–T038</td><td>KamiTing</td><td>正式 IL 規格、基準與單項改進</td><td>須等 US4 資料凍結；之前只準備設定草稿與資源估算，不產正式訓練成績。</td></tr><tr><td>T039</td><td>KamiTing</td><td>成功率、時間與配對分析模組</td><td>T004–T006 確認後用合成紀錄試算，與 WildPig2077 的 T007–T014 平行。</td></tr><tr><td>T040–T041</td><td>KamiTing</td><td>量測日誌整合與算法驗收</td><td>T014、T039 完成後協調錄製程式的修改時段，接上 T040。T023 後用樣本與對照案例驗證 T041，通過才開始 T030。</td></tr><tr><td>T042–T043</td><td>KamiTing</td><td>公開／保留評測與結果分析</td><td>模型及量測定版後執行；WildPig2077 提供同 case/repeat 的教師對照軌跡。</td></tr><tr><td>T044</td><td>WildPig2077</td><td>端到端重跑與交付指南</td><td>US5 後整理重跑命令、資料與 checkpoint 位置；KamiTing 提供學生端命令及證據。</td></tr><tr><td>T045</td><td>KamiTing</td><td>整合回歸與文件檢查</td><td>依整合矩陣檢查既有回歸、版本與連結，列失敗和未驗證項。</td></tr><tr><td>T046</td><td>WildPig2077</td><td>里程碑與最終交付摘要</td><td>收齊交付證據後回填 M0–M5；KamiTing 複核學生與評測結果。</td></tr></tbody></table></div>
-<h3 class="subhead">只在必要的交接點會合</h3><ol class="sync-points"><li><strong>共用規則：</strong>T004–T006 一次對齊識別鍵、資料欄位、切分及驗收語意；修改契約由兩人確認版本。</li><li><strong>工程與小樣本：</strong>T022 工程驗收與 T040 日誌整合完成後才交 T023；T024、T025 的證據在 T026 匯合，之後才跑短訓練。</li><li><strong>正式資料與訓練：</strong>T036 凍結教師、物理、控制、資料與切分；KamiTing 確認可讀回後才開始正式 IL。</li><li><strong>量測與正式評測：</strong>T041 在教師基準 T030 前確定計時、成功率分母與流暢度算法；T042 使用定版模型和相同實際情境。教師對照由 WildPig2077 提供，結果由 KamiTing 彙整。</li></ol>
+<div class="footlinks"><a href="../README.md">工作索引</a><a href="physical-ai-execution-plan.html">總覽與平行依賴圖 ↗</a><a href="physical-ai-tasks-wildpig2077.html">WildPig2077 個人清單 ↗</a><a href="physical-ai-tasks-kamiting.html">KamiTing 個人清單 ↗</a></div>
+<h3 class="subhead">三次交接</h3><ol class="sync-points"><li><strong>共用規格　</strong>核對批次版本、逐次紀錄、驗收條件與情境切分（T003–T006）。確認後，錄製追蹤與指標試算可並行。</li><li><strong>小批交接 · E　</strong>交一段成功示範和一筆失敗紀錄。確認八維重播、試訓與量測（T029、T041）後才正式比較教師。</li><li><strong>資料定版 · F　</strong>教師與取樣版本確定後分批錄製。雙方核對可讀性、覆蓋與切分（T036），再開始 G 的正式訓練。</li></ol>
 <div class="callout"><strong>以檔案責任邊界降低互等。</strong> WildPig2077 主責錄製鏈的日常修改；KamiTing 在 T021 或 T040 需修改 generate／Recorder 時，先約定整合窗口，完成回歸後交回。scripts/rollout.py 由 KamiTing 整合。共同文件由表列主責寫入，另一人提供複核意見。相同 GPU 的模擬與訓練依資源排程。</div>
 <div class="format-strip"><strong>共用介面：</strong>雙相機 ＋ 九維實測關節狀態 ＋ 任務文字 → <strong>七軸絕對角度 ＋ 夾爪</strong></div>
-<p class="intro" style="margin-top:18px;margin-bottom:0">模擬器物件真值可以協助教師與診斷；不加入學生輸入或動作標籤。逐次追蹤及軌跡分析置於資料集外，保留官方 LeRobot v3 欄位。</p>
+<p class="intro" style="margin-top:18px;margin-bottom:0">經 #35 驗收的訓練真值可供輔助監督，不加入學生輸入或八維動作。逐次追蹤及軌跡分析置於資料集外，保留官方 LeRobot v3 欄位。</p>
 <h3 style="margin:30px 0 18px">四個數量，四個不同問題</h3>
 <div class="four"><article><span class="n">01 · ATTEMPT</span><h3>嘗試</h3><p>有抽到、開始操作嗎？包含後來沒留下資料的情況。</p></article><article><span class="n">02 · SUCCESS</span><h3>判成功</h3><p>三顆根節點是否符合官方盒內幾何？</p></article><article><span class="n">03 · WRITE</span><h3>實際寫入</h3><p>有有效影格、匯出成功，取得資料索引嗎？</p></article><article><span class="n">04 · ACCEPT</span><h3>採用</h3><p>品質、放手與重播等條件通過，可進正式資料嗎？</p></article></div>
 </section>
@@ -77,10 +74,9 @@
 <div class="table-wrap"><table><thead><tr><th scope="col">指標</th><th scope="col">怎樣算</th><th scope="col">比較時要帶什麼</th></tr></thead><tbody><tr><td>成功率</td><td>納入有效失敗，另列官方口徑。</td><td>有效／預定回合分母、中止及缺失數。</td></tr><tr><td>完成時間</td><td>reset 完成到首次幾何達標的模擬時間，包含前段等待。</td><td>成功回合中位數；雙方皆成功的配對數與時間差。</td></tr><tr><td>流暢度</td><td>RMS Jerk 是候選，算法與取樣條件待小批驗證後定版。</td><td>同取樣／濾波／區間；雙方皆成功且有量測，缺測列 N/A。</td></tr></tbody></table></div>
 </section>
 <section id="start"><div class="section-head"><span class="section-no">05 /</span><h2>下一步：先拿到可查清楚的第一批紀錄</h2></div>
-<div class="next"><p class="eyebrow">First deliverable / T001–T014</p><h3>一次嘗試 → 結束原因 → 寫入索引 → 採用判定</h3><ol><li>核對本機環境、程式與 PR 採用版本。</li><li>定義共用紀錄、驗收場景及情境切分。</li><li>把追蹤接到 generate、Recorder 與 buffer。</li><li>跑兩環境小批及例外情境，讓每個數量差額都有答案。</li></ol><p style="margin-top:16px">T022 與 T040 都完成後才交 T023。T029 交接及 T041 量測都通過後比較教師，T036 資料定版後才正式訓練學生。</p></div>
-<div class="callout"><strong>文件已拆解，任務尚未完成。</strong> 正式 Spec Kit 的功能規格、功能目錄與 constitution 仍待補齊；本頁解釋現有執行規劃，未表示已通過設計 gate 或跑過實驗。</div>
-<div class="footlinks"><a href="physical-ai-execution-explained.md">開啟本頁 Markdown ↗</a><a href="physical-ai-execution-plan.md">開啟執行規劃 Markdown ↗</a><a href="tasks.md">開啟完整 46 項任務 ↗</a><a href="#main">回到開頭 ↑</a></div>
-<p class="boundary">本頁採 2026-12-22 的規劃內容；PR 採用前仍須核對實際版本。頁面僅供說明與試算，不會執行模擬、訓練、Git 或任何遠端操作。</p>
+<div class="next"><p class="eyebrow">A–D · 並行準備</p><h3>T001–T005 已核對，T006 切分規則待驗收</h3><ol><li>KamiTing 準備固定命令診斷與學生讀取介面。</li><li>WildPig2077 核對取樣與切分，教師可先試作。</li><li>共同確認規格後，錄製追蹤與合成紀錄試算可並行。</li></ol><p>T022 與 T040 都通過後交 T023。T029 與 T041 通過後比較教師。T036 資料定版後正式訓練學生。</p></div>
+<div class="footlinks"><a href="../README.md">工作索引</a><a href="physical-ai-execution-explained.md">開啟本頁 Markdown ↗</a><a href="physical-ai-execution-plan.md">開啟執行規劃 Markdown ↗</a><a href="../tasks.md">查原編號與驗收細項 ↗</a><a href="#main">回到開頭 ↑</a></div>
+<p class="boundary">進度以已合併 PR 和驗收證據為準。頁面僅供說明與試算，不會執行模擬、訓練、Git 或任何遠端操作。</p>
 </section>
 </main>
 <footer>Physical AI · Toy Blocks Collection ／ 午夜紫電 · 單檔離線文件</footer>
