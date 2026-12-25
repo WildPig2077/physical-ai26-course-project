@@ -5,7 +5,7 @@
 以下是小組的工作方式。撰寫文件、Issue 或 PR 時，針對每個項目說明**課程要求或官方預設**、**本組要做的事**及**驗證方式**。附上課程章節或程式路徑。表頭標明數值來源、單位和可否調整。由本組計算的結果要交代公式與分母，提案、範例、待定值及實測結果分開標示。
 
 - 開始前用 `git status -sb` 確認分支與本機修改，優先透過 GitHub CLI 查看相關 PR 和 Issue。先同步工作範圍與驗證方式，保留其他組員的變更。
-- **更新執行圖勾選。** 先用 `gh pr list --state all` 核對 GitHub 狀態，再用 `gh pr view <編號>` 查交付內容與驗證證據。依 [任務清單](docs/entry-level/tasks.md)的原有驗收條件，只有已合併且交付符合該任務要求時，才在[執行規劃圖](docs/entry-level/physical-ai-execution-plan.html)預設勾選。待審提案、部分交付或已關閉未合併的 PR 保留未勾選。沿用圖中的原有任務、順序與勾選框，在對應項目附上 PR 連結，並核對預設勾選數及重新開啟頁面後的顯示。
+- **更新執行圖勾選。** 先用 `gh pr list --state all` 核對 GitHub 狀態，再用 `gh pr view <編號>` 查交付內容與驗證證據。依 [任務清單](docs/entry-level/tasks.md)的原有驗收條件，只有已合併且交付符合該任務要求時，才在[執行規劃圖](docs/entry-level/progress/physical-ai-execution-plan.html)預設勾選。待審提案、部分交付或已關閉未合併的 PR 保留未勾選。保留 A–H 分工、原 T 編號及勾選框，對應項目附 PR 連結。同步驗收細項與個人清單，核對總數、個人小計及重新開啟後的預設勾選。
 - 新工作從最新的 `origin/main` 開獨立分支，透過 PR 送審。只提交本次需要的檔案，不提交帳密、金鑰、資料集或模型權重，不變更共用密碼。
 - **本機優先。** 開發、資料前處理、驗證、測試與小規模實驗盡量在本機完成。依[專案說明](docs/getting_started.md)選擇環境，資料檢視、驗證與訓練用一般環境，錄製、物理測試與 Rollout 用模擬器環境。
 - 只有需要大量 GPU 運算或顯存時，才依 [GlowsAI 操作建議](docs/GlowsAI操作建議.md)使用雲端。開機前確認預估用量與釋放負責人，結束後核對備份、主機釋放狀態及實際扣點。
@@ -35,14 +35,15 @@
 
 ### 接手任務與交接順序
 
-先從 [46 項任務清單](docs/entry-level/tasks.md)核對交付內容，再依[雙人進度圖](docs/entry-level/physical-ai-execution-plan.md#分工總覽與平行依賴圖)確認主責、前置條件與驗收證據。任務編號按主題分組，執行順序以圖中的箭頭為準。個人清單見 [WildPig2077](docs/entry-level/physical-ai-tasks-wildpig2077.md) 與 [KamiTing](docs/entry-level/physical-ai-tasks-kamiting.md)。
+先看[雙人進度圖](docs/entry-level/progress/physical-ai-execution-plan.md#分工總覽與平行依賴圖)的八項工作，再查[驗收細項](docs/entry-level/tasks.md)的原 T 編號。個人清單見 [WildPig2077](docs/entry-level/progress/physical-ai-tasks-wildpig2077.md) 與 [KamiTing](docs/entry-level/progress/physical-ai-tasks-kamiting.md)。
+
+A 工程對齊、B 資料蒐集系統、C 教師最佳化與 D 學生模型可同步準備。下表列出三次共同確認的條件。
 
 | 交接時點 | 本組安排 |
 |---|---|
-| 確認共用規格 | T001–T003 備齊後，雙方確認 T004–T006 的逐次紀錄、驗收方法與情境切分。 |
-| 準備小樣本 | WildPig2077 做 T007–T014 逐次追蹤，KamiTing 同步用合成紀錄試算 T039。T014 和 T039 完成後接上 T040，統一示範與 Rollout 的計時和軌跡紀錄。T022 工程驗收與 T040 都完成後才交 T023。 |
-| 比較教師 | T023 後可並行做 T024 回讀、T025 八維重播和 T041 量測驗證。T029 示範交接與 T041 都通過後才跑 T030 教師基準，讓基準與改進版沿用相同的成功率分母、計時及流暢度算法。 |
-| 正式訓練與評測 | T036 凍結資料與切分後才做 T037–T038 正式 IL 訓練。模型定版後做 T042–T043，分列公開與保留情境結果。 |
+| 共用規格 | 確認 T003–T006 後，WildPig2077 追蹤錄製（T007–T014），KamiTing 用合成紀錄試算 T039。T014 後做整合診斷，T014、T039 完成後接 T040。 |
+| E 小批交接 | T022、T040 通過後交 T023。T024、T025、T041 可並行。T026 重播通過後，用 D 的介面試訓、載入（T027–T028）。T029、T041 都通過後再正式比較教師（T030–T031）。 |
+| F 資料定版 | 教師及取樣條件確定後正式蒐集。雙方確認 T036 的資料、切分與回讀，才做 G 的正式 IL 訓練。模型定版後做 H 的公開與保留評測、回歸及交付。 |
 
 ### 執行與判讀實驗
 
@@ -66,24 +67,11 @@
 
 ### 本組文件索引
 
-以下是組員整理的操作說明。使用與工作分支同版本的文件。遇到數值或要求不一致時，先對照課程原文和對應版本的程式。
+從[文件總覽](docs/README.md)查課程指南，從[積木入盒工作索引](docs/entry-level/README.md)依 A–H 找規格、教學和實測。使用與工作分支同版本的文件。遇到數值或要求不一致時，先對照課程原文和對應版本的程式。
 
-| 工作 | 參考文件 | 查閱重點 |
-|---|---|---|
-| 確認本機可用環境 | [T001 環境盤點](docs/entry-level/execution-readiness.md) | 官方需求、Windows 實測、載入路徑與未驗證項目 |
-| 核對整合版本 | [T002 整合矩陣](docs/entry-level/integration-matrix.md) | 已採用的提交、檔案重疊、未採用方案與回歸指令 |
-| 第一次接手任務 | [完整實作流程](docs/entry-level/toy-blocks-implementation-guide.html) | 示範蒐集、資料驗證、模型訓練、評測迭代與課程交付要求 |
-| 檢查場景與物件 | [環境與場景說明](docs/entry-level/toy-blocks-environment.html) | 相機、物件配置、碰撞幾何與入盒判定 |
-| 核對入盒判定 | [入盒幾何與保存驗證](docs/entry-level/toy-blocks-success.md) | 盒座標、旋轉與邊界案例、判定和保存結果 |
-| 核對橋形積木碰撞 | [獨立碰撞驗證](docs/entry-level/bridge-collision.md) | 官方與八段任務 ID、凹槽接觸力、支撐、偏心夾持及重跑指令 |
-| 核對關節阻尼 | [固定命令重播](docs/entry-level/damping-replay.md) | 示範與 Rollout 的實際阻尼和關節響應 |
-| 檢查避牆與抓放 | [RMPflow 診斷](docs/entry-level/rmpflow-wall-test.md) | 後牆接觸、速度目標與八維示範重播的限制 |
-| 查官方泛化方法 | [三軸泛化方法比較](docs/entry-level/toy-blocks-generalization-methods.html) | 本組採用 Object Poses，其他兩軸供查閱 |
-| 分工、測試與送審 | [開發與協作流程](docs/entry-level/development-workflow.md) | 各類修改的最小測試與 PR 交付內容 |
-| 正式蒐集前驗收 | [工程對齊規格](docs/entry-level/engineering-alignment.md) | 物理、視覺、控制、入盒與資料完整性的驗收方法 |
-| 設計實驗與解讀結果 | [實驗設計與驗證流程](docs/entry-level/experiment-protocol.md) | XY 偏移換算、保留情境、擴區與等量補採對照、配對成功率 |
-| 建立單次實驗紀錄 | [實驗紀錄範本](docs/entry-level/experiment-log-template.md) | 依範本建立副本，保留原檔。批次欄位與證據目錄由 [T003](docs/entry-level/physical-ai-tasks-wildpig2077.md) 統一 |
-| 查控制方式與動作欄位 | [機械手臂控制方式](docs/robot-arm-control.md) | 關節與末端控制、絕對目標、相對增量及殘差修正 |
+- 修改前依[開發與協作流程](docs/entry-level/development-workflow.md)確認最小測試與 PR 交付內容。
+- 開始一批實驗時，複製 [T003 紀錄範本](docs/entry-level/experiment-log-template.md)，保留原檔。依 [T004 逐次紀錄規則](docs/entry-level/attempt-record-contract.md)追蹤各次嘗試。
+- 驗收前核對 [T005 共用驗收矩陣](docs/entry-level/validation-matrix.md)，分清[既有診斷](docs/entry-level/README.md#查證實測與版本)和本次執行的證據。
 
 ### 本組正式蒐集前的檢查與實驗提案
 

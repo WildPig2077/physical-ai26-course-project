@@ -19,7 +19,7 @@
 
 以上是後續實作的資料集外紀錄，不會由現有程式自動完整產生；多值欄位可透過引用檔案保存，無須塞進單一 CSV 儲存格。欄位資訊與語意以本文件為準，詳細序列化方式留給實作。資料集、影片與大型軌跡可留原處，manifest 記實際路徑、版本與雜湊，不要求複製或提交到 Git。
 
-本次以最新 `origin/main` 的 `f739c4e` 為基準，對照待審 [T003 PR #31](https://github.com/WildPig2077/physical-ai26-course-project/pull/31)的審查修訂（`7aacf8d`）及 [T005 PR #30](https://github.com/WildPig2077/physical-ai26-course-project/pull/30)（`1ed4308` 的 `docs/entry-level/validation-matrix.md`）。新批次路徑依 T003；舊證據留原址。這些 PR 尚待合併，現有[範本](experiment-log-template.md)與新路徑的差異由 T003 處理。
+新批次請依 [T003 範本](experiment-log-template.md)建立紀錄，舊證據保留原址。驗收條件見 [T005 共用驗收矩陣](validation-matrix.md)。本規格撰寫時以 `f739c4e` 為基準，對照 [T003 PR #31](https://github.com/WildPig2077/physical-ai26-course-project/pull/31)（`7aacf8d`）與 [T005 PR #30](https://github.com/WildPig2077/physical-ai26-course-project/pull/30)（`1ed4308`）。
 
 ## 2. 實驗命名與唯一編號
 

@@ -8,16 +8,16 @@
 
 ### 分工與進度
 
-[雙人進度圖](docs/entry-level/physical-ai-execution-plan.md#分工總覽與平行依賴圖) · [46 項任務](docs/entry-level/tasks.md) · [各階段要解決的問題](docs/entry-level/physical-ai-execution-explained.md) · [協作規則](AGENTS.md)
+[文件總覽](docs/README.md) · [依工作找文件](docs/entry-level/README.md#依工作找文件) · [雙人進度圖](docs/entry-level/progress/physical-ai-execution-plan.md#分工總覽與平行依賴圖) · [驗收細項](docs/entry-level/tasks.md) · [各項工作要解決的問題](docs/entry-level/progress/physical-ai-execution-explained.md) · [協作規則](AGENTS.md)
 
 | 主責 | 工作 | 交接內容 |
 |---|---|---|
-| [WildPig2077](docs/entry-level/physical-ai-tasks-wildpig2077.md) | 教師抓放策略、示範蒐集與位置覆蓋 | 先交成功示範、失敗紀錄和初始條件，再交付定版資料與切分 |
-| [KamiTing](docs/entry-level/physical-ai-tasks-kamiting.md) | 工程對齊、IL 學生訓練與自主評測 | 驗證八維動作重播、短訓練和量測方法，交付模型與配對評測結果 |
+| [WildPig2077](docs/entry-level/progress/physical-ai-tasks-wildpig2077.md) | 教師抓放策略、示範蒐集與位置覆蓋 | 先交成功示範、失敗紀錄和初始條件，再交付定版資料與切分 |
+| [KamiTing](docs/entry-level/progress/physical-ai-tasks-kamiting.md) | 工程對齊、IL 學生訓練與自主評測 | 驗證八維動作重播、短訓練和量測方法，交付模型與配對評測結果 |
 
-進度圖與清單用來查分工和先後順序，完成情況以合併紀錄與驗收證據為準。[PR #27](https://github.com/WildPig2077/physical-ai26-course-project/pull/27) 已完成 T001、T002 盤點。等 T003 的批次紀錄範本備妥，雙方就能一起確認紀錄、驗收與切分規則（T004–T006）。
+**A–D 可同步準備。** KamiTing 負責 A 工程對齊與 D 學生模型開發，WildPig2077 負責 B 資料蒐集系統與 C 教師最佳化。雙方先確認共用規格，再做 E 小批交接。教師可先試作，正式比較等八維重播、試訓與量測通過。
 
-比較教師改進前後的表現，須先通過示範交接（T029）與量測驗證（T041）。正式訓練學生模型則等資料與切分定版（T036）。
+F 正式資料由雙方確認可讀後定版，接著做 G 學生訓練與最佳化、H 正式評測與交付。原 T 編號保留給驗收與查證。勾選以合併紀錄和驗收證據為準。
 
 ### 環境與工程驗證
 

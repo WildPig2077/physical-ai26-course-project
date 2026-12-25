@@ -51,4 +51,4 @@
 2. 依 `joint_order` 還原 `joint_positions` 和 `joint_velocities`，並同步設為驅動目標。前七軸單位 rad、rad/s，後兩指 m、m/s。依 `object_poses` 還原三顆積木與盒子的根位姿，四件物體的線速度與角速度均歸零。所有位姿為世界座標 XYZ（m）加四元數 wxyz。
 3. 寫入模擬器並更新正向運動學，核對 `panda_hand` 與 `hand_start`。保持開爪，朝 `hand_goal`（綠色抓取手掌目標）移動。記錄首次碰盒步與連桿、是否到位及結束原因。手掌目標是診斷用真值，不送進 IL 學生。
 
-正式教師由 [#4](https://github.com/WildPig2077/physical-ai26-course-project/issues/4) 依 T030–T031 比較後決定。V3 額外發送七軸速度目標，[官方八維動作](../rollout.md#L144) 只有七軸絕對角度和夾爪。若採用這類教師，依 [T023、T025](physical-ai-tasks-wildpig2077.md#L54-L57) 與 [T026](physical-ai-tasks-kamiting.md#L50) 從 LeRobot 回讀，僅用八維動作重播並核對抓放結果。未通過前只供診斷。
+正式教師由 [#4](https://github.com/WildPig2077/physical-ai26-course-project/issues/4) 依 T030–T031 比較後決定。V3 額外發送七軸速度目標，[官方八維動作](../rollout.md#L144) 只有七軸絕對角度和夾爪。若採用這類教師，依 [T023、T025](progress/physical-ai-tasks-wildpig2077.md#e-小批資料交接--共同) 與 [T026](progress/physical-ai-tasks-kamiting.md#e-小批資料交接--共同) 從 LeRobot 回讀，僅用八維動作重播並核對抓放結果。未通過前只供診斷。

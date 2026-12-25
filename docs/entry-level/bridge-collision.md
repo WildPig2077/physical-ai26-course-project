@@ -4,7 +4,7 @@
 
 **適用範圍**　八段模型通過這批凹槽與靜態支撐檢查。動態碰撞仍受接觸偵測距離和時間步長影響，偏心夾持的重心下移量與轉角也未收斂。這些結果不足以證明真實物件的抓取表現。
 
-![凹槽剖面、球心高度與夾具反力](bridge-contact.png)
+![凹槽剖面、球心高度與夾具反力](figures/bridge-contact.png)
 
 ## 如何選用
 
@@ -17,7 +17,7 @@
 
 八段資產引用原檔，將原可見網格上的碰撞停用，讓一個連續的橋身與七段橋拱共用一個剛體。離線圖以可見封閉網格體積為分母。執行時的接觸位置另由球形探針量測。
 
-![橋形積木中央剖面](bridge-section.svg)
+![橋形積木中央剖面](figures/bridge-section.svg)
 
 先前的 Isaac Sim 碰撞視圖可供辨識資產外形（[官方](https://github.com/WildPig2077/physical-ai26-course-project/blob/468a459e680437f2019138d9de510da2f3ea44bd/docs/entry-level/bridge-official.png)、[八段](https://github.com/WildPig2077/physical-ai26-course-project/blob/468a459e680437f2019138d9de510da2f3ea44bd/docs/entry-level/bridge-compound.png)）。以下統計只取本次的獨立實驗。
 

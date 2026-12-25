@@ -1,10 +1,10 @@
 # T005 Entry Level 積木入盒共用驗收矩陣
 
-本組用模仿學習（IL）驗證三顆積木的初始 XY 位置泛化。[T005](tasks.md#L25-L31) 約定每階段要交付的證據與停止條件。**整合實測尚未執行。**
+本組用模仿學習（IL）驗證三顆積木的初始 XY 位置泛化。[T005](tasks.md#a-工程環境與對齊) 約定每階段要交付的證據與停止條件。**整合實測尚未執行。**
 
 ## 1. 執行順序、固定基準與資料隔離
 
-依[雙人進度圖](physical-ai-execution-plan.md)，T001、T002 完成即可寫 T005，無須等 T003。雙方共同核對 T003 的版本紀錄、T004 的嘗試欄位、T005 的驗收條件與 T006 的切分規則。
+依[雙人進度圖](progress/physical-ai-execution-plan.md)，T001、T002 完成即可寫 T005，無須等 T003。雙方共同核對 [T003 版本紀錄](experiment-log-template.md)、[T004 嘗試欄位](attempt-record-contract.md)、本文件的驗收條件與 [T006 切分契約（待驗收）](https://github.com/WildPig2077/physical-ai26-course-project/pull/33)。
 
 - 確認後並行執行 T007–T014 與 T039。T014 通過即可開始 US2，T014 與 T039 都完成才接 T040。
 - T022 與 T040 通過後交 T023。T024、T025、T041 可並行，T029 與 T041 通過才啟動 T030。

@@ -2,7 +2,7 @@
 
 **結論。** 依 [AGENTS.md](../../AGENTS.md)、[Getting Started](../getting_started.md)、[pyproject.toml](../../pyproject.toml) 與 [requirements-sim.txt](../../requirements-sim.txt) 核對，本機（Windows 11 + RTX 5070 Ti Laptop，顯存 `12,227 MiB`）**不完全符合官方環境要求**：`C:\physical-ai26-course-project` 下 15 個工作目錄皆無官方一般環境 `.venv` 與 Linux 模擬環境 `.venv-sim`，目前無法執行 `Makefile` 目標、`scripts/store.py` 資料驗證及依賴 `rdflib` 的測試，且 12 GB 顯存低於官方原文要求的 16 GB。模擬端已有 Windows 適配環境 `C:\physical-ai26-course-project\sim51`（Python 3.11.0、PyTorch 2.7.0+cu128、Isaac Sim 5.1.0.0、LeRobot 0.4.4）與輔助環境 `.venv-blocks-checks`，**可用於離線開發與小批診斷，但尚未通過整體流程就緒驗證**。
 
-- **基準**：2026-12-22，分支 `docs/il-readiness`（`HEAD 16aa6cc`，`git status`、GPU 型號與驅動均已核對）。對應任務見 [tasks.md](tasks.md)（T001）與 [KamiTing 清單](physical-ai-tasks-kamiting.md)。
+- **基準**：2026-12-22，分支 `docs/il-readiness`（`HEAD 16aa6cc`，`git status`、GPU 型號與驅動均已核對）。對應任務見 [tasks.md](tasks.md)（T001）與 [KamiTing 清單](progress/physical-ai-tasks-kamiting.md)。
 - **證據邊界**：僅做唯讀查驗，未改環境、未重跑模擬器或訓練。以下區分**2026-12-22 實測／複驗**、**舊證據（2026-12-18 與 PR 紀錄）**及**未驗證**；「缺少」陳述僅限受測 shell PATH、三個受測 Python 環境與 15 個工作目錄，不推論其他未掃描位置。
 
 ## 1　官方要求與受測本機現況
