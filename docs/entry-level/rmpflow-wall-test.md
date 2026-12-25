@@ -4,6 +4,8 @@
 
 本組自主實驗，關聯 [#19](https://github.com/WildPig2077/physical-ai26-course-project/issues/19) 和 [#17](https://github.com/WildPig2077/physical-ai26-course-project/issues/17)。[官方錄製](../../packages/simulator/src/simulator/tasks/toy_blocks_collection/toy_blocks_collection_env_cfg.py)與[公開評測](../../eval/toy_blocks_collection_eval.py)的初始 J2 均為 −45°。本實驗保留這些檔案。移動避牆無法消除重設瞬間的穿透，首幀、工作空間和錄製回讀差異仍待驗證。
 
+後續 [V3 指尖與收納盒接觸診斷](rmpflow-box-contact.md) 使用八段綠橋與另一套控制器，附五組開爪後的測試起點。兩次實驗分開統計。
+
 ## 重跑方法
 
 使用專案模擬環境，在根目錄執行[獨立診斷程式](../../scripts/diagnostics/toy_blocks_rmpflow.py)。每次指定未使用的輸出目錄。實測基底 `8d35ebf`，Isaac Lab `4df6560`，Windows、Isaac Sim 5.1.0、GPU PhysX、單環境、60 Hz。Windows 本機另帶 `--kit_args="--/app/vulkan=false --d3d12 --/renderer/multiGpu/enabled=false"`。不需要相機、Recorder 或模型權重。
