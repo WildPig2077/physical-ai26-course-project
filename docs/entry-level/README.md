@@ -41,4 +41,4 @@ HTML 請在本機用瀏覽器開啟。試勾只在當頁有效，重新整理會
 
 [完整實作流程](guides/toy-blocks-implementation-guide.html) · [場景、相機與碰撞](guides/toy-blocks-environment.html) · [三種泛化方法](guides/toy-blocks-generalization-methods.html)
 
-教學頁用來了解操作與選項。本組只驗證初始 XY 位置泛化，正式實驗採用的版本與參數請查對應批次的紀錄。
+教學頁用來了解操作與選項。本組驗證積木及收納盒的初始 XY 泛化，另測途中盒位改變。見[取樣提案](position-sampling-proposal.md)與[收納盒位移實測](rmpflow-box-contact.md#碰盒後的位移與抓放)。正式實驗採用的版本與參數請查對應批次的紀錄。

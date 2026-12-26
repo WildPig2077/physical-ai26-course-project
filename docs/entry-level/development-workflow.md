@@ -11,7 +11,7 @@
 | 階段 | 官方要求或提供的工具 | 本組分工與交接 |
 |---|---|---|
 | 蒐集（作業 §2.1、§5.4） | 選定一項任務，用 LeRobot Recorder 蒐集並檢視示範。可調整錄製設定 | 本組選積木入盒。錄製端對照[官方預設](../data_collection.md)，記錄每顆的起始位置、調整理由及資料版本 |
-| 驗證（§3.5、§5.5） | 至少驗證一個泛化軸。各組自訂規格並說明依據 | 資料端用 [Object Poses](../object_pose.md) 檢查三顆各自的 XY，另做聯合排列、保留情境與失敗追蹤 |
+| 驗證（§3.5、§5.5） | 至少驗證一個泛化軸。各組自訂規格並說明依據 | 資料端用 [Object Poses](../object_pose.md) 檢查三顆各自的 XY，另查[收納盒與聯合排列](split-contract.md#盒位分組與隔離)、保留情境和失敗紀錄 |
 | 訓練與評測（§5.6–5.8） | 訓練並評測策略，公開積木任務限時 60 秒，三顆同時入盒達標 | 訓練端交付模型、超參數及曲線。評測端保留[公開評測](../../eval/toy_blocks_collection_eval.py)原始成績，另測未見情境和放手後穩定性 |
 | 分析（§6.1、§6.4） | 用覆蓋圖、覆蓋內外成功率及改進前後結果支持分析 | 教師與 IL 學生各自比較改進前後，另在相同情境比較兩者的成功率、完成時間及流暢度。擴區與等量補採為選做 |
 
@@ -51,7 +51,7 @@ git status -sb
 | [#2 入盒判定](https://github.com/WildPig2077/physical-ai26-course-project/issues/2) | 同一幀、相同盒子姿態，重算新舊判定 | 邊界回歸測試、誤收與漏收案例、逐環境結果 |
 | [#3 碰撞](https://github.com/WildPig2077/physical-ai26-course-project/issues/3) | 同一起始狀態與夾爪路徑，對照凹槽及實體面 | 資產版本、疊圖、接觸及支撐證據 |
 | [#6 阻尼](https://github.com/WildPig2077/physical-ai26-course-project/issues/6) | 同一段命令，分別做空載及帶物重播 | 實際參數、首次偏離步數、關節與指距曲線 |
-| [#4 教師與資料](https://github.com/WildPig2077/physical-ai26-course-project/issues/4) | 同一批開發情境試跑教師，追一筆嘗試從目標 XY、reset、首幀到採用索引 | 教師版本、三項表現、各顆網格、綠藍紅聯合頻數、保留清單交集及失敗階段 |
+| [#4 教師與資料](https://github.com/WildPig2077/physical-ai26-course-project/issues/4) | 同一批開發情境試跑教師，追一筆嘗試從目標 XY、reset、首幀到採用索引 | 教師版本、三項表現、積木與盒位網格、三顆排列與四件組合頻數、保留清單交集及失敗階段 |
 | [#23 純 IL](https://github.com/WildPig2077/physical-ai26-course-project/issues/23) | 小批載入與重播，短訓練後從 checkpoint 自主執行 | 資料與模型版本、訓練設定、曲線、公開及自主成績 |
 | [#5 共同設計](https://github.com/WildPig2077/physical-ai26-course-project/issues/5) | 對回相同案例，重算成功率及雙方皆成功時的時間與流暢度差 | 情境配對表、有效回合數、缺測與無法配對的原因 |
 | 文件 | 標清課程要求、官方預設、本組換算、決議、提案和實測 | 相對連結、指令適用環境、已測與未測範圍 |

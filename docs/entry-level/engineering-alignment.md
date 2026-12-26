@@ -143,6 +143,12 @@
 
 用成功、逾時及受其他環境牽連中斷各一例，從原始紀錄重算[第 5 節指標](experiment-protocol.md)，核對[實驗紀錄範本](experiment-log-template.md)的分母與缺測原因。失敗嘗試和分析指標只供追蹤。通過 #35 驗收的訓練標籤可另算輔助損失，不能送入學生策略或取代八維動作。
 
+### 核對每回合的收納盒
+
+[官方任務](../../packages/simulator/src/simulator/tasks/toy_blocks_collection/toy_blocks_collection_env_cfg.py#L163-L164)將三顆積木列入 `tracked_object_names`，另將收納盒列入 `fixed_object_names`。[預設 Recorder](../../packages/simulator/src/simulator/utils/lerobot_recorder.py#L111-L128)依追蹤清單建立位置欄。[Rollout 標頭](../../scripts/rollout.py#L532-L553)只在第一次 reset 後寫固定物件。[官方位置範本](../../specs/toy_blocks_collection/object_pose.ttl)列出三顆積木。這些輸出無法單獨驗證每回合的實際盒位。
+
+本組沿用官方八維動作與公開程式，透過[逐次紀錄](attempt-record-contract.md#收納盒與接觸事件)額外核對盒位。以兩個環境交換盒位，再讓其中一個途中移動，確認兩者分開讀回、判定和配對。缺少逐步證據時不宣稱已驗證動態恢復。初始盒格以首筆有效影格計算，不能用回合末位置取代。
+
 ### 本組位置泛化的小批驗收
 
 下表沿用[實驗流程](experiment-protocol.md)第 2 節的**本組例子**，用官方公開區試分 3 × 3 格，每格五筆。課程讓各組自訂驗證區、格數及門檻。先以合成值檢查離線工具，再用模擬器核對座標、時序和保存路徑。

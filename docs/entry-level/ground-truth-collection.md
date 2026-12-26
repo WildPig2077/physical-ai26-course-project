@@ -103,9 +103,18 @@
 
 依 [#23](https://github.com/WildPig2077/physical-ai26-course-project/issues/23)，S2 需要已驗收的定位標籤，S3 另需教師實際抓取的可靠證據，原定 S4 沿用兩者。若只有基本資料，另做 S1 加命令平滑的對照，與原定 S4 分列。缺失的原始接觸不能靠重渲染補回。
 
+### 盒位改變後的標籤檢查
+
+沿用第 3 節紀錄，不增設第二份相同軌跡。T023 仍交一成一敗，缺少位移或旋轉案例時另用小批診斷。**以下是待驗項目。**
+
+1. 從不同初始盒位及途中平移、旋轉各取前後影格。用實際拍攝時刻的 `T_E_box` 計算 `T_box_object = inverse(T_E_box) · T_E_object`，同法算 TCP。轉回環境座標核對，另以 Root 複核入盒。物件參考點與公開 Root 分開。
+2. 標出雙相機首次可觀測到變化的影格、控制步及作用中的命令。用對時後的盒緣、積木和指尖投影檢查遮擋與旋轉方向。缺少新影格時保留舊影格的真實時間，不拿未來盒位標當下畫面。
+3. 按逐指接觸對區別夾持積木與誤夾盒子，對照搬運、放手和撤離。積木碰盒、手臂碰盒、外部擾動分開。若採用 #38，在同一來源軌跡的移動前、中、後和釋放時，比對兩視角 RGB、深度、實例遮罩、相對位姿及入盒結果，依[既有容差流程](validation-matrix.md#9-離線場景還原與視覺資料生成驗收)判定。
+4. 重渲染沿用來源軌跡的切分及擺位組，不算新增示範。未通過時保留同步流程。資料覆蓋所需的盒位與時間證據獨立於 S2／S3 輔助標籤的採用決定。
+
 ## 6. 物理軌跡與視覺渲染解耦
 
-**官方流程。** [錄製指南 §5](../data_collection.md#L194-L212) 的教師執行、相機更新與 LeRobot v3 寫入在同一流程完成。[Recorder](../../packages/simulator/src/simulator/utils/lerobot_recorder.py#L67-L84) 只從步後物件 Root 保留 XYZ，舊資料缺少的旋轉與接觸不能由這三個數值還原。
+**官方流程。** [錄製指南 §5](../data_collection.md#L194-L212) 的教師執行、相機更新與 LeRobot v3 寫入在同一流程完成。[Recorder](../../packages/simulator/src/simulator/utils/lerobot_recorder.py#L67-L84) 的[預設追蹤清單](../../packages/simulator/src/simulator/tasks/toy_blocks_collection/toy_blocks_collection_env_cfg.py#L163-L164)只含三顆積木，位置欄保留步後 Root XYZ，舊資料缺少的旋轉與接觸不能由這三個數值還原。
 
 **本組選做實驗。** [#38](https://github.com/WildPig2077/physical-ai26-course-project/issues/38) 先用小批示範驗證能否一次記錄軌跡，再分批還原指定時刻的場景。WildPig2077 整合錄製與離線生成，KamiTing 核對時序、投影與資料回讀。沿用第 3 節的座標、單位與事件定義。
 

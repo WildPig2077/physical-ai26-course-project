@@ -15,7 +15,7 @@ A–H 管理交付，原 T001–T046 各歸一處，方便查找程式路徑和�
 | [G 學生訓練與最佳化](#g-學生訓練與最佳化) | KamiTing | T037–T038 | 固定資料的基準與單項改進 |
 | [H 正式評測與交付](#h-正式評測與交付) | 雙方 | T042–T046 | 配對評測、回歸與交付報告 |
 
-**預設勾選與證據**　T001–T002 [PR #27 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/27)，T003 [PR #31 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/31)，T004 [PR #32 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/32)，T005 [PR #30 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/30)。T006 [PR #33 切分契約待驗收](https://github.com/WildPig2077/physical-ai26-course-project/pull/33)。僅合併且符合原驗收條件才勾選，局部測試不推定整項通過。
+**預設勾選與證據**　T001–T002 [PR #27 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/27)，T003 [PR #31 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/31)，T004 [PR #32 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/32)，T005 [PR #30 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/30)。T006 [PR #33 原切分契約已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/33)。T006 勾選限原有切分文件。新增[盒位對照](position-sampling-proposal.md#收納盒的初始位置與途中位移)與途中恢復須另驗，未放行 T035。
 
 路徑相對儲存庫根目錄，尚不存在的檔案是預定交付位置。原始紀錄依 T003 存放在本機，資料、權重及大型軌跡不提交。課程評分依[原始評測](../../eval/toy_blocks_collection_eval.py)，本組另依[實驗規格](experiment-protocol.md)核對未見位置與操作表現。
 
@@ -46,11 +46,11 @@ T014 後驗 T015–T019。WildPig2077 提供 T019，KamiTing 彙整、修正與�
 
 **WildPig2077 T003–T004、T006–T014**
 
-T004–T006 共同確認後，依錄製、保存、摘要及例外路徑跑通 T007–T014。交付可反查的紀錄及重跑命令。
+依已合併的 T004–T006，循錄製、保存、摘要及例外路徑跑通 T007–T014。交付可反查的紀錄及重跑命令。
 
 - [x] T003 於 `docs/entry-level/experiment-log-template.md` 建立本機執行 manifest 範本，記錄 code commit、物理／控制／教師版本、資料與切分版本、模擬 dt、量測頻率、命令與輸出目錄，規定證據置於 `outputs/entry-level/<run_id>/` 且版本不明不得標為正式批次。
 - [x] T004 在 `docs/entry-level/attempt-record-contract.md` 定義資料集外的 batch、attempt、trajectory 格式：以 `run_id + round_id + env_id` 唯一識別、以 `case_id + repeat_id` 配對；分列成功／有效失敗／中止／未執行、判成功／寫入／採用、空值與原因，座標用環境局部 m、時間用模擬步號，限制同一寫入索引只對回一次嘗試。
-- [ ] T006 在 `docs/entry-level/split-contract.md` 定義 case 的三顆實際初始姿態、光照、指令與物理版本，區分訓練／開發／保留用途、逐顆格與聯合排列；規定凍結情境清單及其雜湊，禁止依保留測試結果選模或補採，具體區間與筆數留到 T032 依小批證據決定。
+- [x] T006 在 `docs/entry-level/split-contract.md` 定義 case 的三顆實際初始姿態、光照、指令與物理版本，區分訓練／開發／保留用途、逐顆格與聯合排列；規定凍結情境清單及其雜湊，禁止依保留測試結果選模或補採，具體區間與筆數留到 T032 依小批證據決定。
 
 - [ ] T007 [US1] 新增 `packages/simulator/src/simulator/utils/attempt_log.py`，依 T004 實作嘗試建立、結束、匯出結果與採用狀態紀錄，保證識別碼唯一、重複結束可辨識、例外留可追查的未完成狀態，且匯入模組不依賴 Isaac Sim。
 - [ ] T008 [US1] 在 `scripts/datagen/generate.py` 的 reset／開始／結束／停止生命週期接入 T007，記錄局部 reset XY、批次版本、結束來源與階段；任一環境掉落引起的共用停止須逐環境區分自身失敗和牽連中斷，不推測未發生的結果。
@@ -69,7 +69,7 @@ T004–T006 共同確認後，依錄製、保存、摘要及例外路徑跑通 T
 教師開發可先做。正式比較 T030–T031 等 E 的 T029、T041 都通過，變更控制方式後重驗重播。
 
 - [ ] T030 [US4] 在 `docs/entry-level/teacher-baseline.md` 使用官方 State Machine 起點與凍結開發情境跑小批基準，保存所有嘗試、失敗階段、成敗和軌跡；RMPflow 若參與須獨立記版本及控制模式，不混算資料或以避障到位當入盒成功。
-- [ ] T031 [US4] 依 T030 的對準、越盒緣、釋放與等待證據，在 `packages/simulator/src/simulator/datagen/state_machine/toy_blocks_collection.py` 改善一項教師行為；若選用 RMPflow，改於 `scripts/diagnostics/toy_blocks_rmpflow.py` 的隔離入口，並在 `docs/entry-level/teacher-baseline.md` 記錄採用理由及再次八維重播結果。
+- [ ] T031 [US4] 依 T030 的對準、越盒緣、夾持對象、盒位變化、釋放與等待證據，在 `packages/simulator/src/simulator/datagen/state_machine/toy_blocks_collection.py` 改善一項教師行為；若選用 RMPflow，改於 `scripts/diagnostics/toy_blocks_rmpflow.py` 的隔離入口，並在 `docs/entry-level/teacher-baseline.md` 記錄採用理由及再次八維重播結果。
 
 ## D 學生模型開發
 
@@ -100,9 +100,9 @@ T022、T040 通過後交 T023。T024、T025、T041 並行，T026 先定容差再
 
 C 與 E 通過後執行。T035 前雙方確認取樣、預算與 #35 要保留的欄位。T036 前由 KamiTing 確認可讀回，不用保留集選擇補採策略。
 
-- [ ] T032 [US4] 在 `docs/entry-level/position-protocol.md` 依小批可達性、視野、物件間距、抓放與成功篩選結果，決定三顆訓練／驗證區、網格、每格最低筆數、正式資料量與評測回合；按 T006 凍結 train/dev/holdout 清單及雜湊，未有足夠依據則明列停止量產。
-- [ ] T033 [US4] 新增 `scripts/datagen/toy_blocks_sampling.py`，將 T032 的隔離取樣規格轉成各顆相對錄製中心的 pose_ranges，記錄目標、重抽、實際初值和間距；在 `scripts/datagen/generate.py` 加入明確選用入口，不因重抽達上限便把重疊案例當可操作成功。
-- [ ] T034 [US4] 新增 `scripts/analysis/toy_blocks_coverage.py`，依 T032 與實際 LeRobot 首筆欄位產生逐顆格、三顆聯合排列、區外及保留洩漏摘要，並按 US1 嘗試／成功／採用分布分列；於 `docs/entry-level/position-protocol.md` 記錄現有 `ingest → verify → compare` 命令及配套規格位置。
+- [ ] T032 [US4] 在 `docs/entry-level/position-protocol.md` 依小批可達性、視野、物件間距、抓放與成功篩選結果，決定三顆及盒位訓練／驗證區、配對容差、網格、每格最低筆數、正式資料量與評測回合；按 T006 凍結 train/dev/holdout 清單及雜湊，未有足夠依據則明列停止量產。
+- [ ] T033 [US4] 新增 `scripts/datagen/toy_blocks_sampling.py`，依 T032 分組設定三顆相對錄製中心的 pose_ranges 及收納盒起點，記錄目標、重抽、實際初值、間距及盒緣干涉；在 `scripts/datagen/generate.py` 加入明確選用入口，不因重抽達上限便把重疊案例當可操作成功。
+- [ ] T034 [US4] 新增 `scripts/analysis/toy_blocks_coverage.py`，以 LeRobot 首筆及對時盒位產生逐顆格、盒格、三顆排列、四件組合、相對位置、區外及洩漏摘要，依 US1 分列嘗試／成功／寫入／採用；於 `docs/entry-level/position-protocol.md` 記錄現有 `ingest → verify → compare` 命令及配套規格位置。
 - [ ] T035 [US4] 依 T032 規格與預算、雙方確認的 #35 欄位分批蒐集正式資料，按教師／物理／控制版本分開保存，執行 T012、T024、T025、T034，將批次索引與未達格寫入 `docs/entry-level/dataset-release.md`，實際資料留在 `datasets/`，不得把失敗嘗試混入成功訓練示範。
 - [ ] T036 [US4] 在 `docs/entry-level/dataset-release.md` 交付教師基準／改進結果、版本、命令、資料與切分清單、覆蓋圖、缺額、失敗摘要和重播證據；確認 #23 可讀回後連同已採用的真值索引凍結版本，擴區與等量補採另列選做，不更動已凍結保留集。
 
@@ -113,7 +113,7 @@ C 與 E 通過後執行。T035 前雙方確認取樣、預算與 #35 要保留�
 T036 後才正式訓練。#23 的 S0 是 ACT 參考，S1 是輕量模型，S2–S4 依證據選做定位、抓取意圖與平滑實驗。S0 與 S1 是整體架構比較，另保留一項受控改進。
 
 - [ ] T037 [US5] 在 `docs/entry-level/il-experiment-protocol.md` 依 US3 相容性與本機資源選定正式基準模型，凍結資料／切分版本、預算、seed 組與選模規則；以官方觀測和八維動作為基準。依開發集選一項改動，可選 #35 已驗收的訓練標籤作輔助監督。鎖定容許取捨，不用保留測試選值。
-- [ ] T038 [US5] 按 T037 執行基準與單項改進訓練，將實際命令、超參數、曲線、訓練步數、時間、checkpoint 路徑與中止記錄寫入 `docs/entry-level/il-training-results.md`，權重留在 `outputs/train/`；資源不足先降低已記錄的試跑規模或明列未執行，不自行開雲端。若採輔助監督，記錄來源、損失、權重與有效比例，停用外部標籤後驗證自主執行。
+- [ ] T038 [US5] [盒位資料對照](experiment-protocol.md#收納盒資料對照)固定架構及合格示範數，與模型比較分列。按 T037 執行基準與單項改進訓練，將實際命令、超參數、曲線、訓練步數、時間、checkpoint 路徑與中止記錄寫入 `docs/entry-level/il-training-results.md`，權重留在 `outputs/train/`；資源不足先降低已記錄的試跑規模或明列未執行，不自行開雲端。若採輔助監督，記錄來源、損失、權重與有效比例，停用外部標籤後驗證自主執行。
 
 <a id="phase-8polish-與跨故事交付"></a>
 
@@ -123,7 +123,7 @@ T036 後才正式訓練。#23 的 S0 是 ACT 參考，S1 是輕量模型，S2–
 
 T038 定版後做 T042–T043。只在雙方皆成功且量測完整的配對比較時間及流暢度。T044、T045 可並行，最後以 T046 彙整。
 
-- [ ] T042 [US5] 模型定版後依 `docs/entry-level/il-experiment-protocol.md` 執行原始 `eval/toy_blocks_collection_eval.py` 與獨立保留情境 rollout，以相同 case/repeat 實際條件取得教師對照，依 T003 按批次保存原始日誌、軌跡和失敗片段，在 `outputs/entry-level/us5/` 彙整摘要與批次索引，不改官方判定或用保留結果重選模型。
+- [ ] T042 [US5] 分列固定盒位、未見盒位、聯合排列及途中適應。模型定版後依 `docs/entry-level/il-experiment-protocol.md` 執行原始 `eval/toy_blocks_collection_eval.py` 與獨立保留情境 rollout，以相同 case/repeat 實際條件取得教師對照，依 T003 按批次保存原始日誌、軌跡和失敗片段，在 `outputs/entry-level/us5/` 彙整摘要與批次索引，不改官方判定或用保留結果重選模型。
 - [ ] T043 [US5] 在 `docs/entry-level/il-evaluation-results.md` 用 T039 彙整覆蓋內外、保留類別、教師／學生四種成敗組合、成功率、成功時間中位數、雙方成功配對差值與數量、流暢度、缺測／不配對原因及成本；未做控制實驗不得把學生改善歸因於教師改善。
 
 - [ ] T044 在 `docs/entry-level/end-to-end-validation.md` 整理可從乾淨環境重跑 US1→US5 的前置條件、實際命令、資料／checkpoint 本機位置及期望輸出，重跑最小追蹤與小樣本交接，明列無法在本機重現的正式實驗，不內嵌完整實作程式。
