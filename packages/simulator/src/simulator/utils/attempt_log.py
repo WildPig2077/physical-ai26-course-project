@@ -19,8 +19,9 @@ class AttemptLog:
         # Exclusive creation prevents two writers from using the same run_id.
         if any((self.directory / name).exists() for name in ("attempts.csv", "scenes.jsonl")):
             raise FileExistsError(f"Attempt records already exist: {self.directory}")
+        self.batch = {"schema": "attempt-record/v1", "run_id": self.run_id, **batch, "started_round_count": 0}
         with (self.directory / "batch.json").open("x", encoding="utf-8") as file:
-            json.dump({"schema": "attempt-record/v1", "run_id": self.run_id, **batch}, file, indent=2)
+            json.dump(self.batch, file, indent=2)
         self.dataset_ref = batch["dataset_ref"]
         self.round_id = -1
         self.env_count = 0
@@ -47,6 +48,7 @@ class AttemptLog:
                 "scene_ref": scene_ref,
                 "attempt_status": "running",
                 "end_reason": None,
+                "last_stage": None,
                 "failure_stage": None,
                 "sm_result": None,
                 "sm_result_step": None,
@@ -80,6 +82,10 @@ class AttemptLog:
                     "sm_result": "not_run",
                 },
             }
+        self.batch["started_round_count"] = self.round_id + 1
+        temporary = self.directory / "batch.json.tmp"
+        temporary.write_text(json.dumps(self.batch, indent=2), encoding="utf-8")
+        temporary.replace(self.directory / "batch.json")
         self.checkpoint()
 
     def current(self):
@@ -102,16 +108,22 @@ class AttemptLog:
         status: str,
         reason: str,
         stage: int | None = None,
+        failure_stage: int | None = None,
+        first_success_step: int | None = None,
         result: bool | None = None,
         judgement_error: str | None = None,
     ) -> None:
         record = self.records[self.round_id, env_id]
         if record["end_step"] is not None:
             raise ValueError(f"Attempt already ended: {self.run_id}/{self.round_id}/{env_id}")
+        if first_success_step is not None and not record["start_step"] <= first_success_step <= step:
+            raise ValueError("First success must fall within the attempt")
         record.update(
             attempt_status=status,
+            first_success_step=first_success_step,
             end_reason=reason,
-            failure_stage=stage,
+            last_stage=stage,
+            failure_stage=failure_stage,
             end_step=step,
             sm_result=result,
             sm_result_step=step if result is not None or judgement_error else None,
@@ -121,7 +133,13 @@ class AttemptLog:
             missing.pop("sm_result", None)
         elif judgement_error:
             missing["sm_result"] = f"judgement_error: {judgement_error}"
+        if first_success_step is not None:
+            missing.pop("first_success_step", None)
+        if status == "unknown":
+            missing["attempt_status"] = "first_success_not_measured"
         if stage is None:
+            missing["last_stage"] = "not_observed"
+        if failure_stage is None:
             missing["failure_stage"] = "not_observed"
         if record["valid_frame_count"] == 0:
             missing["first_frame_step/last_frame_step"] = "no_valid_frames"
@@ -137,19 +155,19 @@ class AttemptLog:
         for env_id in range(self.env_count):
             result = None if results is None else results[env_id]
             if env_id in fallen_envs:
-                reason, status = "own_object_fell", "failed"
+                reason, status = "own_object_fell", "unknown"
             elif fallen_envs:
                 reason, status = "other_environment_fell", "aborted"
             else:
-                reason, status = "completed", "unknown" if result is None else "failed"
-            if result is True:
-                status = "success"
+                # A final mask cannot establish whether the task reached the goal in time.
+                reason, status = "completed", "unknown"
             self.finish(
                 env_id,
                 step,
                 status=status,
                 reason=reason,
                 stage=stage,
+                failure_stage=stage if env_id in fallen_envs else None,
                 result=result,
                 judgement_error=judgement_error,
             )
@@ -174,10 +192,14 @@ class AttemptLog:
 
     def set_inclusion(self, round_id: int, env_id: int, included: bool, reason: str) -> None:
         record = self.records[round_id, env_id]
+        if not reason.strip():
+            raise ValueError("An inclusion decision requires a reason")
         if included and (
             record["write_status"] != "written"
             or record["attempt_status"] != "success"
             or record["sm_result"] is not True
+            or record["first_success_step"] is None
+            or record["valid_frame_count"] <= 0
         ):
             raise ValueError("Only a confirmed successful demonstration can be adopted")
         record.update(included=included, inclusion_reason=reason)

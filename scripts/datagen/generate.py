@@ -29,6 +29,7 @@ import os
 import signal
 import sys
 import time
+import traceback
 from pathlib import Path
 
 from isaaclab.app import AppLauncher
@@ -66,6 +67,10 @@ parser.add_argument("--lerobot_dataset_fps", type=int, default=60, help="Lerobot
 
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
+if args_cli.attempt_log_dir is not None and any(
+    (args_cli.attempt_log_dir / name).exists() for name in ("batch.json", "attempts.csv", "scenes.jsonl")
+):
+    parser.exit(1, f"Attempt records already exist: {args_cli.attempt_log_dir}\n")
 
 app_launcher_args = vars(args_cli)
 app_launcher = AppLauncher(app_launcher_args)
@@ -385,7 +390,6 @@ def main():
     if next_episode_idx >= len(episodes):
         print(f"Resume count {next_episode_idx} ≥ total episodes {len(episodes)}; nothing to do.")
         env.close()
-        simulation_app.close()
         return
     next_episode_idx += 1
 
@@ -449,12 +453,18 @@ def main():
                         stage,
                         fallen_envs,
                     )
-                    for success in successes:
-                        if success:
+                    records = attempt_log.current() if attempt_log is not None else None
+                    for env_id, success in enumerate(successes):
+                        if records is not None:
+                            record = records[env_id]
+                            print(f"[Data Usage] {cnt}: task={record['attempt_status']}, "
+                                  f"end_judgement={record['sm_result']}, end_reason={record['end_reason']}.")
+                        elif success:
                             print(f"\033[92m[Data Usage]{cnt}/{len(episodes)} success.\033[0m")
-                            success_ID.append(cnt)
                         else:
                             print(f"\033[91m[Data Usage]{cnt}/{len(episodes)} fail.\033[0m")
+                        if success:
+                            success_ID.append(cnt)
                         cnt += 1
                     if should_break:
                         break
@@ -498,8 +508,6 @@ def main():
         stop_reason = f"exception: {type(e).__name__}: {e}"
         if args_cli.attempt_log_dir is not None:
             raise
-        import traceback
-
         print(f"\n[ERROR] An error occurred: {e}\n")
         traceback.print_exc()
         print("[INFO] Cleaning up resources...")
@@ -520,20 +528,20 @@ def main():
                             attempt_log.finalize_failed(str(exc))
                         raise
         finally:
-            try:
-                env.close()
-            finally:
-                simulation_app.close()
+            env.close()
 
-    print(f"Successful episodes: {success_ID}")
+    print(f"Successful end judgements: {success_ID}")
 
 
 if __name__ == "__main__":
     try:
         main()
     except Exception:
-        import traceback
-
         traceback.print_exc()
-        # Isaac Sim can hang on shutdown after an error; exit hard so the shell sees the failure.
+        # Kit shutdown can terminate the process with code 0 on Windows.
+        # The recorder and environment have already been closed when possible.
+        sys.stdout.flush()
+        sys.stderr.flush()
         os._exit(1)
+    else:
+        simulation_app.close()

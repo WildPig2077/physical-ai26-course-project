@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import signal
+import subprocess
 import sys
 import time
 import traceback
@@ -16,8 +17,8 @@ import traceback
 
 ROOT = Path(__file__).resolve().parents[2]
 EXPECTED = {
-    1: (4, 2, 2, 2), 2: (2, 0, 0, 0), 3: (2, 0, 0, 0),
-    4: (4, 2, 2, 2), 5: (4, 1, 1, 1), 6: (4, 1, 1, 1),
+    1: (4, 2, 2, 0), 2: (2, 0, 0, 0), 3: (2, 0, 0, 0),
+    4: (4, 2, 2, 0), 5: (4, 1, 1, 0), 6: (4, 1, 1, 0),
     7: (2, 2, 0, 0), 8: (2, 2, 1, 0), 9: (2, 0, 0, 0),
 }
 
@@ -47,7 +48,7 @@ def wait_for_button(app, sim, message: str, button: str) -> bool:
     return clicked
 
 
-def record(output: Path, cases: list[int], kit_args: str, *, gui: bool = False) -> int:
+def record(output: Path, case: int, kit_args: str, *, gui: bool = False) -> None:
     from huggingface_hub.constants import HF_HUB_OFFLINE
     from lerobot.utils.constants import HF_LEROBOT_HOME
 
@@ -57,29 +58,26 @@ def record(output: Path, cases: list[int], kit_args: str, *, gui: bool = False) 
     output.mkdir(parents=True, exist_ok=True)
     dataset_prefix = output.name
 
-    def arguments(case):
-        batch = f"{dataset_prefix}-case-{case}"
-        return [
-            str(ROOT / "scripts/datagen/generate.py"),
-            "--task", "HCIS-ToyBlocksCollection-BridgeCompound-SingleArm-v0",
-            "--num_envs", "2",
-            "--num_demos", str(6 if case in (4, 6) else 4 if case in (1, 5) else 2),
-            "--seed", "17", "--device", "cuda", "--enable_cameras",
-            "--record", "--use_lerobot_recorder", "--lerobot_dataset_repo_id", f"local/{batch}",
-            "--attempt-log-dir", str(output / batch),
-            f"--kit_args={kit_args}",
-            *([] if gui else ["--headless"]),
-        ]
-
-    for case in cases:
-        target = Path(HF_LEROBOT_HOME) / "local" / f"{dataset_prefix}-case-{case}"
-        if target.exists() or (output / f"{dataset_prefix}-case-{case}").exists():
-            raise FileExistsError(f"Choose a fresh output directory for case {case}")
+    batch = f"{dataset_prefix}-case-{case}"
+    batch_path = output / batch
+    target = Path(HF_LEROBOT_HOME) / "local" / batch
+    if target.exists() or batch_path.exists():
+        raise FileExistsError(f"Choose a fresh output directory for case {case}")
 
     if gui:
         os.environ["HEADLESS"] = "0"
         os.environ["LIVESTREAM"] = "0"
-    sys.argv = arguments(cases[0])
+    sys.argv = [
+        str(ROOT / "scripts/datagen/generate.py"),
+        "--task", "HCIS-ToyBlocksCollection-BridgeCompound-SingleArm-v0",
+        "--num_envs", "2",
+        "--num_demos", str(6 if case in (4, 6) else 4 if case in (1, 5) else 2),
+        "--seed", "17", "--device", "cuda", "--enable_cameras",
+        "--record", "--use_lerobot_recorder", "--lerobot_dataset_repo_id", f"local/{batch}",
+        "--attempt-log-dir", str(batch_path),
+        f"--kit_args={kit_args}",
+        *([] if gui else ["--headless"]),
+    ]
     spec = importlib.util.spec_from_file_location("generate", sys.argv[0])
     generate = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(generate)
@@ -93,11 +91,6 @@ def record(output: Path, cases: list[int], kit_args: str, *, gui: bool = False) 
     original_record = LeRobotRecorderManager.record_post_step
     original_save = EpisodeBuffers.save_index
     app = generate.simulation_app
-    generate.simulation_app = type("ValidationApp", (), {
-        "is_running": staticmethod(app.is_running),
-        "is_exiting": staticmethod(app.is_exiting),
-        "close": staticmethod(lambda: None),
-    })()
     outcomes = {
         1: [[False, True], [True, False]], 2: [[False, False]], 3: [],
         4: [[True, True]], 5: [[False, False], [True, False]], 6: [[True, False]],
@@ -164,23 +157,41 @@ def record(output: Path, cases: list[int], kit_args: str, *, gui: bool = False) 
     cls.setup, cls.reset, cls.advance, cls.success_mask = setup, reset, advance, judge
     LeRobotRecorderManager.record_post_step = record_frames
     EpisodeBuffers.save_index = save
+    print(f"=== T005 case {case} ===", flush=True)
+    code = 0
     try:
-        for case in cases:
-            print(f"=== T005 case {case} ===", flush=True)
-            sys.argv = arguments(case)
-            generate.args_cli = generate.parser.parse_args()
-            code = 0
-            try:
-                generate.main()
-            except Exception:
-                code = 1
-                traceback.print_exc()
-            batch_path = output / f"{dataset_prefix}-case-{case}"
-            batch_path.mkdir(exist_ok=True)
-            (batch_path / "fixture-result.json").write_text(json.dumps({"case": case, "exit_code": code}), encoding="utf-8")
-    finally:
-        app.close()
-    return code
+        generate.main()
+    except Exception:
+        code = 1
+        traceback.print_exc()
+    batch_path.mkdir(exist_ok=True)
+    (batch_path / "fixture-result.json").write_text(json.dumps({"case": case, "case_code": code}), encoding="utf-8")
+    if code:
+        # Kit's shutdown can exit the process before Python returns its failure code.
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(code)
+    app.close()
+
+
+def record_in_subprocess(output: Path, case: int, kit_args: str, *, gui: bool) -> int:
+    batch = output / f"{output.name}-case-{case}"
+    if batch.exists():
+        raise FileExistsError(f"Choose a fresh output directory for case {case}")
+    result = subprocess.run([
+        sys.executable, str(Path(__file__).resolve()), "record", str(output), "--case", str(case),
+        f"--kit-args={kit_args}", "--worker", *(["--gui"] if gui else []),
+    ])
+    batch.mkdir(parents=True, exist_ok=True)
+    (batch / "process-result.json").write_text(json.dumps({"case": case, "returncode": result.returncode}), encoding="utf-8")
+    expected_code = int(case in (6, 7))
+    fixture = batch / "fixture-result.json"
+    if (
+        result.returncode != expected_code or not fixture.is_file()
+        or json.loads(fixture.read_text(encoding="utf-8"))["case_code"] != expected_code
+    ):
+        raise SystemExit(f"Case {case}: process returned {result.returncode}, expected {expected_code} with matching fixture evidence")
+    return result.returncode
 
 
 def review(output: Path, cases: list[int], dataset_home: Path | None = None) -> None:
@@ -196,12 +207,14 @@ def review(output: Path, cases: list[int], dataset_home: Path | None = None) -> 
         metadata = json.loads((batch / "batch.json").read_text(encoding="utf-8"))
         dataset_root = (dataset_home / metadata["dataset_repo_id"] if dataset_home is not None
                         else Path(metadata["dataset_ref"]))
-        assert json.loads((batch / "fixture-result.json").read_text())["exit_code"] == int(case in (6, 7))
+        case_code = json.loads((batch / "fixture-result.json").read_text(encoding="utf-8"))["case_code"]
+        process_code = json.loads((batch / "process-result.json").read_text(encoding="utf-8"))["returncode"]
+        assert case_code == process_code == int(case in (6, 7))
         with (batch / "attempts.csv").open(encoding="utf-8", newline="") as file:
             reader = csv.DictReader(file)
             rows = list(reader)
             fields = reader.fieldnames
-        scenes = {row["scene_ref"]: row for row in map(json.loads, (batch / "scenes.jsonl").read_text().splitlines())}
+        scenes = {row["scene_ref"]: row for row in map(json.loads, (batch / "scenes.jsonl").read_text(encoding="utf-8").splitlines())}
         confirmed = [row for row in rows if row["write_status"] == "written"]
         if confirmed:
             dataset = LeRobotDataset(metadata["dataset_repo_id"], root=dataset_root, video_backend="pyav")
@@ -216,20 +229,32 @@ def review(output: Path, cases: list[int], dataset_home: Path | None = None) -> 
                 assert first["episode_index"].item() == last["episode_index"].item() == index
                 assert first["frame_index"].item() == 0
                 assert last["frame_index"].item() + 1 == int(row["valid_frame_count"])
-                scene = scenes[row["scene_ref"]]["first_frame"]
-                for name, pose in scene["objects"].items():
-                    np.testing.assert_allclose(first[f"object_position.{name}"], pose["pos"], atol=1e-6)
-                row["included"] = str(case != 8)
-                row["inclusion_reason"] = "fixture_quality_rejected" if case == 8 else "fixture_readback_passed"
+                if case == 8:
+                    row["included"] = "False"
+                    row["inclusion_reason"] = "fixture_quality_rejected"
 
-        assert all(scenes[row["scene_ref"]]["reset"]["step"] == 0 for row in rows)
+        for row in rows:
+            scene = scenes[row["scene_ref"]]
+            assert scene["reset"]["step"] == 0
+            first = scene["first_frame"]
+            if int(row["valid_frame_count"]):
+                box = first["storage_box"]
+                assert len(box["pos"]) == 3 and np.isfinite(box["pos"]).all()
+                np.testing.assert_allclose(np.linalg.norm(box["rot"]), 1, atol=1e-5)
+                assert len(box["rot"]) == 4
+            else:
+                assert first is None
+                assert json.loads(row["missing_reasons"])["first_frame_step/last_frame_step"] == "no_valid_frames"
+            if row["end_reason"] != "own_object_fell":
+                assert not row["failure_stage"]
         if case == 1:
             assert [(r["round_id"], r["env_id"], r["saved_episode_index"]) for r in confirmed] == [
                 ("0", "1", "0"), ("1", "0", "1"),
             ]
         if case == 2:
             assert [r["end_reason"] for r in rows] == ["own_object_fell", "other_environment_fell"]
-            assert [r["attempt_status"] for r in rows] == ["failed", "aborted"]
+            assert [r["attempt_status"] for r in rows] == ["unknown", "aborted"]
+            assert rows[0]["failure_stage"] == rows[0]["last_stage"] != ""
         if case in (3, 4, 6):
             assert [(r["attempt_status"], r["sm_result"], json.loads(r["missing_reasons"])["sm_result"])
                     for r in rows[-2:]] == [("aborted", "", "not_run")] * 2
@@ -251,12 +276,12 @@ def review(output: Path, cases: list[int], dataset_home: Path | None = None) -> 
             writer.writeheader()
             writer.writerows(rows)
         temporary.replace(batch / "attempts.csv")
-        report = summarize(batch, dataset_root)
+        report = summarize(batch, dataset_root, verify_first_frame=True)
         counts = report["counts"]
         actual = tuple(counts[key] for key in ("attempted", "judged_success", "written", "included"))
         assert actual == EXPECTED[case] and not report["issues"], report
         assert counts["judgement_unknown"] == (2 if case == 9 else 0)
-        report["case"] = case
+        report.update(case=case, case_code=case_code, process_returncode=process_code, reconciliation_code=0)
         report["attempts"] = [
             {key: row[key] for key in (
                 "round_id", "env_id", "attempt_status", "end_reason", "sm_result",
@@ -277,12 +302,16 @@ def main() -> None:
     parser.add_argument("--kit-args", default="")
     parser.add_argument("--gui", action="store_true", help="Open Isaac Sim and wait for buttons to start and close each case")
     parser.add_argument("--dataset-home", type=Path, help="Review datasets after moving HF_LEROBOT_HOME")
+    parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     cases = args.case or list(EXPECTED)
     if args.mode == "record":
         if len(cases) != 1:
             parser.error("record requires exactly one --case; start a fresh Isaac Sim process for each case")
-        sys.exit(record(args.output.resolve(), cases, args.kit_args, gui=args.gui))
+        if args.worker:
+            record(args.output.resolve(), cases[0], args.kit_args, gui=args.gui)
+        else:
+            sys.exit(record_in_subprocess(args.output.resolve(), cases[0], args.kit_args, gui=args.gui))
     else:
         review(args.output.resolve(), cases, args.dataset_home)
 

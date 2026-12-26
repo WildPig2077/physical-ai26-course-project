@@ -21,12 +21,17 @@ def test_each_attempt_retains_its_own_scene_result_and_index(tmp_path):
             log.frame(env_id, 6, {"step": 6, "xy": [env_id, 0.2]})
             log.frame(env_id, 7)
             success = env_id == winner
-            log.finish(env_id, 7, status="success" if success else "failed", reason="completed", result=success)
+            log.finish(
+                env_id, 7, status="success" if success else "failed",
+                reason="completed", result=success, first_success_step=7 if success else None,
+            )
             if success:
                 log.export(env_id, "written", "saved", round_id + 4)
             else:
                 log.export(env_id, "discarded", "end_judgement_not_successful")
 
+    with pytest.raises(ValueError, match="requires a reason"):
+        log.set_inclusion(0, 1, True, " ")
     log.set_inclusion(0, 1, True, "passed_quality_review")
     with pytest.raises(ValueError, match="confirmed successful"):
         log.set_inclusion(0, 0, True, "invalid")
@@ -78,12 +83,32 @@ def test_shared_stop_and_failed_finalize_keep_judgement(tmp_path):
     log.finalize_failed("parquet close failed")
     dropped, interrupted, saved = log.current()
     assert (dropped["attempt_status"], dropped["end_reason"], dropped["sm_result"]) == (
-        "failed", "own_object_fell", False,
+        "unknown", "own_object_fell", False,
     )
     assert (interrupted["attempt_status"], interrupted["end_reason"], interrupted["sm_result"]) == (
         "aborted", "other_environment_fell", False,
     )
+    assert dropped["last_stage"] == dropped["failure_stage"] == 2
+    assert interrupted["last_stage"] == saved["last_stage"] == 2
+    assert interrupted["failure_stage"] is saved["failure_stage"] is None
     assert saved["sm_result"] is True
+    assert saved["attempt_status"] == "aborted"
     assert saved["write_status"] == "unconfirmed"
     assert saved["saved_episode_index"] is None
     assert "writer returned index 4" in saved["write_reason"]
+
+
+def test_final_mask_does_not_supply_timed_result_or_allow_adoption(tmp_path):
+    log = attempt_log.AttemptLog(tmp_path / "test-run", {"dataset_ref": "local/blocks"})
+    log.start_round([{"step": 0}, {"step": 0}])
+    log.frame(0, 6, {"step": 6})
+    log.finish_round(7, [True, False], set(), stage=0)
+    log.export(0, "written", "saved", 0)
+    log.export(1, "no_frames", "no_valid_frames")
+
+    assert [row["attempt_status"] for row in log.current()] == ["unknown", "unknown"]
+    assert [row["sm_result"] for row in log.current()] == [True, False]
+    assert all(row["missing_reasons"]["attempt_status"] == "first_success_not_measured" for row in log.current())
+    assert all(row["last_stage"] == 0 and row["failure_stage"] is None for row in log.current())
+    with pytest.raises(ValueError, match="confirmed successful"):
+        log.set_inclusion(0, 0, True, "readback_passed")

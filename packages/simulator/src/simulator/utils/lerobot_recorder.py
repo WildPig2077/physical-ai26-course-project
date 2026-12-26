@@ -43,6 +43,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from .rollout_log import asset_pose
 from .scene_factors import lighting_features, object_color_features
 
 if TYPE_CHECKING:
@@ -176,6 +177,7 @@ def _make_recorder_manager_class():
                             }
                             for name in self._env.cfg.tracked_object_names
                         },
+                        "storage_box": asset_pose(env.scene, "storage_box", env_id),
                         "lighting": {name: frame[f"lighting.{name}"].tolist() for name in self._light_names},
                         "instruction": frame.get("task"),
                     }
