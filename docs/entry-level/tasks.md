@@ -31,7 +31,7 @@ T014 後驗 T015–T019。WildPig2077 提供 T019，KamiTing 彙整、修正與�
 
 - [ ] T015 [P] [US2] 在 `docs/entry-level/toy-blocks-success.md` 複查 PR #12 的旋轉、邊界、單顆出界與小批保存，執行採用版本的 `tests/test_toy_blocks_success.py` 並與原始 `eval/toy_blocks_collection_eval.py` 比對；若該測試尚不存在先依 T002 記錄整合缺口，禁止宣告通過。
 - [ ] T016 [P] [US2] 在 `scripts/diagnostics/toy_blocks_control_alignment.py` 建立固定八維命令對照，讀回兩端初始化、第一動作、抓取和 reset 後的有效阻尼／剛性／力矩與速度限制；原版覆寫與共用設定分開記錄，不用模型或 IK 差異代替控制比較。
-- [ ] T017 [P] [US2] 在 `scripts/diagnostics/toy_blocks_observation_timing.py` 以移動、停住、閉爪、開爪的固定命令記雙相機更新步號、步進前九維狀態、八維動作和步進後姿態；保留兩端原 reset 行為，換前後回合物件位置查殘影，避免以靜止同圖推定無新幀。
+- [ ] T017 [P] [US2] 在 `scripts/diagnostics/toy_blocks_observation_timing.py` 以移動、停住、閉爪、開爪的固定命令記雙相機更新步號、步進前九維狀態、八維動作和步進後姿態；保留兩端原 reset 行為，換前後回合物件位置查殘影，避免以靜止同圖推定無新幀。保留各相機拍攝步與當下外參，供 #35 投影核對。
 - [ ] T018 [P] [US2] 在 `scripts/diagnostics/toy_blocks_reset_contact.py` 固定機座、實體牆與控制設定，只調初始關節角度，重複比較原版／候選的全連桿穿透、接觸、首步角度／速度及穩定性，記錄相同物件條件下雙相機首幀；不得透過移除實體牆作為正式修正。
 - [ ] T019 [P] [US2] 在 `scripts/diagnostics/toy_blocks_manipulation_contact.py` 以原版和 PR #15 獨立任務做對照，讀回碰撞幾何、質量、質心、慣性與接觸材質，保存實際指尖抓取、滑落、整臂搬運、釋放和盒內堆疊證據；不把夾具結果外推為整臂成功率。
 
@@ -78,7 +78,7 @@ T004–T006 共同確認後，依錄製、保存、摘要及例外路徑跑通 T
 可先準備模型、資料讀取與輸出介面。T026 通過後才用小樣本執行 T027–T028，結果交 E 的 T029。交樣本時不用等試訓完成。
 
 - [ ] T027 [US3] 在 `docs/entry-level/il-smoke-run.md` 依 `docs/lerobot_training.md` 選一個現有雙相機、九維狀態、八維動作相容的 IL 模型，列出小樣本、seed、短步數、本機輸出及不推送設定並執行短訓練；保留實際設定與退出結果，模型只是流程試跑選擇。
-- [ ] T028 [US3] 依 `docs/rollout.md` 用 T027 checkpoint 執行 `scripts/rollout.py`，核對 processor、輸入維度、八維輸出及 episode 結束，將命令、成敗、缺檔和異常寫入 `docs/entry-level/il-smoke-run.md`，不修改官方公開評測來迎合樣本。
+- [ ] T028 [US3] 依 `docs/rollout.md` 用 T027 checkpoint 執行 `scripts/rollout.py`，核對 processor、輸入維度、八維輸出及 episode 結束，將命令、成敗、缺檔和異常寫入 `docs/entry-level/il-smoke-run.md`，停用外部真值讀取，不改官方公開評測。
 
 ## E 小批資料交接
 
@@ -86,8 +86,8 @@ T004–T006 共同確認後，依錄製、保存、摘要及例外路徑跑通 T
 
 T022、T040 通過後交 T023。T024、T025、T041 並行，T026 先定容差再判讀。重播通過後接 D 的試訓，T029 和 T041 共同決定能否進入正式比較。
 
-- [ ] T023 [US3] 在 `docs/entry-level/handoff-manifest.md` 登記一段成功示範、一筆失敗嘗試、兩者初始姿態／光照／文字、控制／物理／教師版本、資料索引及本機路徑，標記只供流程試跑，連到 US1 的唯一嘗試鍵。
-- [ ] T024 [P] [US3] 新增 `scripts/analysis/validate_handoff.py`，按 T023 清單讀回 LeRobot v3 雙影像、九維實測狀態、八維動作、文字、物件欄位與首末影格；檢查維度、有限值、索引／來源與時間對應，拒絕把真值或額外速度當學生輸入或標籤。
+- [ ] T023 [US3] 在 `docs/entry-level/handoff-manifest.md` 登記一段成功示範、一筆失敗嘗試、兩者初始姿態／光照／文字、控制／物理／教師版本、資料索引及本機路徑，標記只供流程試跑，連到 US1 的唯一嘗試鍵。附 #35 已啟用的真值索引或缺值原因。
+- [ ] T024 [P] [US3] 新增 `scripts/analysis/validate_handoff.py`，按 T023 清單讀回 LeRobot v3 雙影像、九維實測狀態、八維動作、文字、物件欄位與首末影格；檢查維度、有限值、索引／來源與時間對應，分開驗證 #35 影格與事件對應。拒絕將真值、教師額外速度或未來影格當學生輸入或八維動作。
 - [ ] T025 [P] [US3] 新增 `scripts/diagnostics/toy_blocks_replay.py`，恢復 T023 的初值，分別標出 reset 與首筆狀態，以實際回讀的七軸絕對角度加夾爪重播；沿用 Rollout 的八維展開與控制邏輯，不暗中補送教師額外速度目標。
 - [ ] T026 [US3] 在 `docs/entry-level/replay-acceptance.md` 先依 US2 量測選定軌跡、末端、夾爪與物件偏差的容差和比對區間，再用 T024 回讀與 T025 重播的證據比較原教師與八維重播的抓取／釋放／入盒，RMPflow 額外速度依賴者只列診斷，未通過不得採用。
 
@@ -103,8 +103,8 @@ C 與 E 通過後執行。T035 前雙方確認取樣、預算與 #35 要保留�
 - [ ] T032 [US4] 在 `docs/entry-level/position-protocol.md` 依小批可達性、視野、物件間距、抓放與成功篩選結果，決定三顆訓練／驗證區、網格、每格最低筆數、正式資料量與評測回合；按 T006 凍結 train/dev/holdout 清單及雜湊，未有足夠依據則明列停止量產。
 - [ ] T033 [US4] 新增 `scripts/datagen/toy_blocks_sampling.py`，將 T032 的隔離取樣規格轉成各顆相對錄製中心的 pose_ranges，記錄目標、重抽、實際初值和間距；在 `scripts/datagen/generate.py` 加入明確選用入口，不因重抽達上限便把重疊案例當可操作成功。
 - [ ] T034 [US4] 新增 `scripts/analysis/toy_blocks_coverage.py`，依 T032 與實際 LeRobot 首筆欄位產生逐顆格、三顆聯合排列、區外及保留洩漏摘要，並按 US1 嘗試／成功／採用分布分列；於 `docs/entry-level/position-protocol.md` 記錄現有 `ingest → verify → compare` 命令及配套規格位置。
-- [ ] T035 [US4] 在 T032 核准的規格與預算內分批蒐集正式資料，按教師／物理／控制版本分開保存，執行 T012、T024、T025、T034，將批次索引與未達格寫入 `docs/entry-level/dataset-release.md`，實際資料留在 `datasets/`，不得把失敗嘗試混入成功訓練示範。
-- [ ] T036 [US4] 在 `docs/entry-level/dataset-release.md` 交付教師基準／改進結果、版本、命令、資料與切分清單、覆蓋圖、缺額、失敗摘要和重播證據；確認 #23 可讀回後凍結版本，擴區與等量補採另列選做，不更動已凍結保留集。
+- [ ] T035 [US4] 依 T032 規格與預算、雙方確認的 #35 欄位分批蒐集正式資料，按教師／物理／控制版本分開保存，執行 T012、T024、T025、T034，將批次索引與未達格寫入 `docs/entry-level/dataset-release.md`，實際資料留在 `datasets/`，不得把失敗嘗試混入成功訓練示範。
+- [ ] T036 [US4] 在 `docs/entry-level/dataset-release.md` 交付教師基準／改進結果、版本、命令、資料與切分清單、覆蓋圖、缺額、失敗摘要和重播證據；確認 #23 可讀回後連同已採用的真值索引凍結版本，擴區與等量補採另列選做，不更動已凍結保留集。
 
 ## G 學生訓練與最佳化
 
@@ -112,8 +112,8 @@ C 與 E 通過後執行。T035 前雙方確認取樣、預算與 #35 要保留�
 
 T036 後才正式訓練。#23 的 S0 是 ACT 參考，S1 是輕量模型，S2–S4 依證據選做定位、抓取意圖與平滑實驗。S0 與 S1 是整體架構比較，另保留一項受控改進。
 
-- [ ] T037 [US5] 在 `docs/entry-level/il-experiment-protocol.md` 依 US3 相容性與本機資源選定正式基準模型，凍結資料／切分版本、預算、seed 組與選模規則；從開發集選一項 IL 改動並鎖定容許取捨，未使用保留測試選值。
-- [ ] T038 [US5] 按 T037 執行基準與單項改進訓練，將實際命令、超參數、曲線、訓練步數、時間、checkpoint 路徑與中止記錄寫入 `docs/entry-level/il-training-results.md`，權重留在 `outputs/train/`；資源不足先降低已記錄的試跑規模或明列未執行，不自行開雲端。
+- [ ] T037 [US5] 在 `docs/entry-level/il-experiment-protocol.md` 依 US3 相容性與本機資源選定正式基準模型，凍結資料／切分版本、預算、seed 組與選模規則；以官方觀測和八維動作為基準。依開發集選一項改動，可選 #35 已驗收的訓練標籤作輔助監督。鎖定容許取捨，不用保留測試選值。
+- [ ] T038 [US5] 按 T037 執行基準與單項改進訓練，將實際命令、超參數、曲線、訓練步數、時間、checkpoint 路徑與中止記錄寫入 `docs/entry-level/il-training-results.md`，權重留在 `outputs/train/`；資源不足先降低已記錄的試跑規模或明列未執行，不自行開雲端。若採輔助監督，記錄來源、損失、權重與有效比例，停用外部標籤後驗證自主執行。
 
 <a id="phase-8polish-與跨故事交付"></a>
 
@@ -135,3 +135,17 @@ T038 定版後做 T042–T043。只在雙方皆成功且量測完整的配對比
 - 共用規格確認後，T007–T014 與 T039 可並行。追蹤驗收只證明嘗試能對回資料，正式採用仍要驗證物理、控制與重播。
 - T023 交付後可並行做 T024、T025、T041。T026 發現八維重播不符時，回查起點、控制和教師依賴，暫停採用該批。
 - 正式評測只使用已定版模型。失敗、未執行、無法重現及缺測都要註明原因。每次執行保留版本、命令、證據與限制。
+
+## 選做實驗與既有任務的對應
+
+[Issue #38](https://github.com/WildPig2077/physical-ai26-course-project/issues/38) 探索物理軌跡與視覺渲染解耦。以下僅補充試行時的交接內容，沿用原有分工、依賴及進度。未採用時照常使用同步錄製，不增加 IL 基準的前置條件。
+
+| 既有任務 | 原任務主責 | 選做時補充的證據與核對分工 |
+|---|---|---|
+| T009 | WildPig2077 | 保存[原始物理軌跡](ground-truth-collection.md#6-物理軌跡與視覺渲染解耦)，建立與嘗試鍵的索引，包含首筆錄製前的狀態 |
+| T017 | KamiTing | 比對同步與離線的拍攝步、兩台相機外參、重複影格和動作時序 |
+| T023 | WildPig2077 | 隨小批交付可還原的軌跡樣本、版本、重建指令與對照影格 |
+| T024 | KamiTing | 從衍生資料集回查[原始軌跡、來源步及切分](attempt-record-contract.md#原始軌跡與衍生資料版本關係)，驗證學生端回讀 |
+| T025 | WildPig2077 | WildPig2077 交付八維動作重播證據。KamiTing 分開核對場景還原與動作重播結果，維持原重播判準 |
+| T035 | WildPig2077 | 依[小批驗收](validation-matrix.md#9-離線場景還原與視覺資料生成驗收)與雙方確認結果選擇同步或離線生成 |
+| T036 | WildPig2077 | 採用離線方案時一併凍結來源軌跡、渲染設定、衍生資料版本、索引及切分 |

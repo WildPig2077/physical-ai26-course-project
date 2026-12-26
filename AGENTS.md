@@ -73,6 +73,8 @@ A 工程對齊、B 資料蒐集系統、C 教師最佳化與 D 學生模型可�
 - 開始一批實驗時，複製 [T003 紀錄範本](docs/entry-level/experiment-log-template.md)，保留原檔。依 [T004 逐次紀錄規則](docs/entry-level/attempt-record-contract.md)追蹤各次嘗試。
 - 驗收前核對 [T005 共用驗收矩陣](docs/entry-level/validation-matrix.md)，分清[既有診斷](docs/entry-level/README.md#查證實測與版本)和本次執行的證據。
 
+依 [#35 真值規格](docs/entry-level/ground-truth-collection.md)逐幀驗證標籤。已驗收的訓練真值僅可另作輔助監督，不得送入學生策略或替換八維動作。
+
 ### 本組正式蒐集前的檢查與實驗提案
 
 1. **先做小批次診斷。** 核對[碰撞與實際支撐面（#3）](https://github.com/WildPig2077/physical-ai26-course-project/issues/3)、[雙相機時序（#17）](https://github.com/WildPig2077/physical-ai26-course-project/issues/17)、[重設與移動的後牆接觸（#19）](https://github.com/WildPig2077/physical-ai26-course-project/issues/19)、[示範與 Rollout 的控制參數（#6）](https://github.com/WildPig2077/physical-ai26-course-project/issues/6)、[入盒判定（#2）](https://github.com/WildPig2077/physical-ai26-course-project/issues/2)及 Recorder 保存結果。若抓取依賴不存在的支撐面，即使成功率較高也要修正並重測。

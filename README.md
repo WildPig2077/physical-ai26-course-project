@@ -19,6 +19,8 @@
 
 F 正式資料由雙方確認可讀後定版，接著做 G 學生訓練與最佳化、H 正式評測與交付。原 T 編號保留給驗收與查證。勾選以合併紀錄和驗收證據為準。
 
+正式蒐集前，雙方依[逐次紀錄](docs/entry-level/attempt-record-contract.md)、[驗收矩陣](docs/entry-level/validation-matrix.md)和 [Ground Truth 規格](docs/entry-level/ground-truth-collection.md)確認要保存哪些真值及如何回讀。
+
 ### 環境與工程驗證
 
 - **課程環境。** [安裝指南 §3.1](docs/getting_started.md#31-requirements)要求 Linux x86_64、NVIDIA RTX 顯卡、至少 16 GB 顯存與 570 以上驅動。一般環境與模擬環境的用途見下方 [Python environments](#python-environments)。
