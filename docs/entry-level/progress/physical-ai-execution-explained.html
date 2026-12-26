@@ -61,7 +61,7 @@
 <h3 class="subhead">三次交接</h3><ol class="sync-points"><li><strong>共用規格　</strong>核對批次版本、逐次紀錄、驗收條件與情境切分（T003–T006）。確認後，錄製追蹤與指標試算可並行。</li><li><strong>小批交接 · E　</strong>交一段成功示範和一筆失敗紀錄。確認八維重播、試訓與量測（T029、T041）後才正式比較教師。</li><li><strong>資料定版 · F　</strong>教師與取樣版本確定後分批錄製。雙方核對可讀性、覆蓋與切分（T036），再開始 G 的正式訓練。</li></ol>
 <div class="callout"><strong>以檔案責任邊界降低互等。</strong> WildPig2077 主責錄製鏈的日常修改；KamiTing 在 T021 或 T040 需修改 generate／Recorder 時，先約定整合窗口，完成回歸後交回。scripts/rollout.py 由 KamiTing 整合。共同文件由表列主責寫入，另一人提供複核意見。相同 GPU 的模擬與訓練依資源排程。</div>
 <div class="format-strip"><strong>共用介面：</strong>雙相機 ＋ 九維實測關節狀態 ＋ 任務文字 → <strong>七軸絕對角度 ＋ 夾爪</strong></div>
-<p class="intro" style="margin-top:18px;margin-bottom:0">經 #35 驗收的訓練真值可供輔助監督，不加入學生輸入或八維動作。逐次追蹤及軌跡分析置於資料集外，保留官方 LeRobot v3 欄位。</p>
+<p class="intro" style="margin-top:18px;margin-bottom:0">通過 <a href="https://github.com/WildPig2077/physical-ai26-course-project/issues/35">#35 驗收</a>的訓練真值可另作輔助監督，不加入學生輸入或八維動作。真值、分析與追蹤紀錄置於資料集外，保留官方 LeRobot v3 欄位。</p>
 <h3 style="margin:30px 0 18px">四個數量，四個不同問題</h3>
 <div class="four"><article><span class="n">01 · ATTEMPT</span><h3>嘗試</h3><p>有抽到、開始操作嗎？包含後來沒留下資料的情況。</p></article><article><span class="n">02 · SUCCESS</span><h3>判成功</h3><p>三顆根節點是否符合官方盒內幾何？</p></article><article><span class="n">03 · WRITE</span><h3>實際寫入</h3><p>有有效影格、匯出成功，取得資料索引嗎？</p></article><article><span class="n">04 · ACCEPT</span><h3>採用</h3><p>品質、放手與重播等條件通過，可進正式資料嗎？</p></article></div>
 </section>

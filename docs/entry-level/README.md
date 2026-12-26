@@ -28,12 +28,13 @@ HTML 請在本機用瀏覽器開啟。試勾只在當頁有效，重新整理會
 | [G 學生訓練與最佳化](tasks.md#g-學生訓練與最佳化) | [固定資料比較](validation-matrix.md#6-us5-固定資料比較與配對評測t037-至-t043) | [LeRobot 訓練](../lerobot_training.md) |
 | [H 正式評測與交付](tasks.md#h-正式評測與交付) | [配對評測與報告](experiment-protocol.md) · [量測自測](validation-matrix.md#7-共用四事件指標配對與量測自測t039-至-t041) | [公開入盒判定](../../eval/toy_blocks_collection_eval.py) |
 
-錄製端與學生端依 [Ground Truth 蒐集規格 #35](https://github.com/WildPig2077/physical-ai26-course-project/issues/35)確認標籤。已驗收的訓練真值僅供輔助監督，不得當作學生策略輸入或替代八維動作。
+錄製端與學生端依 [Ground Truth 蒐集規格](ground-truth-collection.md)（[議題 #35](https://github.com/WildPig2077/physical-ai26-course-project/issues/35)）確認標籤。已驗收的訓練真值僅供輔助監督，不得當作學生策略輸入或替代八維動作。
 
 ## 查證實測與版本
 
 - **執行環境與版本**　[本機盤點 T001](execution-readiness.md) · [整合與回歸 T002](integration-matrix.md)
 - **文件驗證**　[批次範本 T003](t003-manifest-validation.md) · [逐次紀錄 T004](t004-contract-validation.md)
+- **座標與相機**　[積木座標與雙相機投影實測](ground-truth/README.md)
 - **模擬診斷**　[入盒與保存](toy-blocks-success.md) · [橋形碰撞](bridge-collision.md) · [關節阻尼](damping-replay.md) · [RMPflow 避牆與抓放](rmpflow-wall-test.md) · [右指碰盒與五組起點](rmpflow-box-contact.md)
 
 ## 本組教學頁
