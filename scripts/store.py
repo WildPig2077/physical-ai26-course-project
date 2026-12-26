@@ -114,7 +114,15 @@ def cmd_compare(args: argparse.Namespace) -> int:
 def cmd_query(args: argparse.Namespace) -> int:
     store = open_store(args.store)
     text = args.query_file.read_text() if args.query_file else args.query_text
-    print(query(store, text, args.format, with_ontology=args.with_ontology))
+    result = query(store, text, args.format, with_ontology=args.with_ontology)
+    if args.format == "csv":
+        # csv.writer already handles CRLF records and quoted newlines. Avoid a second
+        # translation by the Windows text stream, including inside quoted fields.
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(newline="")
+        print(result, end="\r\n")
+    else:
+        print(result)
     return 0
 
 

@@ -42,11 +42,11 @@ def query(store: Store, text: str, fmt: str = "table", with_ontology: bool = Fal
     if fmt == "json":
         return json.dumps([dict(zip(names, (_json(row[v]) for v in result.vars))) for row in result], indent=2)
     if fmt == "csv":
-        buffer = io.StringIO()
+        buffer = io.StringIO(newline="")
         writer = csv.writer(buffer)
         writer.writerow(names)
         writer.writerows(rows)
-        return buffer.getvalue().rstrip("\n")
+        return buffer.getvalue().removesuffix(writer.dialect.lineterminator)
     return _table(names, rows)
 
 
