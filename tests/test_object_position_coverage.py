@@ -460,13 +460,34 @@ def test_query_over_the_store(tmp_path: Path) -> None:
     spec.write_text(SPEC)
     verify_store(store, [spec])
     text = query(store, (ROOT / "queries" / "uncovered_cells.rq").read_text(), "csv")
-    assert text.splitlines() == ["spec,object,i,j,xMin,xMax,yMin,yMax,episodes,needed", "spec,cube,1,1,0.1,0.2,0.1,0.2,0,1"]
+    assert text == "spec,object,i,j,xMin,xMax,yMin,yMax,episodes,needed\r\nspec,cube,1,1,0.1,0.2,0.1,0.2,0,1"
     assert query(store, "ASK { ?e a cp:Episode ; cp:index ?i . FILTER (?i = 2) }") == "true"
     assert query(store, "ASK { ?e a cp:Episode ; cp:index 2 }") == "false"  # 2 is xsd:integer; the index is xsd:nonNegativeInteger
     rows = json.loads(query(store, (ROOT / "queries" / "episodes.rq").read_text(), "json"))
     assert [(r["episode"], r["object"]) for r in rows] == [(0, "cube"), (1, "cube"), (2, "cube")]
     with pytest.raises(ValueError, match="invalid or unsupported SPARQL"):
         query(store, "SELEC nothing")
+
+
+def test_query_csv_preserves_quoted_fields_and_empty_results(tmp_path: Path) -> None:
+    import subprocess
+    import sys
+
+    from data_verification import query
+
+    store, _ = ingest_dataset(dataset_of(tmp_path, CELL_CENTERS[:1]), tmp_path / "stores")
+    select = r'''SELECT ?label WHERE {
+        VALUES (?i ?label) { (1 "a,b") (2 "say \"hi\"") (3 "x\ry") (4 "x\ny") (5 "x\r\ny") }
+    } ORDER BY ?i'''
+    expected = 'label\r\n"a,b"\r\n"say ""hi"""\r\n"x\ry"\r\n"x\ny"\r\n"x\r\ny"'
+    assert query(store, select, "csv") == expected
+    assert query(store, select + " LIMIT 0", "csv") == "label"
+    # Check bytes before subprocess text mode can normalize or hide line endings.
+    raw = subprocess.check_output([
+        sys.executable, str(ROOT / "scripts" / "store.py"), "query", "--store", str(store.root),
+        "--query-text", select, "--format", "csv",
+    ])
+    assert raw == (expected + "\r\n").encode("ascii")
 
 
 def test_every_example_query_parses(tmp_path: Path) -> None:
@@ -549,6 +570,10 @@ def test_command_line_end_to_end(tmp_path: Path) -> None:
     cli("compare", "--store", "stores/ds", "--spec", "specs/mine.ttl", "--rollout-log", str(log), "--no-save")
     assert "Object Poses: dataset coverage" in cli("verify", "--store", "stores/ds", "--spec", "specs/mine.ttl", "--format", "table", "--no-figures").stdout
     q = cli("query", "--store", "stores/ds", "--query-file", str(ROOT / "queries" / "uncovered_cells.rq"), "--format", "csv")
-    assert q.returncode == 0 and q.stdout.splitlines()[1] == "mine,cube,1,1,0.1,0.2,0.1,0.2,0,1"
+    assert q.returncode == 0
+    assert q.stdout.splitlines() == [
+        "spec,object,i,j,xMin,xMax,yMin,yMax,episodes,needed",
+        "mine,cube,1,1,0.1,0.2,0.1,0.2,0,1",
+    ]
     for removed in ("init", "attach", "detach"):
         assert cli(removed, "--store", "stores/ds").returncode == 2
