@@ -22,6 +22,32 @@ EXPECTED = {
 }
 
 
+def wait_for_start(app, sim, case: int) -> None:
+    """Keep the reset scene interactive until the operator starts the case."""
+    import omni.ui as ui
+
+    started = False
+
+    def start():
+        nonlocal started
+        started = True
+
+    window = ui.Window("Attempt tracking validation", width=360, height=110)
+    with window.frame:
+        with ui.VStack(spacing=6):
+            ui.Label(f"Case {case} is ready. The simulation is waiting.")
+            ui.Button("Start validation", height=32, clicked_fn=start)
+    print(f"Case {case}: click Start validation in Isaac Sim.", flush=True)
+    try:
+        while not started and window.visible and app.is_running() and not app.is_exiting():
+            sim.render()
+            time.sleep(1 / 30)
+    finally:
+        window.visible = False
+    if not started:
+        raise RuntimeError("Validation window closed before Start validation was pressed.")
+
+
 def record(output: Path, cases: list[int], kit_args: str, *, gui: bool = False) -> int:
     from huggingface_hub.constants import HF_HUB_OFFLINE
     from lerobot.utils.constants import HF_LEROBOT_HOME
@@ -64,7 +90,6 @@ def record(output: Path, cases: list[int], kit_args: str, *, gui: bool = False) 
     cls = generate.ToyBlocksCollectionStateMachine
     original_setup = cls.setup
     original_reset = cls.reset
-    original_pre_step = cls.pre_step
     original_advance = cls.advance
     original_record = LeRobotRecorderManager.record_post_step
     original_save = EpisodeBuffers.save_index
@@ -88,15 +113,8 @@ def record(output: Path, cases: list[int], kit_args: str, *, gui: bool = False) 
     def reset(self):
         original_reset(self)
         self.validation_round += 1
-
-    def pre_step(self, env):
-        if gui and self.validation_round == 0 and self._step_count == 0:
-            print("Showing reset scene for 8 seconds before recording steps.", flush=True)
-            deadline = time.monotonic() + 8
-            while time.monotonic() < deadline:
-                env.sim.render()
-                time.sleep(1 / 30)
-        original_pre_step(self, env)
+        if gui and self.validation_round == 0:
+            wait_for_start(app, self.validation_env.sim, case)
 
     def advance(self):
         original_advance(self)
@@ -131,7 +149,6 @@ def record(output: Path, cases: list[int], kit_args: str, *, gui: bool = False) 
         return original_save(self, env_id)
 
     cls.setup, cls.reset, cls.advance, cls.success_mask = setup, reset, advance, judge
-    cls.pre_step = pre_step
     LeRobotRecorderManager.record_post_step = record_frames
     EpisodeBuffers.save_index = save
     try:
@@ -245,7 +262,7 @@ def main() -> None:
     parser.add_argument("output", type=Path)
     parser.add_argument("--case", action="append", type=int, choices=EXPECTED)
     parser.add_argument("--kit-args", default="")
-    parser.add_argument("--gui", action="store_true", help="Open the Isaac Sim window when recording")
+    parser.add_argument("--gui", action="store_true", help="Open Isaac Sim and wait for Start validation before recording")
     parser.add_argument("--dataset-home", type=Path, help="Review datasets after moving HF_LEROBOT_HOME")
     args = parser.parse_args()
     cases = args.case or list(EXPECTED)
