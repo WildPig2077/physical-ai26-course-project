@@ -96,6 +96,51 @@ environment is then judged on its own: the round prints
 More environments record faster until the GPU is full; each one renders its
 own cameras.
 
+### 積木入盒逐次追蹤（T007–T014）
+
+作業 §5.4 要求蒐集及檢視 LeRobot v3 示範。本組在積木入盒的狀態機錄製加上 `--attempt-log-dir`，依 [T004 契約](entry-level/attempt-record-contract.md) 把每個環境的嘗試和寫入索引記在資料集外。採用狀態由品質驗收決定。兩個環境、雙相機及故障測例的結果與適用範圍見 [T013 驗收報告](entry-level/attempt-tracking-validation.md)。
+
+以下在已可執行 Isaac Sim 的 Windows PowerShell 使用。從包含此功能的專案工作樹啟動，並依本機安裝位置設定 Python。每次指定新的批次和資料集名稱。
+
+```powershell
+$python = 'C:\physical-ai26-sim\.venv-sim\Scripts\python.exe'
+$env:PYTHONPATH = Join-Path $PWD 'packages\simulator\src'
+$env:HF_LEROBOT_HOME = Join-Path $PWD 'datasets'
+$env:ACCEPT_EULA = 'Y'
+$env:OMNI_KIT_ACCEPT_EULA = 'YES'
+$runId = 'blocks-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
+$batch = "outputs/entry-level/$runId"
+
+& $python scripts/datagen/generate.py `
+  --task HCIS-ToyBlocksCollection-BridgeCompound-SingleArm-v0 `
+  --num_envs 2 --num_demos 4 --seed 17 --device cuda `
+  --headless --enable_cameras --record --use_lerobot_recorder `
+  --lerobot_dataset_repo_id "local/$runId" --attempt-log-dir $batch `
+  '--kit_args=--/app/vulkan=false'
+```
+
+在一般環境對帳，需有 `pyarrow`。命令回傳 `0` 代表帳目一致，`1` 代表有可定位的紀錄差異或尚待確認的寫入，`2` 代表輸入無法讀取。資料集搬移時用 `--dataset <路徑>` 指向實際目錄。對帳舊批且資料集已追加時，用 `--episode-end <該批結束後的累計筆數>` 指定索引上界，該值來自批次當時保存的回讀筆數。
+
+```powershell
+python scripts/analysis/summarize_attempts.py $batch
+Import-Csv "$batch/attempts.csv" |
+  Where-Object { $_.write_status -eq 'written' -and $_.saved_episode_index -eq '0' } |
+  Format-Table run_id, round_id, env_id, scene_ref, first_frame_step
+```
+
+上例從資料集 episode `0` 反查 `run_id + round_id + env_id`。再用 `scene_ref` 找到 `scenes.jsonl` 的 reset 與首筆有效影格。位置單位為環境局部 m，步號從 reset 完成的第 0 步起算。LeRobot 的兩視角影片可能把多筆 episode 放進同一 MP4，回讀時以 episode 索引及首末資料列定位。
+
+| 本組紀錄 | 如何判讀及回查 |
+|---|---|
+| `failed`、`aborted`、`unknown` | 用 `end_reason` 分辨自身掉落、其他環境掉落牽連、手動停止與例外。結尾判定缺值時查 `missing_reasons` 的 `sm_result`，區分未執行與判定異常。 |
+| `no_frames`、`discarded`、`write_failed` | 核對有效影格數、結尾判定與 `write_reason`。零影格和已丟棄的緩衝不分配 episode 索引。 |
+| `unconfirmed` | 保留原始日誌與資料集，回讀 Parquet 和兩台相機，核對能否定位實際索引。證據不足時留待確認。 |
+| `written`、`included` | `written` 有確認的 episode 索引。品質驗收後才填 `included=True` 或 `False` 並附 `inclusion_reason`，空值表示待驗。 |
+
+**中止後恢復。** 保留原批的 `batch.json`、`attempts.csv`、`scenes.jsonl`、執行日誌及資料集。先執行對帳並回讀已寫入的 episode。若有待確認寫入、已開始但未結束的嘗試或索引缺口，另存一份證據再排查。要繼續診斷時，使用新的 `run_id` 及資料集 ID 開批。原資料集的 `--resume` 需要依 [驗收矩陣](entry-level/validation-matrix.md#2-us1-每次示範嘗試可追溯t007-至-t014) 另做追加驗收。
+
+本追蹤開關限 `generate.py` 的積木入盒 LeRobot 錄製。HDF5、手動遙操作與真值標籤蒐集各有自己的流程。正式錄製前依 [T003 範本](entry-level/experiment-log-template.md) 保存批次版本與命令。
+
 ## 3. Record with keyboard teleoperation
 
 **Required** when keyboard teleoperation is used.
