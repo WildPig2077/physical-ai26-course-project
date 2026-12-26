@@ -117,6 +117,8 @@ python scripts/datagen/generate.py \
 python scripts/analysis/summarize_attempts.py outputs/entry-level/blocks-pilot-001
 ```
 
+錄製中可先看該批的 `attempts.csv`，每個環境的一次嘗試各佔一列。`running / pending` 表示該列尚未完成判定及匯出。影格欄位會隨錄製檢查點更新，正在執行的列即使暫時顯示 0 幀，也要等該次嘗試結束後再判讀。終端出現 `Round done:` 只代表結尾判定已完成，等待程式退出後再執行對帳，確認實際寫入數。
+
 例如要從資料集 episode `0` 反查，在該批的 `attempts.csv` 找 `write_status=written` 且 `saved_episode_index=0` 的列，讀取 `run_id + round_id + env_id`。再用 `scene_ref` 找到 `scenes.jsonl` 的 reset 與首筆有效影格。位置單位為環境局部 m，步號從 reset 完成的第 0 步起算。LeRobot 的兩視角影片可能把多筆 episode 放進同一 MP4，回讀時以 episode 索引及首末資料列定位。
 
 | 本組紀錄 | 如何判讀及回查 |

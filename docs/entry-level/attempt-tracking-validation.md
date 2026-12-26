@@ -42,6 +42,15 @@
 
 實測 A／J／W／I 為 **4／1／1／0 筆**。已寫入的 episode 0 從控制第 6 步到第 2,430 步，共 **2,425 幀**。前視、腕部、首末資料列及首列三顆積木位置均可回讀，T012 對帳退出碼為 0。該筆尚待品質驗收。原始紀錄、雙視角影片及讀回摘要由本機 `outputs/entry-level/blocks-pilot-001/log.md` 索引。
 
+## 使用者 Windows 重跑
+
+| 批次 | 實測 A／J／W／I（筆） | 回讀結果 |
+|---|---|---|
+| `blocks-pilot-20261226-203422` 正常教師錄製 | 4／1／1／0 | 兩輪跑完，第二輪 env1 寫入 episode 0。共 2,425 幀，雙視角和首末列可讀，T012 對帳無差異。這筆仍待品質驗收。 |
+| `us1-case6-20261226-200626-case-6` 視窗故障測例 | 4／1／1／1 | 第一輪 env0 寫入的 episode 0 在次輪例外後仍可回讀。次輪兩筆記為中止，採用只供測例驗收。 |
+
+兩批結果各自保存，先前九組控制測例的統計維持原分母。本機批次索引在 `outputs/entry-level/us1/index.md`。
+
 ## 證據與適用範圍
 
 本機摘要與批次索引在 `outputs/entry-level/us1/`，逐批的 `log.md`、逐次紀錄、初態、判定和日誌在 `outputs/entry-level/us1-win-case-<案例>/`。雙視角影片與 Parquet 在本機 `datasets/us1-win/local/` 下。原始 Windows 路徑仍可由各批 `batch.json` 追查。
