@@ -100,35 +100,24 @@ own cameras.
 
 作業 §5.4 要求蒐集及檢視 LeRobot v3 示範。本組在積木入盒的狀態機錄製加上 `--attempt-log-dir`，依 [T004 契約](entry-level/attempt-record-contract.md) 把每個環境的嘗試和寫入索引記在資料集外。採用狀態由品質驗收決定。兩個環境、雙相機及故障測例的結果與適用範圍見 [T013 驗收報告](entry-level/attempt-tracking-validation.md)。
 
-以下在已可執行 Isaac Sim 的 Windows PowerShell 使用。從包含此功能的專案工作樹啟動，並依本機安裝位置設定 Python。每次指定新的批次和資料集名稱。
+從已啟用的模擬器環境與包含此功能的專案工作樹執行。每次指定新的批次名稱和資料集 ID。
 
-```powershell
-$python = 'C:\physical-ai26-sim\.venv-sim\Scripts\python.exe'
-$env:PYTHONPATH = Join-Path $PWD 'packages\simulator\src'
-$env:HF_LEROBOT_HOME = Join-Path $PWD 'datasets'
-$env:ACCEPT_EULA = 'Y'
-$env:OMNI_KIT_ACCEPT_EULA = 'YES'
-$runId = 'blocks-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
-$batch = "outputs/entry-level/$runId"
-
-& $python scripts/datagen/generate.py `
-  --task HCIS-ToyBlocksCollection-BridgeCompound-SingleArm-v0 `
-  --num_envs 2 --num_demos 4 --seed 17 --device cuda `
-  --headless --enable_cameras --record --use_lerobot_recorder `
-  --lerobot_dataset_repo_id "local/$runId" --attempt-log-dir $batch `
-  '--kit_args=--/app/vulkan=false'
+```bash
+python scripts/datagen/generate.py \
+    --task HCIS-ToyBlocksCollection-BridgeCompound-SingleArm-v0 \
+    --num_envs 2 --num_demos 4 --seed 17 --device cuda \
+    --headless --enable_cameras --record --use_lerobot_recorder \
+    --lerobot_dataset_repo_id local/blocks-pilot-001 \
+    --attempt-log-dir outputs/entry-level/blocks-pilot-001
 ```
 
 在一般環境對帳，需有 `pyarrow`。命令回傳 `0` 代表帳目一致，`1` 代表有可定位的紀錄差異或尚待確認的寫入，`2` 代表輸入無法讀取。資料集搬移時用 `--dataset <路徑>` 指向實際目錄。對帳舊批且資料集已追加時，用 `--episode-end <該批結束後的累計筆數>` 指定索引上界，該值來自批次當時保存的回讀筆數。
 
-```powershell
-python scripts/analysis/summarize_attempts.py $batch
-Import-Csv "$batch/attempts.csv" |
-  Where-Object { $_.write_status -eq 'written' -and $_.saved_episode_index -eq '0' } |
-  Format-Table run_id, round_id, env_id, scene_ref, first_frame_step
+```bash
+python scripts/analysis/summarize_attempts.py outputs/entry-level/blocks-pilot-001
 ```
 
-上例從資料集 episode `0` 反查 `run_id + round_id + env_id`。再用 `scene_ref` 找到 `scenes.jsonl` 的 reset 與首筆有效影格。位置單位為環境局部 m，步號從 reset 完成的第 0 步起算。LeRobot 的兩視角影片可能把多筆 episode 放進同一 MP4，回讀時以 episode 索引及首末資料列定位。
+例如要從資料集 episode `0` 反查，在該批的 `attempts.csv` 找 `write_status=written` 且 `saved_episode_index=0` 的列，讀取 `run_id + round_id + env_id`。再用 `scene_ref` 找到 `scenes.jsonl` 的 reset 與首筆有效影格。位置單位為環境局部 m，步號從 reset 完成的第 0 步起算。LeRobot 的兩視角影片可能把多筆 episode 放進同一 MP4，回讀時以 episode 索引及首末資料列定位。
 
 | 本組紀錄 | 如何判讀及回查 |
 |---|---|

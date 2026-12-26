@@ -31,25 +31,6 @@
 
 以案例 1 的隔離副本複製鍵 `us1-win-case-1/0/0` 並移除 `us1-win-case-1/0/1`。[T012 對帳工具](../../scripts/analysis/summarize_attempts.py)回傳 1，列出重複鍵、孤立場景與缺少來源的 episode 0。所有原始批次紀錄均保留。
 
-## Windows 重跑
-
-使用[錄製指南](../data_collection.md#積木入盒逐次追蹤t007t014)設好 `$python`、`PYTHONPATH` 與 Isaac Sim 變數。每次用新的輸出路徑，驗收資料保存到獨立的 LeRobot 目錄。
-
-```powershell
-$env:HF_HUB_OFFLINE = '1'
-$runName = 'us1-check-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
-$run = "outputs/entry-level/$runName"
-$env:HF_LEROBOT_HOME = Join-Path $PWD "datasets/$runName"
-foreach ($case in 1..9) {
-    & $python scripts/diagnostics/validate_attempt_tracking.py record $run --case $case '--kit-args=--/app/vulkan=false'
-    $expected = if ($case -in 6, 7) { 1 } else { 0 }
-    if ($LASTEXITCODE -ne $expected) { throw "Unexpected exit code in case $case" }
-}
-& $python scripts/diagnostics/validate_attempt_tracking.py review $run
-```
-
-`review` 只針對固定的診斷場景，讀回成功寫入的 episode 後填入測例採用欄位。個別批次的 `summary.json` 含逐次嘗試與對帳差額。
-
 ## 證據與適用範圍
 
 本機摘要與批次索引在 `outputs/entry-level/us1/`，逐批的 `log.md`、逐次紀錄、初態、判定和日誌在 `outputs/entry-level/us1-win-case-<案例>/`。雙視角影片與 Parquet 在本機 `datasets/us1-win/local/` 下。原始 Windows 路徑仍可由各批 `batch.json` 追查。
