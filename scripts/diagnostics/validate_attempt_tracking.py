@@ -22,30 +22,29 @@ EXPECTED = {
 }
 
 
-def wait_for_start(app, sim, case: int) -> None:
-    """Keep the reset scene interactive until the operator starts the case."""
+def wait_for_button(app, sim, message: str, button: str) -> bool:
+    """Render the scene without advancing physics while waiting for the operator."""
     import omni.ui as ui
 
-    started = False
+    clicked = False
 
-    def start():
-        nonlocal started
-        started = True
+    def on_click():
+        nonlocal clicked
+        clicked = True
 
     window = ui.Window("Attempt tracking validation", width=360, height=110)
     with window.frame:
         with ui.VStack(spacing=6):
-            ui.Label(f"Case {case} is ready. The simulation is waiting.")
-            ui.Button("Start validation", height=32, clicked_fn=start)
-    print(f"Case {case}: click Start validation in Isaac Sim.", flush=True)
+            ui.Label(message)
+            ui.Button(button, height=32, clicked_fn=on_click)
+    print(f"{message} Click {button} in Isaac Sim.", flush=True)
     try:
-        while not started and window.visible and app.is_running() and not app.is_exiting():
+        while not clicked and window.visible and app.is_running() and not app.is_exiting():
             sim.render()
             time.sleep(1 / 30)
     finally:
         window.visible = False
-    if not started:
-        raise RuntimeError("Validation window closed before Start validation was pressed.")
+    return clicked
 
 
 def record(output: Path, cases: list[int], kit_args: str, *, gui: bool = False) -> int:
@@ -114,7 +113,21 @@ def record(output: Path, cases: list[int], kit_args: str, *, gui: bool = False) 
         original_reset(self)
         self.validation_round += 1
         if gui and self.validation_round == 0:
-            wait_for_start(app, self.validation_env.sim, case)
+            env = self.validation_env
+            if not wait_for_button(app, env.sim, f"Case {case} is ready.", "Start validation"):
+                raise RuntimeError("Validation window closed before Start validation was pressed.")
+
+            close_environment = env.close
+
+            def close_after_review():
+                env.close = close_environment
+                try:
+                    if app.is_running() and not app.is_exiting():
+                        wait_for_button(app, env.sim, f"Case {case} has finished.", "Close case")
+                finally:
+                    close_environment()
+
+            env.close = close_after_review
 
     def advance(self):
         original_advance(self)
@@ -262,7 +275,7 @@ def main() -> None:
     parser.add_argument("output", type=Path)
     parser.add_argument("--case", action="append", type=int, choices=EXPECTED)
     parser.add_argument("--kit-args", default="")
-    parser.add_argument("--gui", action="store_true", help="Open Isaac Sim and wait for Start validation before recording")
+    parser.add_argument("--gui", action="store_true", help="Open Isaac Sim and wait for buttons to start and close each case")
     parser.add_argument("--dataset-home", type=Path, help="Review datasets after moving HF_LEROBOT_HOME")
     args = parser.parse_args()
     cases = args.case or list(EXPECTED)
