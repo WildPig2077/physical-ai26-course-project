@@ -6,9 +6,11 @@ import argparse
 import csv
 import importlib.util
 import json
+import os
 from pathlib import Path
 import signal
 import sys
+import time
 import traceback
 
 
@@ -49,6 +51,9 @@ def record(output: Path, cases: list[int], kit_args: str, *, gui: bool = False) 
         if target.exists() or (output / f"{dataset_prefix}-case-{case}").exists():
             raise FileExistsError(f"Choose a fresh output directory for case {case}")
 
+    if gui:
+        os.environ["HEADLESS"] = "0"
+        os.environ["LIVESTREAM"] = "0"
     sys.argv = arguments(cases[0])
     spec = importlib.util.spec_from_file_location("generate", sys.argv[0])
     generate = importlib.util.module_from_spec(spec)
@@ -59,6 +64,7 @@ def record(output: Path, cases: list[int], kit_args: str, *, gui: bool = False) 
     cls = generate.ToyBlocksCollectionStateMachine
     original_setup = cls.setup
     original_reset = cls.reset
+    original_pre_step = cls.pre_step
     original_advance = cls.advance
     original_record = LeRobotRecorderManager.record_post_step
     original_save = EpisodeBuffers.save_index
@@ -82,6 +88,15 @@ def record(output: Path, cases: list[int], kit_args: str, *, gui: bool = False) 
     def reset(self):
         original_reset(self)
         self.validation_round += 1
+
+    def pre_step(self, env):
+        if gui and self.validation_round == 0 and self._step_count == 0:
+            print("Showing reset scene for 8 seconds before recording steps.", flush=True)
+            deadline = time.monotonic() + 8
+            while time.monotonic() < deadline:
+                env.sim.render()
+                time.sleep(1 / 30)
+        original_pre_step(self, env)
 
     def advance(self):
         original_advance(self)
@@ -116,6 +131,7 @@ def record(output: Path, cases: list[int], kit_args: str, *, gui: bool = False) 
         return original_save(self, env_id)
 
     cls.setup, cls.reset, cls.advance, cls.success_mask = setup, reset, advance, judge
+    cls.pre_step = pre_step
     LeRobotRecorderManager.record_post_step = record_frames
     EpisodeBuffers.save_index = save
     try:
