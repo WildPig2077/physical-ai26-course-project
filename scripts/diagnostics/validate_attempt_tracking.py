@@ -20,7 +20,7 @@ EXPECTED = {
 }
 
 
-def record(output: Path, cases: list[int], kit_args: str) -> int:
+def record(output: Path, cases: list[int], kit_args: str, *, gui: bool = False) -> int:
     from huggingface_hub.constants import HF_HUB_OFFLINE
     from lerobot.utils.constants import HF_LEROBOT_HOME
 
@@ -37,10 +37,11 @@ def record(output: Path, cases: list[int], kit_args: str) -> int:
             "--task", "HCIS-ToyBlocksCollection-BridgeCompound-SingleArm-v0",
             "--num_envs", "2",
             "--num_demos", str(6 if case in (4, 6) else 4 if case in (1, 5) else 2),
-            "--seed", "17", "--device", "cuda", "--headless", "--enable_cameras",
+            "--seed", "17", "--device", "cuda", "--enable_cameras",
             "--record", "--use_lerobot_recorder", "--lerobot_dataset_repo_id", f"local/{batch}",
             "--attempt-log-dir", str(output / batch),
             f"--kit_args={kit_args}",
+            *([] if gui else ["--headless"]),
         ]
 
     for case in cases:
@@ -228,13 +229,14 @@ def main() -> None:
     parser.add_argument("output", type=Path)
     parser.add_argument("--case", action="append", type=int, choices=EXPECTED)
     parser.add_argument("--kit-args", default="")
+    parser.add_argument("--gui", action="store_true", help="Open the Isaac Sim window when recording")
     parser.add_argument("--dataset-home", type=Path, help="Review datasets after moving HF_LEROBOT_HOME")
     args = parser.parse_args()
     cases = args.case or list(EXPECTED)
     if args.mode == "record":
         if len(cases) != 1:
             parser.error("record requires exactly one --case; start a fresh Isaac Sim process for each case")
-        sys.exit(record(args.output.resolve(), cases, args.kit_args))
+        sys.exit(record(args.output.resolve(), cases, args.kit_args, gui=args.gui))
     else:
         review(args.output.resolve(), cases, args.dataset_home)
 
