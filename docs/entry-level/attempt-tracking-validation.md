@@ -31,8 +31,19 @@
 
 以案例 1 的隔離副本複製鍵 `us1-win-case-1/0/0` 並移除 `us1-win-case-1/0/1`。[T012 對帳工具](../../scripts/analysis/summarize_attempts.py)回傳 1，列出重複鍵、孤立場景與缺少來源的 episode 0。所有原始批次紀錄均保留。
 
+## 錄製指南的正常教師小批試跑
+
+以 PR #44 的錄製程式版本 `7e7dffc` 直接執行[錄製指南](../data_collection.md)的 `generate.py` 範例。Windows 使用 DirectX 12。BridgeCompound、2 個環境、預定 4 次嘗試、seed 17、雙相機與 `local/blocks-pilot-001` 沿用範例。正常狀態機跑完兩輪，退出碼 0。
+
+| 輪次 | env0 入盒判定 | env1 入盒判定 | LeRobot 實際寫入（筆） |
+|---|---|---|---|
+| 第一輪 | 未達標 | 未達標 | 0 |
+| 第二輪 | 未達標 | 達標 | 1，env1 對到 episode 0 |
+
+實測 A／J／W／I 為 **4／1／1／0 筆**。已寫入的 episode 0 從控制第 6 步到第 2,430 步，共 **2,425 幀**。前視、腕部、首末資料列及首列三顆積木位置均可回讀，T012 對帳退出碼為 0。該筆尚待品質驗收。原始紀錄、雙視角影片及讀回摘要由本機 `outputs/entry-level/blocks-pilot-001/log.md` 索引。
+
 ## 證據與適用範圍
 
 本機摘要與批次索引在 `outputs/entry-level/us1/`，逐批的 `log.md`、逐次紀錄、初態、判定和日誌在 `outputs/entry-level/us1-win-case-<案例>/`。雙視角影片與 Parquet 在本機 `datasets/us1-win/local/` 下。原始 Windows 路徑仍可由各批 `batch.json` 追查。
 
-這次驗收涵蓋 Windows DirectX 12 上兩環境、雙相機、由狀態機啟動的新 LeRobot v3 資料集。T005 的續錄另為條件測例，本次未驗證 `--resume`、HDF5 或其他 Recorder 模式，也未執行未注入成敗的完整教師驗收。這些試錄不進入正式訓練清單。
+這次驗收涵蓋 Windows DirectX 12 上兩環境、雙相機、由狀態機啟動的新 LeRobot v3 資料集。T005 的續錄另為條件測例，本次未驗證 `--resume`、HDF5 或其他 Recorder 模式。正常教師試跑只覆蓋上述小批場景。這些試錄不進入正式訓練清單。
