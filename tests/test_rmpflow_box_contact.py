@@ -48,7 +48,7 @@ def test_rotated_box_and_open_bounds():
     obj[:, :3, 2] = 0.05
     obj[0, :3, :2] = [[0.12, 0], [0, 0.12], [0, 0]]
     obj[1, 0, 0], obj[1, 1, 1], obj[1, 2, 2] = -0.1425, 0.0932, 0.11
-    flags = CHECK["block_flags"](obj, Rotation.from_euler("z", [90, 0], degrees=True))
+    flags = CHECK["block_flags"](obj, Rotation.from_euler("z", [[90], [0]], degrees=True))
     assert flags.tolist() == [[False, True, True], [False, False, False]]
 
 
