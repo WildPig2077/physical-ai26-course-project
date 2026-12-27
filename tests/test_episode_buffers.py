@@ -20,7 +20,10 @@ lerobot_dataset = pytest.importorskip("lerobot.datasets.lerobot_dataset")
 
 FEATURES = {
     "observation.state": {"dtype": "float32", "shape": (2,), "names": None},
-    "observation.images.front": {"dtype": "video", "shape": (64, 64, 3), "names": ["height", "width", "channels"]},
+    **{
+        f"observation.images.{camera}": {"dtype": "video", "shape": (64, 64, 3), "names": ["height", "width", "channels"]}
+        for camera in ("front", "wrist")
+    },
 }
 
 
@@ -30,7 +33,12 @@ def make_dataset(root: Path):
 
 def frame(env_id: int, step: int, task: str) -> dict:
     image = np.full((64, 64, 3), 40 * env_id + step, dtype=np.uint8)
-    return {"observation.state": np.array([env_id, step], dtype=np.float32), "observation.images.front": image, "task": task}
+    return {
+        "observation.state": np.array([env_id, step], dtype=np.float32),
+        "observation.images.front": image,
+        "observation.images.wrist": image + 20,
+        "task": task,
+    }
 
 
 def test_interleaved_envs_save_in_finish_order_and_failed_ones_leave_nothing(tmp_path: Path) -> None:
@@ -46,17 +54,17 @@ def test_interleaved_envs_save_in_finish_order_and_failed_ones_leave_nothing(tmp
     assert [buffers.frames(e) for e in range(3)] == [3, 5, 4]
     assert (root / f"images/observation.images.front/episode-{TEMP_EPISODE_INDEX + 1:06d}").is_dir()
 
-    assert buffers.save(2)  # env 2 finishes first and becomes episode 0
+    assert buffers.save_index(2) == 0  # env 2 finishes first
     buffers.discard(0)  # env 0 failed
-    assert buffers.save(1)  # env 1 becomes episode 1
-    assert not buffers.save(0)  # nothing left to save
+    assert buffers.save_index(1) == 1
+    assert buffers.save_index(0) is None  # nothing left to save
     buffers.add_frame(0, frame(0, 0, "task of env 0"))  # env 0's next episode
     buffers.add_frame(0, frame(0, 1, "task of env 0"))
     assert buffers.save(0)
     dataset.finalize()
 
     assert not list(root.rglob("*.png"))  # temporary frames removed after encoding
-    loaded = lerobot_dataset.LeRobotDataset("test/multi_env", root=root)
+    loaded = lerobot_dataset.LeRobotDataset("test/multi_env", root=root, video_backend="pyav")
     assert loaded.meta.total_episodes == 3 and loaded.meta.total_frames == 4 + 5 + 2
     episodes = np.asarray(loaded.hf_dataset["episode_index"])
     states = np.stack(loaded.hf_dataset["observation.state"])
@@ -68,6 +76,7 @@ def test_interleaved_envs_save_in_finish_order_and_failed_ones_leave_nothing(tmp
     assert tasks[0] == "task of env 2" and tasks[4] == "task of env 1" and tasks[-1] == "task of env 0"
     image = loaded[4]["observation.images.front"]  # first frame of env 1: value 40
     assert abs(float(image.mean()) * 255 - 40) < 4
+    assert abs(float(loaded[8]["observation.images.wrist"].mean()) * 255 - 64) < 4
 
 
 def test_discard_all_removes_unsaved_images(tmp_path: Path) -> None:
@@ -78,3 +87,22 @@ def test_discard_all_removes_unsaved_images(tmp_path: Path) -> None:
     buffers.discard_all()
     assert not list((root / "images").rglob("*.png"))
     assert buffers.frames(0) == buffers.frames(3) == 0
+
+
+
+def test_write_exception_does_not_return_index(tmp_path: Path, monkeypatch) -> None:
+    dataset = make_dataset(tmp_path / "ds")
+    buffers = EpisodeBuffers(dataset)
+    buffers.add_frame(1, frame(1, 0, "t"))
+
+    def interrupted_write(**kwargs):
+        raise OSError("fault during save_episode")
+
+    monkeypatch.setattr(dataset, "save_episode", interrupted_write)
+    with pytest.raises(episode_buffers.EpisodeWriteUnconfirmed) as caught:
+        buffers.save_index(1)
+
+    assert isinstance(caught.value.__cause__, OSError)
+    assert dataset.episode_buffer is None
+    assert buffers.frames(1) == 0
+    dataset.finalize()

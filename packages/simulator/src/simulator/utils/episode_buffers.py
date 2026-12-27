@@ -24,6 +24,13 @@ TEMP_EPISODE_INDEX = 1_000_000
 """Episode index of environment 0's unsaved buffer; environment ``i`` uses this + ``i``."""
 
 
+class EpisodeWriteUnconfirmed(RuntimeError):
+    """The dataset writer raised after entering save_episode."""
+
+    def __init__(self, index: int):
+        super().__init__(f"Check dataset readback for episode {index} after save_episode raised")
+
+
 class EpisodeBuffers:
     def __init__(self, dataset) -> None:
         if getattr(dataset, "_streaming_encoder", None) is not None:
@@ -60,10 +67,14 @@ class EpisodeBuffers:
             dataset.episode_buffer = None
 
     def save(self, env_id: int) -> bool:
-        """Save ``env_id``'s episode as the dataset's next episode; False if it has no frame."""
+        """Save an episode, returning False if it has no frame."""
+        return self.save_index(env_id) is not None
+
+    def save_index(self, env_id: int) -> int | None:
+        """Return the assigned dataset index only after the writer returns successfully."""
         buffer = self._buffers.pop(env_id, None)
         if buffer is None or buffer["size"] == 0:
-            return False
+            return None
         dataset = self.dataset
         temp, index = buffer["episode_index"], dataset.meta.total_episodes
         if dataset.image_writer is not None:
@@ -76,8 +87,13 @@ class EpisodeBuffers:
             buffer[key] = [str(target / Path(p).name) for p in buffer[key]]
         buffer["episode_index"] = index
         dataset.episode_buffer = buffer
-        dataset.save_episode(parallel_encoding=False)
-        return True
+        try:
+            dataset.save_episode(parallel_encoding=False)
+        except Exception as exc:
+            raise EpisodeWriteUnconfirmed(index) from exc
+        finally:
+            dataset.episode_buffer = None
+        return index
 
     def discard(self, env_id: int) -> None:
         buffer = self._buffers.pop(env_id, None)
