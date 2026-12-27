@@ -156,14 +156,14 @@ def score(d, idx, ref=None):
     return row
 
 
-def write(path, rows):
+def write(path, rows, *, digits=5):
     with path.open("w", encoding="utf8", newline="") as fp:
         writer = csv.DictWriter(fp, list(rows[0]))
         writer.writeheader()
         for row in rows:
             writer.writerow(
                 {
-                    k: ("" if not np.isfinite(v) else round(float(v), 5))
+                    k: ("" if not np.isfinite(v) else round(float(v), digits))
                     if isinstance(v, (np.floating, float))
                     else v
                     for k, v in row.items()
@@ -239,12 +239,77 @@ def summarize(rows):
     return results
 
 
+def compare_steps(a, b, label):
+    """Compare matching physical ticks. The legacy logger saved no gripper action."""
+    n = 297 if label == "flow" else 450
+    clock = (np.arange(n) - CLOSE) / HZ
+    jaw = np.where((clock >= 0) & (clock < (2.4 if label == "flow" else 4.95)), -1, 1)
+    for name, d in (("original", a), ("rerun", b)):
+        if not np.array_equal(d["t"], clock) or d["q"].shape != (n, 9):
+            raise ValueError(f"{name}: inconsistent physical ticks or joint state")
+        if d["cmd"].shape == (n, 7) and name == "original":
+            continue
+        if d["cmd"].shape != (n, 8) or not np.array_equal(d["cmd"][:, 7], jaw):
+            raise ValueError(f"{name}: missing or incorrect gripper command")
+    changed = np.argwhere(a["cmd"][:, :7] != b["cmd"][:, :7])
+    if len(changed):
+        step, joint = changed[0]
+        raise ValueError(f"Position command differs at step {step}, J{joint + 1}")
+    delta = np.abs(a["q"][:, :7].astype(float) - b["q"][:, :7])
+    step, joint = np.unravel_index(delta.argmax(), delta.shape)
+    return dict(
+        steps=n,
+        matching_arm_steps=n,
+        original_jaw="schedule" if a["cmd"].shape[1] == 7 else "recorded",
+        max_abs_q_rad=float(delta[step, joint]),
+        peak_step=step,
+        peak_joint=f"J{joint + 1}",
+    )
+
+
+def measure_physics(output, original, rerun=None):
+    prior, repeated, pairs = [], [], []
+    for sub, i, rep, dx, label in physical_trials():
+        path = Path(sub) / f"{i}_{label}_{rep}.npz"
+        key = dict(case=label, block=REFERENCE[i]["name"], dx_mm=dx)
+        a = load(original / path)
+        if rerun:
+            b = load(rerun / path)
+            try:
+                comparison = compare_steps(a, b, label)
+            except ValueError as exc:
+                raise ValueError(f"{path}: {exc}") from exc
+        prior.append(dict(**key, **score(a, i)))
+        if rerun:
+            repeated.append(dict(**key, **score(b, i)))
+            same = int(prior[-1]["passed"] == repeated[-1]["passed"])
+            pairs.append(dict(**key, **comparison, same_pass=same))
+    if len(prior) != 54:
+        raise ValueError("Expected all 54 physical trials")
+    write(output / "physics.csv", prior)
+    if rerun:
+        write(output / "physics-rerun.csv", repeated)
+        write(output / "physics-comparison.csv", pairs, digits=15)
+        peak = max(pairs, key=lambda r: r["max_abs_q_rad"])
+        print(
+            f"Matching arm steps: {sum(p['matching_arm_steps'] for p in pairs)}, "
+            f"same verdict: {sum(p['same_pass'] for p in pairs)}/{len(pairs)}, "
+            f"passed: {sum(r['passed'] for r in prior)} vs {sum(r['passed'] for r in repeated)}"
+        )
+        print("Peak joint difference:", peak)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("output", type=Path)
     for name in ("baseline", "timing", "errors", "physics"):
         p.add_argument("--" + name, type=Path)
+    p.add_argument(
+        "--physics-rerun", type=Path, help="Compare a second run with --physics"
+    )
     args = p.parse_args()
+    if args.physics_rerun and not args.physics:
+        p.error("--physics-rerun requires --physics")
     args.output.mkdir(parents=True, exist_ok=True)
     rows = []
     for name in ("baseline", "timing", "errors"):
@@ -254,17 +319,4 @@ if __name__ == "__main__":
         write(args.output / "trials.csv", rows)
         write(args.output / "summary.csv", summarize(rows))
     if args.physics:
-        prior = []
-        for sub, i, rep, dx, label in physical_trials():
-            path = args.physics / sub / f"{i}_{label}_{rep}.npz"
-            prior.append(
-                dict(
-                    case=label,
-                    block=REFERENCE[i]["name"],
-                    dx_mm=dx,
-                    **score(load(path), i),
-                )
-            )
-        if len(prior) != 54:
-            raise ValueError("Expected all 54 physical trials")
-        write(args.output / "physics.csv", prior)
+        measure_physics(args.output, args.physics, args.physics_rerun)

@@ -95,8 +95,38 @@ python "$scriptDir/measure.py" "$out/report" --physics "$out/physics" --baseline
 python -m unittest discover -s tests -p 'test_continuous_motion.py'
 ```
 
-[run.py](../../../scripts/diagnostics/continuous_motion/run.py) 使用單環境跑抓放、九環境跑基準與時序、54 環境分六組跑誤差。[measure.py](../../../scripts/diagnostics/continuous_motion/measure.py) 核對每步命令、實際驅動目標及速度目標後產生三份 CSV。彙總以 suite 和 case 分組，逐次檔的 lane 指平行測試組，dx_mm 是目標積木相對原位的 X 位移。重跑時比較同組內的對照，GPU 或環境版本不同可能使接觸結果改變。
+[run.py](../../../scripts/diagnostics/continuous_motion/run.py) 使用單環境跑抓放、九環境跑基準與時序、54 環境分六組跑誤差。新版每批在 `manifest.json` 記下啟動目錄、腳本工作樹、Git HEAD、工作樹狀態、Python 和已載入模組的 `__file__`。缺值表示未取得，交接前請隱去本機私人路徑。
 
-### 重跑核對
+[measure.py](../../../scripts/diagnostics/continuous_motion/measure.py) 對八維介面測試核對命令、驅動位置及速度目標，產生 `trials.csv` 和 `summary.csv`。彙總以 suite 和 case 分組，逐次檔的 lane 指平行測試組，dx_mm 是目標積木相對原位的 X 位移。單獨使用 `--physics` 只重算該批的 `physics.csv`。GPU 或環境版本不同可能使接觸結果改變。
 
-[原始 54 次](physics.csv)與[整合腳本重跑](physics-rerun.csv)按 case、block、dx_mm 配對。重跑完整沿用七軸位置命令，54 次通過與失敗判定逐一一致（49 通過、5 未通過）。逐步實測的七個手臂關節角最大絕對差為 0.000625 rad，部分接觸與落盒數值有微小差異。兩份檔案只用來檢查重現性，分母仍為 54。前面的圖表引用原始測試。
+### 兩批物理測試的執行紀錄
+
+本組於 2026-12-26（臺灣時間）以 `W/sim51/Scripts/python.exe -B -X utf8` 啟動兩批。`W/` 代表本機工作目錄的共同上層。批次時間取自 Isaac Lab 日誌，HEAD 由當時的 Git 輸出及 reflog 核對。兩個 HEAD 的 `packages/simulator` Git 目錄物件相同（`73607cb`）。
+
+| 當時紀錄 | 原始批次 | 整合腳本重跑 |
+|---|---|---|
+| 批次與時間 | `grip-test` 11:02（30 次）、`grip-offset` 11:04（15 次）、`grip-flow` 11:05（9 次） | `check-physics` 11:32（54 次） |
+| 工作樹、HEAD 和狀態 | `W/gt35-camera`，`97743cc`。跑完時 `git status -sb` 乾淨。啟動腳本 `W/t039-trajectory/grip_sim.py` 在工作樹外 | `W/issue4-continuous`，`1309d60`。執行中 `git status --short -uall` 顯示實驗腳本、測試及報告檔未追蹤，稍後才提交為 `43b6b4c` |
+| simulator、Isaac Lab 的來源 | 腳本指定 `W/gt35-camera/packages/simulator/src`、`W/repo/dependencies/IsaacLab/source/isaaclab`。日誌確認載入該工作樹的 `BridgeCompound.usda` 及該 Isaac Lab 的 `isaaclab.python.headless.kit`，**未記錄兩個 Python 模組的實際 `__file__`** | `START` 行直接記錄 `W/issue4-continuous/packages/simulator/src/simulator/__init__.py`、`W/repo/dependencies/IsaacLab/source/isaaclab/isaaclab/__init__.py`，並核對了 Python 執行檔 |
+
+**新增執行紀錄的驗證。** 另以 `8425784` 加上本次修改，在 Windows、Isaac Sim 5.1.0 執行 `--suite baseline`。確認 `manifest.json` 保存當下的 Git HEAD、未提交檔案清單、Python，以及 simulator、Isaac Lab、LeIsaac 與 signals 的實際模組路徑。27 筆逐次結果及 3 列彙總與既有 baseline CSV 相符。這批單獨驗證紀錄功能，無法回補歷史批次缺少的載入路徑。
+
+### 從兩批原始軌跡逐步核對
+
+登入有儲存庫讀取權限的 GitHub 帳號，從[預發行附件](https://github.com/WildPig2077/physical-ai26-course-project/releases/tag/continuous-motion-43b6b4c)下載 [continuous-motion-physics-43b6b4c.zip](https://github.com/WildPig2077/physical-ai26-course-project/releases/download/continuous-motion-43b6b4c/continuous-motion-physics-43b6b4c.zip)。壓縮檔內有 `original/`、`rerun/` 各 54 份原始 NPZ，以及四份原始批次設定。最上層 `manifest.json` 附執行命令、日誌節錄、工作樹紀錄及逐檔 SHA-256。將 ZIP 放入儲存庫的 `outputs/review-40/`，從根目錄使用裝有 NumPy 的 Python 依下列 PowerShell 指令重算，不需啟動 Isaac Sim。
+
+```powershell
+$zip = 'outputs/review-40/continuous-motion-physics-43b6b4c.zip'
+$dir = 'outputs/issue4-physics-check'
+$sha = '15761d5a6a5e1d5ff573cd73babe2900633c6762a0f013f29df0defa205982fb'
+if ((Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash -ne $sha) { throw 'ZIP checksum' }
+if (Test-Path -LiteralPath $dir) { throw 'Choose an empty output path' }
+python -m zipfile -e $zip $dir
+if ($LASTEXITCODE -ne 0) { throw 'ZIP extraction' }
+python scripts/diagnostics/continuous_motion/measure.py "$dir/report" --physics "$dir/original" --physics-rerun "$dir/rerun"
+if ($LASTEXITCODE -ne 0) { throw 'Physics comparison' }
+```
+
+按 [physical_trials](../../../scripts/diagnostics/continuous_motion/signals.py) 的 case、block、dx_mm 配對。程式檢查 60 Hz 時間軸與每步七軸位置命令 `cmd[:, :7]`，不重採樣。缺檔、時間不符、命令不同會停止並標示案例。原始批次僅存七軸位置命令，夾爪依原腳本閉爪區間推回（flow 為 0 至 2.4 秒，其餘至 4.95 秒，皆不含終點），與重跑的第八維核對。原始 `vel` 是參考速度，無法直接比對兩批實際下發的速度回授。
+
+**本組重算結果。** `report/` 產生 [physics.csv](physics.csv)、[physics-rerun.csv](physics-rerun.csv) 和逐對的 `physics-comparison.csv`。22,923 步七軸位置命令全相同，54 對判定逐一一致（各 49 通過、5 未通過）。兩批實測角 `q[:, :7]` 對同一步、同一手臂關節取絕對差，再取全部案例最大值，為 **0.0006249696 rad**（約 0.000625 rad）。峰值在綠色 stop、X −2 mm、第 62 步（從 0 起）、J5。部分接觸與落盒數值有微小差異。分母仍為 54，前面的圖表引用原始測試。

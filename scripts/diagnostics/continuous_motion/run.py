@@ -5,10 +5,12 @@ import importlib.metadata
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import traceback
 
 root = Path(__file__).resolve().parents[3]
+launch_dir = Path.cwd()
 parser = argparse.ArgumentParser()
 parser.add_argument("output", type=Path)
 parser.add_argument("--lab", type=Path, default=root / "dependencies/IsaacLab")
@@ -42,6 +44,18 @@ if os.name == "nt":
     kit += " --/app/vulkan=false --d3d12"
 app = AppLauncher(headless=True, device="cuda:0", kit_args=kit).app
 env = None
+
+
+def git_info(*args):
+    """Log this worktree even when the output directory is outside the repo."""
+    try:
+        return subprocess.check_output(
+            ["git", "--no-optional-locks", *args],
+            cwd=root,
+            encoding="utf-8",
+        ).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
 
 
 def main():
@@ -150,6 +164,16 @@ def main():
         for g in groups
     )
     meta = dict(
+        suite=args.suite,
+        launch_dir=str(launch_dir),
+        worktree=str(root),
+        git_head=git_info("rev-parse", "HEAD"),
+        git_status=git_info("status", "-sb"),
+        python=sys.executable,
+        modules={
+            name: getattr(sys.modules.get(name), "__file__", None)
+            for name in ("simulator", "isaaclab", "leisaac", "signals")
+        },
         task=task,
         sim=importlib.metadata.version("isaacsim"),
         dt=dt,
