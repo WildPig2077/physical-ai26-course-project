@@ -43,6 +43,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from .rollout_log import asset_pose
 from .scene_factors import lighting_features, object_color_features
 
 if TYPE_CHECKING:
@@ -100,7 +101,7 @@ def _make_recorder_manager_class():
     from isaaclab.managers import RecorderManager
     from isaaclab.utils.datasets.episode_data import EpisodeData
 
-    from .episode_buffers import EpisodeBuffers
+    from .episode_buffers import EpisodeBuffers, EpisodeWriteUnconfirmed
 
     class LeRobotRecorderManager(leisaac_recorder.LeRobotRecorderManager):
         """leisaac's LeRobot recorder plus the verification columns, recording every env.
@@ -147,6 +148,7 @@ def _make_recorder_manager_class():
             # leisaac's handler raises NotImplementedError here; the collection scripts read it on resume.
             self._dataset_file_handler.get_num_episodes = lambda: dataset.meta.total_episodes
             self._buffers = EpisodeBuffers(dataset)
+            self.attempt_log = None
 
         def record_post_step(self) -> None:
             """Add one frame per env to that env's episode buffer (after the first ``_skip_frames`` steps)."""
@@ -161,7 +163,27 @@ def _make_recorder_manager_class():
                 frame.update(scene_frame(env, self._light_names, self._color_names, env_id))
                 if hasattr(env.cfg, "task_text"):
                     frame["task"] = env.cfg.task_text(env, env_id)
+                step = int(self._env_steps_record[env_id].item())
+                first_scene = None
+                if self.attempt_log is not None and self._buffers.frames(env_id) == 0:
+                    poses = self._episodes[env_id]._data["states"]["rigid_object"]
+                    first_scene = {
+                        "step": step,
+                        "sim_time_s": step * env.step_dt,
+                        "objects": {
+                            name: {
+                                "pos": frame[f"{OBJECT_POSITION_KEY_PREFIX}{name}"].tolist(),
+                                "rot": poses[name]["root_pose"][-1][3:7].tolist(),
+                            }
+                            for name in self._env.cfg.tracked_object_names
+                        },
+                        "storage_box": asset_pose(env.scene, "storage_box", env_id),
+                        "lighting": {name: frame[f"lighting.{name}"].tolist() for name in self._light_names},
+                        "instruction": frame.get("task"),
+                    }
                 self._buffers.add_frame(env_id, frame)
+                if self.attempt_log is not None:
+                    self.attempt_log.frame(env_id, step, first_scene)
                 self._episodes[env_id]._data.clear()
 
         def export_episodes(self, env_ids=None) -> None:
@@ -174,20 +196,43 @@ def _make_recorder_manager_class():
                 env_ids = env_ids.tolist()
             for env_id in env_ids:
                 if env_id in self._episodes:
-                    if self._episodes[env_id].success and self._buffers.save(env_id):
-                        self._exported_successful_episode_count[env_id] = (
-                            self._exported_successful_episode_count.get(env_id, 0) + 1
-                        )
-                    else:
-                        self._buffers.discard(env_id)
-                        self._exported_failed_episode_count[env_id] = (
-                            self._exported_failed_episode_count.get(env_id, -1) + 1
-                        )  # default -1: the first reset has no episode
+                    self._export_episode(env_id, self._episodes[env_id].success)
                 self._episodes[env_id] = EpisodeData()
 
+        def _export_episode(self, env_id: int, success: bool) -> None:
+            log = self.attempt_log
+            # The first reset initializes recorder state without an attempt.
+            tracking = log is not None and log.round_id >= 0
+            index = None
+            try:
+                if success:
+                    index = self._buffers.save_index(env_id)
+                    status, reason = ("no_frames", "no_valid_frames") if index is None else ("written", "saved")
+                else:
+                    status = "discarded" if self._buffers.frames(env_id) else "no_frames"
+                    reason = "end_judgement_not_successful" if status == "discarded" else "no_valid_frames"
+                    self._buffers.discard(env_id)
+            except Exception as exc:
+                if tracking:
+                    status = "unconfirmed" if isinstance(exc, EpisodeWriteUnconfirmed) else "write_failed"
+                    detail = f"{exc}: {exc.__cause__}" if exc.__cause__ is not None else str(exc)
+                    log.export(env_id, status, detail)
+                raise
+
+            if index is not None:
+                counts = self._exported_successful_episode_count
+                counts[env_id] = counts.get(env_id, 0) + 1
+            else:
+                counts = self._exported_failed_episode_count
+                counts[env_id] = counts.get(env_id, -1) + 1
+            if tracking:
+                log.export(env_id, status, reason, index)
+
         def finalize(self):
-            self._buffers.discard_all()  # episodes that never reached a reset
-            super().finalize()
+            try:
+                self._buffers.discard_all()  # episodes that never reached a reset
+            finally:
+                super().finalize()
 
     return LeRobotRecorderManager
 

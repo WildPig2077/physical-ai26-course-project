@@ -90,7 +90,11 @@ def test_rotated_box_and_recording(predicates, capsys):
     finish, _ = load_function(ROOT / "scripts/datagen/generate.py", "_on_episode_done",
                               json=json, auto_terminate=lambda env, mask: sent.append(mask))
     args = SimpleNamespace(record=True, audit_toy_blocks=True)
-    finish(env, machine, args, range(4), 1, 0, 0, True)
+    _, _, recording, done, successes = finish(
+        env, machine, args, range(4), 1, 0, 0, True,
+        attempt_log=None, round_step=0, stage=None, fallen_envs=set(),
+    )
+    assert done and not recording and successes == expected
     assert sent[0].tolist() == expected
     assert sent[1:] == ["reset", False]
     log = capsys.readouterr().out.split("[toy-blocks-audit] ")[1].splitlines()[0]
