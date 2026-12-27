@@ -33,7 +33,7 @@ T014 後驗 T015–T019。WildPig2077 提供 T019，KamiTing 彙整、修正與�
 - [ ] T016 [P] [US2] 在 `scripts/diagnostics/toy_blocks_control_alignment.py` 建立固定八維命令對照，讀回兩端初始化、第一動作、抓取和 reset 後的有效阻尼／剛性／力矩與速度限制；原版覆寫與共用設定分開記錄，不用模型或 IK 差異代替控制比較。
 - [ ] T017 [P] [US2] 在 `scripts/diagnostics/toy_blocks_observation_timing.py` 以移動、停住、閉爪、開爪的固定命令記雙相機更新步號、步進前九維狀態、八維動作和步進後姿態；保留兩端原 reset 行為，換前後回合物件位置查殘影，避免以靜止同圖推定無新幀。保留各相機拍攝步與當下外參，供 #35 投影核對。
 - [ ] T018 [P] [US2] 在 `scripts/diagnostics/toy_blocks_reset_contact.py` 固定機座、實體牆與控制設定，只調初始關節角度，重複比較原版／候選的全連桿穿透、接觸、首步角度／速度及穩定性，記錄相同物件條件下雙相機首幀；不得透過移除實體牆作為正式修正。
-- [ ] T019 [P] [US2] 在 `scripts/diagnostics/toy_blocks_manipulation_contact.py` 以原版和 PR #15 獨立任務做對照，讀回碰撞幾何、質量、質心、慣性與接觸材質，保存實際指尖抓取、滑落、整臂搬運、釋放和盒內堆疊證據；不把夾具結果外推為整臂成功率。單顆綠塊已完成試跑，三顆堆疊與整合驗收待做。[試跑報告](toy-blocks-manipulation-contact.md) · [PR #46 草稿](https://github.com/WildPig2077/physical-ai26-course-project/pull/46)
+- [ ] T019 [P] [US2] 在 `scripts/diagnostics/toy_blocks_manipulation_contact.py` 以原版和 PR #15 獨立任務做對照，讀回碰撞幾何、質量、質心、慣性與接觸材質，保存實際指尖抓取、滑落、整臂搬運、釋放和盒內堆疊證據；不把夾具結果外推為整臂成功率。單顆綠塊已完成試跑，三顆堆疊與整合驗收待做。[試跑報告](toy-blocks-manipulation-contact.md) · [PR #46 待審](https://github.com/WildPig2077/physical-ai26-course-project/pull/46)
 
 - [ ] T020 [US2] 執行 T016–T019，把有效參數、雙視角逐步對照、首次分歧與 reset 差異寫入 `docs/entry-level/engineering-diagnostics.md`，原始證據依 T003 按批次保存，在 `outputs/entry-level/us2/` 彙整摘要與批次索引；將候選物理／姿態是否採用、未決項和正式批次 gate 回填 T005。
 - [ ] T021 [US2] 只對 T020 可重現且已定位的差異，在 `packages/simulator/src/simulator/datagen/state_machine/toy_blocks_collection.py`、`packages/simulator/src/simulator/utils/lerobot_recorder.py`、`scripts/rollout.py` 或獨立任務設定實作最小修正；於 `docs/entry-level/engineering-diagnostics.md` 逐項列修改路徑，無需修正者記錄理由，保留官方 eval 和原資產。
