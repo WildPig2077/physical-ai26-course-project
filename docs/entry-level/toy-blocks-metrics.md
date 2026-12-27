@@ -49,7 +49,8 @@ Python 也可直接呼叫 `from scripts.analysis.toy_blocks_metrics import evalu
 
 ### 每筆嘗試
 
-- 回查鍵用 `run_id + round_id + env_id` 或 Rollout 的 `run_id + episode`，各序號從 0 起。重複鍵、超過預定數、矛盾成功步號及未定義狀態會報錯，應回查原始資料。
+- 錄製沿用 [T004](attempt-record-contract.md) 的 `run_id + round_id + env_id`，省略 `episode`。Rollout 用 `run_id + episode`，省略 `round_id`。各序號從 0 起。Rollout 可保留 `env_id` 追查環境，同一批的 `episode` 仍須跨環境唯一。
+- 每份輸入中，同一 `run_id` 只用一種回查鍵。若同一筆出現 `episode` 和 `round_id`（即使其一為 `null`）、同一 `run_id` 跨筆混用兩種鍵或有重複鍵，程式會報錯，停止計分。例如同一輪同一環境被記成一成一敗，填不同的 `episode` 也不能算成兩次。超過預定數、矛盾成功步號及未定義狀態同樣須回查原始資料。
 - `attempt_status` 由 US1 依首次達標證據提供。`succeeded`、`failed`、`aborted` 對應 S、F、A，`unknown`、`running`、`not_run`、缺值列入缺失。逾時才入盒記失敗，只有成功可填 `first_success_step`。達標後滑出或停止仍保留首次成功。結尾判定、寫入與採用不參與計分。
 - `step_dt_s` 為模擬秒／控制步，等於物理步長乘 decimation。`trace` 是該次嘗試專屬陣列，從 reset 完成讀值開始，後續各步取物理更新後、自動重設前的讀值。每筆含整數 `step`、模擬秒 `sim_time_s` 及 J1 到 J7 的 `joint_pos`（rad）、`joint_vel`（rad/s）兩個七元素陣列。夾爪和命令排除在差分外。
 - 只截到首次達標，須有連續步號和等間隔時間戳。缺步、跨回合（中途 `reset=true` 或註明的嘗試鍵不符）及截斷會使兩種 Jerk 缺測。逐筆輸出 `missing_reasons`。可從原始紀錄追查缺漏，不拼接下一回合。

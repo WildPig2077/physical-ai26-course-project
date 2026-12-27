@@ -42,6 +42,8 @@ def _vector(x, length):
 
 def _attempt_key(row):
     run = row.get("run_id")
+    if "episode" in row and "round_id" in row:
+        raise ValueError("Do not supply both episode and round_id for one attempt")
     if _text(run):
         if _index(row.get("episode")):
             return run, row["episode"]
@@ -163,6 +165,11 @@ def _batch(batch):
     records = [_measure(row) for row in rows]
     if len({r["attempt_key"] for r in records}) != len(records):
         raise ValueError("Duplicate attempt key")
+    # A switch of key format could count the same attempt twice under different keys.
+    recording_runs = {row["run_id"] for row in rows if "round_id" in row}
+    rollout_runs = {row["run_id"] for row in rows if "episode" in row}
+    if recording_runs & rollout_runs:
+        raise ValueError("Cannot mix recording and rollout keys for the same run_id")
     counts = Counter(r["result"] for r in records)
     s, f, a = counts["S"], counts["F"], counts["A"]
     return {

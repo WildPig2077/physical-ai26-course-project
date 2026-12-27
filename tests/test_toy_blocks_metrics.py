@@ -278,6 +278,28 @@ def test_invalid_batch_cannot_inflate_counts():
         evaluate(batch(attempt(status="typo")))
 
 
+def test_episode_cannot_hide_conflicting_results_for_one_recorded_attempt():
+    success = dict(attempt(1), episode=0)
+    failure = dict(attempt(1, "failed"), episode=1)
+    with pytest.raises(ValueError, match="episode and round_id"):
+        evaluate(batch(success, failure))
+
+
+@pytest.mark.parametrize(("episode", "round_id"), [(None, 0), (0, None)])
+def test_unused_identifier_must_be_omitted(episode, round_id):
+    with pytest.raises(ValueError, match="episode and round_id"):
+        evaluate(batch(dict(attempt(), episode=episode, round_id=round_id)))
+
+
+def test_rollout_episode_is_unique_across_environments_in_a_run():
+    row = dict(run_id="student", episode=0, env_id=0, attempt_status="failed")
+    with pytest.raises(ValueError, match="Duplicate"):
+        evaluate(batch(row, dict(row, env_id=1)))
+    with pytest.raises(ValueError, match="same run_id"):
+        evaluate(batch(row, attempt(run="student")))
+    assert evaluate(batch(row, attempt(run="teacher")))["a"]["N"] == 2
+
+
 def example_batches():
     """Eight synthetic slots per side, including a missing speed and a shifted box."""
     a = [attempt(i, run="student") for i in range(8)]
