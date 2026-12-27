@@ -1,0 +1,108 @@
+# A 工程對齊前測｜T015–T018
+
+**結論**　J2 初角 −35° 在重設和掃掠都碰牆，不能採用。共用控制設定在這批固定命令下能重現，仍有其他起步配置的反例。正式錄製與評估尚未放行。
+
+以下模擬實測來自 2026-12-27 的 `main` 基準 `5b4eee9`、Isaac Sim 5.1.0、Isaac Lab `4df6560`、LeRobot 0.4.4、Windows D3D12、單張 RTX 5070 Ti Laptop。此 PR 未修改教師、錄製程式、[公開評測](../../eval/toy_blocks_collection_eval.py)、原資產或共用參數。
+
+## 整合範圍與放行條件
+
+[PR #44](https://github.com/WildPig2077/physical-ai26-course-project/pull/44) 已合入 `main` 的 `289cbfc`。[T014 錄製指南](../data_collection.md)提供追蹤、對帳、復原和索引反查方式。[T013 實測](attempt-tracking-validation.md)涵蓋 Windows D3D12、狀態機、雙環境、雙相機及新建 LeRobot v3 資料集。原資料集續錄、其他 Recorder 及長回合教師錄製仍待驗證。
+
+依 [T005](validation-matrix.md#3-us2-定位工程差異選定自主任務版本t015-至-t022)，以下各項仍需在採用版本驗收。
+
+| 項目 | 前測判讀 | 採用前須確認 |
+|---|---|---|
+| T015 保存 | 舊批次判定和回讀一致 | 在整合版逐次對回結尾、實際寫入索引和影格數 |
+| T016 控制 | 固定命令在本批一致，另有起步分歧 | 複測首次分歧，分開記錄無接觸與碰牆條件 |
+| T017 時序 | 重設首幀殘影未通過，物件欄位取自步後 | 重驗首幀及首筆保存。#35 投影與 T024 回讀須核對來源拍攝步、外參和物件姿態時點 |
+| T018 接觸 | −35° 候選未通過 | 保留實牆，重驗重設及移動全程的連桿接觸 |
+
+## 離線整合回歸（2026-12-27）
+
+先將 `289cbfc` 合入 `e066177`，在 `27c0714` 通過 250 + 3 + 6 = 259 項及 5 項子測試。再合入含 #47 的 `main`（`637ad34`），在 `4931c11` 重跑同一範圍，通過 258 + 3 + 6 = **267 項及 5 項子測試**。兩輪均無跳過，結果分開計算。使用 Windows、Python 3.11、LeRobot 0.4.4 與 Isaac Lab `4df6560`。下列為第二輪命令，第一輪影片測試使用預設輸出擷取。
+
+```powershell
+python -m pytest -q tests --ignore=tests/test_episode_buffers.py --ignore=tests/test_bridge_collision.py -rs
+python -m pytest -q -s tests/test_episode_buffers.py -rs
+# 切換到安裝 usd-core 的環境
+python -m pytest -q tests/test_bridge_collision.py -rs
+```
+
+- 在 `4931c11` 對 #44 的九批原始測例逐批執行 `python scripts/analysis/summarize_attempts.py <批次目錄> --verify-first-frame`。九批均退出 0。合計 26 次嘗試、10 次結尾成功、7 次確認寫入、0 次採用。保留原始品質狀態。
+- [A 證據包](https://github.com/WildPig2077/physical-ai26-course-project/releases/tag/a-diagnostics-e066177)清單 130 個檔案與還原的四份 RGB 雜湊相符。依包內 README 執行 T015 回讀、T017 兩種頻率的 `compare` 和 `validate.py`。兩輪的時序 CSV、JSON 逐檔一致，T016 六組比較和 T018 二十個案例的檢查均通過。這表示能從舊資料重現已知問題，T017、T018 仍阻擋放行。
+- 本輪未啟動 Isaac Sim，未產生整合版的新錄製或接觸資料。下文數值僅代表原基準的模擬結果。
+
+## T015　結尾判定和實際保存
+
+[完整條件與證據](toy-blocks-success.md)涵蓋六面、壓線、旋轉及逐顆出界。兩環境、三輪、每輪 30 步的受控擺位中，三個判定來源 0 / 180 筆分歧，六次結尾恰有兩次達標，兩筆示範各讀回 25 列。這裡驗幾何及寫入，不代表教師抓取能力。
+
+## T016　相同動作進入模擬器後，兩側反應是否一致？
+
+[全場對照](../../scripts/diagnostics/toy_blocks_control_alignment.py)固定積木與盒位、指令、光照、seed 17，依[錄製任務](../../packages/simulator/src/simulator/tasks/toy_blocks_collection/toy_blocks_collection_env_cfg.py)及公開評測各建單環境，每物理步 1/60 s。送入相同七軸絕對角與開閉命令，不執行 IK、教師決策或學生推論。這兩條診斷路徑無法替代整合版錄製與實際 Rollout。
+
+- 共用設定讀回七軸阻尼各 4、雙指各 100。[歷史覆寫](damping-replay.md)對照僅在 demo 端模擬九軸全設 10。初始化、重設、首命令、雙指同時對同一積木有非零法向力、再重設分別存值。空載沒有抓取階段。
+- 共用組兩端的阻尼、剛性、力矩或推力上限及速度上限均一致。每步核對七軸目標與雙指 0.04 / 0 m，排除重設後尚未送命令的第 0 步目標。下表取所有步與七個旋轉軸的最大絕對差，不含雙指，不設事後容差。
+
+| 本組固定條件 | 共用組角度差（rad）／速度差（rad/s） | 舊覆寫相對共用 Rollout（同單位） | 限制 |
+|---|---:|---:|---|
+| J2 −26° 空載 60 步 | 0 / 0 | 0.010063 / 0.046078 | 兩端連桿淨接觸力峰值 0 N，僅用於隔離控制 |
+| 官方初角帶物 420 步 | 0 / 0 | 0.085272 / 0.711378 | 第 351 步閉爪，第 356 步雙指接觸。起步碰牆，差異包含接觸效應 |
+
+依[隔離測台指令](damping-replay.md)重跑 `native_0`、`aligned_0`，含逐軸階躍、週期運動及 60 步抓取等 16 段命令，各四個位置，64 / 64 組配對軌跡一致。這批測台用標準方塊及原版橋形，不含八段模型。
+
+另試 J2 −35° 空載 60 步，共用組首步已有 19.317 N，依 T005 排除。帶物只借用 #6 歷史命令和三顆起點，這次用原版橋形。第 356 步只代表接觸建立，未驗證搬運成功。先前 [#19](https://github.com/WildPig2077/physical-ai26-course-project/issues/19#issuecomment-8109821846) 的另一批 T040 試測在 18 對中有 9 對首步角度不同，J3 最大差 0.033595 rad。不得用本批零差異推論跨配置皆一致。
+
+## T017　相機、狀態和保存列如何對時？
+
+[採集](../../scripts/diagnostics/toy_blocks_observation_timing.py)以固定八維命令移動、停住、閉爪再開爪，沿用兩端原重設行為。錄製端額外渲染 0 次，Rollout 端 5 次。診斷用 J2 −26°，每回合 120 步，綠橋 X 依序為 3.15、3.42、3.15 m。強制匯出的三段影像只供核對，禁止混入訓練或當作成功。
+
+[離線比對](../../scripts/diagnostics/toy_blocks_observation_timing_compare.py)依感測器序號和時間戳辨識更新。步號從 1 起算，影格列從 0 起算。`steps.csv` 的 `update_step` 是當次步前觀測所用的相機更新步，位置為環境局部 m，四元數為 ROS 相機軸的 wxyz。單環境原點為零。腕部外參隨相機更新取樣，重複使用畫面時沿用原外參。感測器更新不保證此幀已呈現新場景。
+
+每種頻率各跑錄製和 Rollout 一次，每端 3 × 120 = 360 步。每回合前五步不保存，故每組回讀 3 × 115 = 345 列，兩路各 345 幀。逐列核對步前九維狀態、當步命令、編碼前雙 RGB，以及**步後**的三顆位置。物件欄位若直接配步前影像會差一步。影片另解碼與原影像逐像素比較，AV1 為有損編碼。
+
+| 相機設定，物理與控制均為 60 Hz | 每端每台沿用上次取樣的步數 | 錄製端換位後仍見舊場景 | 首筆保存列對應的相機更新步 | Rollout 首步 |
+|---|---:|---|---:|---|
+| 官方 30 Hz | 180 / 360 | 第 1、2 步 | 5 | 已換位 |
+| 本組 60 Hz 對照 | 0 / 360 | 第 1 步 | 6 | 已換位 |
+
+兩次換位後分別比較上回最後一張步前影像與本回第 10 步影像的 RGB 平均絕對差，並核對前視綠橋位置。例：第二回合前視綠橋由約 402 px 移至 258 px，錄製首步仍約 402 px，兩種頻率寫入的第 6 步都約 258 px。時鐘與首幀內容須分開判斷。**60 Hz 仍有首步殘影**，本次兩種頻率均未見殘影寫入資料集。
+
+同頻率跨端的命令、實測關節位置、相機時間戳與紀錄外參逐值一致。初始物件位姿相同，步進後位置分量最大差約 2.15 × 10⁻⁶ m。首步未量到連桿淨接觸力，全程未量到對積木的接觸力。閉爪期間雙指有方向相反的淨力，每端每組 18 / 360 步。當前證據可核對取樣時序，尚未證明渲染內容與每筆外參的投影完全一致。
+
+## T018　重設和移動時哪些位置碰牆？
+
+[實牆前測](../../scripts/diagnostics/toy_blocks_reset_contact.py)固定底座局部位置 (3.300, 0.350, 0.280) m 與 wxyz (0.707, 0, 0, 0.707)。依 T005 三個高度讀回碰撞表面，底座至後牆、下框、面板沿 −Y 水平距離分別約 200、190、195 mm。重設間隙由 11 個連桿的碰撞凸包對分段牆面取最小 Y 差，負值表示投影重疊。此估計有別於解算器穿透深度，接觸另用 PhysX 的連桿與牆面配對力判斷。
+
+| 本組案例，每端各重複兩次 | 重設投影間隙（mm） | 每次有對牆力的步數／總步數 | 首次接觸步與該配對 +Y 力（N） |
+|---|---:|---:|---|
+| 官方 J1 0°、J2 −45° | −39.826 | 25 / 30 | 1，91,494 |
+| 候選 J1 0°、J2 −35° | −0.903 | 30 / 30 | 1，19.317 |
+| 候選 J1 −17°、+17° 各自靜止 | +5.460、+3.982 | 各 0 / 30 | 無 |
+| 候選 J1 −17° 掃到 +17° | +5.460 | 21 / 180 | 78，10.509 |
+
+掃掠前後各固定 30 步，中間 120 步用半餘弦改變目標。上述三個接觸案例首次皆為 `panda_link3`。官方初角的瞬間大力發生於重疊解算，不能解讀為真實硬體受力。候選固定 30 步的七軸最大絕對角度偏差為 0.004222 rad、最大絕對角速度為 0.107406 rad/s。各組保存雙相機重設首幀。兩次重複未用來設定正式穩定性容差，接觸一項已不符條件。
+
+## 本機重跑
+
+依[環境說明](../getting_started.md)從專案根目錄執行，先確保該工作樹的 `packages/simulator/src` 在匯入路徑首位。各次使用新目錄。以下為 PowerShell，證據根目錄為 `outputs/entry-level/us2/review`。
+
+```powershell
+$r = 'outputs/entry-level/us2/review'
+$ctrl = 'scripts/diagnostics/toy_blocks_control_alignment.py'
+$cam = 'scripts/diagnostics/toy_blocks_observation_timing.py'
+python -m pytest -q tests/test_toy_blocks_success.py tests/test_toy_blocks_control_alignment.py tests/test_toy_blocks_observation_timing.py tests/test_toy_blocks_reset_contact.py
+foreach ($side in 'demo','rollout') {
+    python $ctrl --side $side --out "$r/t16-free-$side" --steps 60 --empty-j2 -26 --headless
+    python scripts/diagnostics/toy_blocks_reset_contact.py --side $side --out "$r/t18-$side" --steps 30 --sweep-steps 120 --repeats 2 --headless --enable_cameras
+}
+python $ctrl compare "$r/t16-free-demo" "$r/t16-free-rollout"
+foreach ($hz in 30,60) {
+    foreach ($mode in 'demo','roll','compare') {
+        python $cam $mode --output "$r/t17-$hz" --camera-hz $hz
+    }
+}
+```
+
+- T016 將 `--empty-j2 -26` 換為 `--empty-j2 -35` 可重現被排除的空載。帶物改用 `--steps 420 --replay <seed17.npz>`，移除空載選項。舊覆寫在 demo 另加 `--legacy`，另存新目錄，再與同條件 rollout 比對。#6 本機輸入 `seed17.npz` 的 SHA-256 為 `6b2087c68f67ebf4bf81aa08be6368c1588f74e7825c59258957118fd717c6cc`。使用 `actions[:420,0,:]` 和 `start[0]`，未附在 Git。沒有這份輸入時帶物列為缺測。
+- T016、T018 查 `summary.json` 與 `trace.jsonl`，T018 另留每次重設的 `*.npy`。T017 兩端各查 `meta.json`、`trace.npz`、`rgb.npy`，比較後讀 `steps.csv`、`summary.json`。單看程序退出碼或重複影像不足以驗收。
+- 整合版重測後，連同組員 T019 三顆入盒後的支撐與接觸證據交 T020 彙整。T021 僅修正已定位的問題，T022 重跑失敗案例和受影響場景。T022 與 [T040](https://github.com/WildPig2077/physical-ai26-course-project/pull/45) 均通過後才進 T023 小批交接。
