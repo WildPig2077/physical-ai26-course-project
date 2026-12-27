@@ -206,6 +206,8 @@ class AttemptLog:
         record = self.records[round_id, env_id]
         if not reason.strip():
             raise ValueError("An inclusion decision requires a reason")
+        if included and reason.strip().startswith("awaiting_"):
+            raise ValueError("Adoption requires a completed quality review, not an awaiting state")
         if included and (
             record["write_status"] != "written"
             or record["attempt_status"] != "success"

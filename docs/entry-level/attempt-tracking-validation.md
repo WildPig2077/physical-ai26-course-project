@@ -92,3 +92,31 @@
 - 合成 3,601 步的回合，控制步長為 1/60 秒。首次達標在第 3,600 步可採用，第 3,601 步超過 60 秒，錄製紀錄介面及 T012 均拒絕採用。舊版案例 1 的兩筆採用欄位保留，對帳計為待驗並列出兩個鍵。該批另有首幀盒位缺值，對帳逐鍵回報。
 - T012 定位帶前導零的環境鍵、空白寫入狀態、只剩步號的 reset，以及刪除首幀紅塊或盒位。位姿來自外部紀錄。選用首列回讀時，資料集的三顆積木位置仍逐顆比對。
 - 對九批 Windows 錄製重跑 `review`。原始判定報表 `summary.json` 為 **26／10／7／0**。在隔離副本加入事先指定的首次達標步與品質結果，`summary-fixture-outcomes.json` 為 **26／10／7／6**。案例 1、4、5、6 各採用 2、2、1、1 筆。案例 2 在副本標記掉落前已知未達標，env0 記自身失敗，env1 記受牽連中止。九個原始 `attempts.csv` 的雜湊均相同。首次達標的逐步量測仍由 T040 接續。
+
+
+### 第三輪審查：品質採用與紀錄一致性
+
+**依據與範圍。** 作業 §5.4 要求蒐集並檢視 LeRobot v3；本組依 T004 第 3、7 節及 T005 的品質驗收規則，將寫入、待驗與採用分開。此次修改以 `9451a57` 為基準，只調整 `AttemptLog.set_inclusion` 與 T012 對帳，不重錄模擬器資料。
+
+**合成測試結果。** 首次達標恰為 60 秒、確認寫入的示範，原本可以用 Recorder 的 `awaiting_quality_review` 當成採用理由，且 T012 計採用 1、待驗 0、退出 0。修正後介面拒絕 `awaiting_` 開頭的待驗理由；對直接修改 CSV 的同類情況，T012 定位嘗試鍵、退出 1、採用計 0、待驗計 1。明確品質通過仍可採用，品質排除仍計未採用，空白理由仍報錯。這些結果來自合成資料，不代表正式示範的品質判讀。
+
+T012 同時核對有效影格數不得大於 `last_frame_step - first_frame_step + 1`（單位為幀，每控制步最多一筆）、結尾判定步須位於嘗試起訖步內，且已有判定結果或判定異常時須保留來源；缺少結束原因亦報錯。新增 15 項回歸，其中 11 項在修正前重現缺口；修正後採用與對帳兩個測試檔共 30 項通過。
+
+九個離線測試檔共 **174 項通過**（Linux，一般環境，pytest 9.2.0），含 `make test` 所列六檔與原有旋轉盒、逐環境遮罩、末輪 reset 及 audit。首次完整回歸因 Hugging Face 預設快取不可寫而有一項失敗；改用 `/tmp` 後整組通過，僅有 torchvision 既有影片 API 棄用警告。
+
+從本 worktree 啟用一般環境，將 `ISAACLAB_ROOT` 指向已初始化的主專案 Isaac Lab。重跑指令如下，快取放在可寫入的本機目錄：
+
+```bash
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 HF_HUB_OFFLINE=1 \
+HF_DATASETS_CACHE=/tmp/physical-ai-attempt-test-cache \
+ISAACLAB_ROOT=../../dependencies/IsaacLab PYTHONPATH=packages/data_verification/src \
+../../.venv/bin/python -m pytest -q \
+  tests/test_external_task_resolver.py tests/test_rollout_wiring.py \
+  tests/test_object_position_coverage.py tests/test_rollout_comparison.py \
+  tests/test_image_augmentation_and_object_property.py tests/test_episode_buffers.py \
+  tests/test_toy_blocks_success.py tests/test_attempt_log.py tests/test_summarize_attempts.py
+```
+
+**既有資料相容性。** 本機 `us1-win-case-1` 至 `us1-win-case-9` 九批舊版資料，以修改前後的 T012 各跑一次 `verify_first_frame=True`，逐批報表完全一致，合計仍為 26／10／7／0 筆。舊資料的首幀盒位等既有缺值仍照常報錯，這是相容性比較，不宣稱九批均通過現行驗收。九份原始 CSV 的 SHA-256 均未改變。本機證據位於 `outputs/entry-level/pr44-review/third-review-compatibility.json`。
+
+**未驗證與交接。** 本次未新增 Windows／Isaac Sim 錄製或雙視角影片回讀；既有模擬器證據沿用前節，正式首次達標量測仍由 T040 接續。品質通過理由由驗收者依證據填寫，程式不自動判讀影片品質。搬運中掉落對照、續錄及長回合教師錄製維持待驗。

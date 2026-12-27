@@ -128,3 +128,21 @@ def test_success_at_deadline_can_be_adopted_but_late_success_cannot(tmp_path):
     log.set_inclusion(0, 0, True, "reviewed")
     with pytest.raises(ValueError, match="confirmed successful"):
         log.set_inclusion(0, 1, True, "reviewed")
+
+
+@pytest.mark.parametrize("reason", ["awaiting_quality_review", "awaiting_readback", " awaiting_export "])
+def test_pending_review_reason_cannot_adopt_a_saved_timely_success(tmp_path, reason):
+    log = attempt_log.AttemptLog(tmp_path / "pending-review", {"dataset_ref": "local/blocks", "step_dt_s": 1 / 60})
+    log.start_round([{"step": 0}])
+    log.frame(0, 6, {"step": 6})
+    log.finish(0, 3600, status="success", reason="completed", result=True, first_success_step=3600)
+    log.export(0, "written", "saved", 0)
+    with pytest.raises(ValueError, match="quality review"):
+        log.set_inclusion(0, 0, True, reason)
+    assert log.current()[0]["included"] is None
+    assert log.current()[0]["inclusion_reason"] == "awaiting_quality_review"
+
+    log.set_inclusion(0, 0, True, "passed_quality_review")
+    assert log.current()[0]["included"] is True
+    log.set_inclusion(0, 0, False, "quality_rejected")
+    assert log.current()[0]["included"] is False

@@ -130,7 +130,7 @@ python scripts/analysis/summarize_attempts.py outputs/entry-level/blocks-pilot-0
 | `last_stage`、`failure_stage` | `last_stage` 記最後執行的教師階段。觀察到本環境的物件掉落時，`failure_stage` 記觀察到掉落的階段。 |
 | `no_frames`、`discarded`、`write_failed` | 核對有效影格數、結尾判定與 `write_reason`。零影格和已丟棄的緩衝不分配 episode 索引。 |
 | `unconfirmed` | 保留原始日誌與資料集，回讀 Parquet 和兩台相機，核對能否定位實際索引。證據不足時留待確認。 |
-| `written`、`included` | `written` 有確認的 episode 索引。採用須具備確認寫入、結尾判成功、記有獨立證據的首次達標步及品質驗收。`(first_success_step - start_step) × step_dt_s` 須在 60 秒內，剛好 60 秒有效。驗收後填 `included=True` 與 `inclusion_reason`。排除須附理由，空值表示待驗。歷史採用標記缺首次達標步時，對帳保留原始欄位，另列 `pending_adoption_evidence` 並計入待驗。 |
+| `written`、`included` | `written` 有確認的 episode 索引。採用須具備確認寫入、結尾判成功、記有獨立證據的首次達標步及品質驗收。`(first_success_step - start_step) × step_dt_s` 須在 60 秒內，剛好 60 秒有效。驗收後填 `included=True` 與品質通過的 `inclusion_reason`。`awaiting_` 開頭的理由（如 `awaiting_quality_review`、`awaiting_readback`、`awaiting_export`）是本組保留的待驗狀態，不能用來採用；介面拒絕此操作，T012 對手改 CSV 亦報錯、採用計 0 並列待驗。排除須附理由，空值表示待驗。歷史採用標記缺首次達標步時，對帳保留原始欄位，另列 `pending_adoption_evidence` 並計入待驗。 |
 
 **中止後恢復。** 保留原批的 `batch.json`、`attempts.csv`、`scenes.jsonl`、執行日誌及資料集。先執行對帳並回讀已寫入的 episode。若有待確認寫入、已開始但未結束的嘗試或索引缺口，另存一份證據再排查。要繼續診斷時，使用新的 `run_id` 及資料集 ID 開批。原資料集的 `--resume` 需要依 [驗收矩陣](entry-level/validation-matrix.md#2-us1-每次示範嘗試可追溯t007-至-t014) 另做追加驗收。
 

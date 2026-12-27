@@ -202,3 +202,61 @@ def test_noncanonical_attempts_and_missing_poses_or_status_produce_keyed_errors(
         "recording/0/0: missing first_frame.objects.red_block.pos without a reason",
         "recording/0/0: missing first_frame.storage_box.rot without a reason",
     }
+
+
+@pytest.mark.parametrize("included,reason,adopted,pending,invalid", [
+    ("True", "quality_passed", 1, 0, False),
+    ("True", "awaiting_quality_review", 0, 1, True),
+    ("True", " awaiting_readback ", 0, 1, True),
+    ("True", "awaiting_export", 0, 1, True),
+    ("True", " ", 0, 0, True),
+    ("False", "quality_rejected", 0, 0, False),
+    ("", "awaiting_quality_review", 0, 1, False),
+])
+def test_quality_decision_is_distinct_from_pending_review(batch, monkeypatch, capsys,
+                                                         included, reason, adopted, pending, invalid):
+    ledger = batch / "attempts.csv"
+    with ledger.open(newline="") as file:
+        rows = list(csv.DictReader(file))
+    rows[0].update(attempt_status="success", end_step="3600", first_success_step="3600",
+                   included=included, inclusion_reason=reason)
+    with ledger.open("w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    monkeypatch.setattr("sys.argv", ["summarize_attempts", str(batch), "--episode-end", "3"])
+    assert reconcile.main() == int(invalid)
+    report = json.loads(capsys.readouterr().out)
+    assert report["counts"]["included"] == adopted
+    assert report["counts"]["pending_review"] == pending
+    if invalid:
+        assert "recording/0/0: invalid inclusion decision" in report["issues"]
+
+
+@pytest.mark.parametrize("changes,problem", [
+    ({"valid_frame_count": "4"}, "frame count exceeds first/last control step interval"),
+    ({"sm_result_step": "7"}, "invalid end judgement step"),
+    ({"sm_result_step": ""}, "invalid end judgement step"),
+    ({"sm_result_source": " "}, "missing end judgement source"),
+    ({"end_reason": ""}, "missing end reason"),
+])
+def test_frame_and_judgement_consistency(batch, changes, problem, monkeypatch, capsys):
+    ledger = batch / "attempts.csv"
+    with ledger.open(newline="") as file:
+        rows = list(csv.DictReader(file))
+    rows[0].update(changes)
+    if "valid_frame_count" in changes:
+        import pyarrow as pa
+        import pyarrow.parquet as parquet
+
+        dataset = Path(json.loads((batch / "batch.json").read_text())["dataset_ref"])
+        parquet.write_table(pa.table({"episode_index": [0, 1, 2, 3], "length": [6, 7, 4, 9]}),
+                            dataset / "meta/episodes/chunk-000/file-000.parquet")
+    with ledger.open("w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    monkeypatch.setattr("sys.argv", ["summarize_attempts", str(batch), "--episode-end", "3"])
+    assert reconcile.main() == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["issues"] == [f"recording/0/0: {problem}"]

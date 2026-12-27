@@ -169,9 +169,10 @@ def summarize(
             frames = int(value) if value.isdecimal() else 0
             if not value.isdecimal():
                 issues.append(f"{label}: invalid valid_frame_count {value!r}")
+            awaiting_review = row["inclusion_reason"].strip().startswith("awaiting_")
             valid_adoption = (
                 write == "written" and judgement == "True" and outcome == "success"
-                and frames > 0 and bool(row["inclusion_reason"].strip())
+                and frames > 0 and bool(row["inclusion_reason"].strip()) and not awaiting_review
             )
             timely_success = False
             awaiting_evidence = False
@@ -201,7 +202,9 @@ def summarize(
                 "written": int(write == "written" and bool(row["saved_episode_index"])),
                 "included": int(included == "True" and valid_adoption and timely_success),
                 "judgement_unknown": int(not judgement and missing.get("sm_result", "").startswith("judgement_error")),
-                "pending_review": int(write == "written" and (not included or awaiting_evidence)),
+                "pending_review": int(write == "written" and (
+                    not included or awaiting_evidence or (included == "True" and awaiting_review)
+                )),
                 "unconfirmed_write": int(write == "unconfirmed"),
             }
             counts.update(stage_counts)
@@ -229,6 +232,8 @@ def summarize(
                     issues.append(f"{label}: missing or invalid frame/control steps")
                 elif list(map(int, steps)) != sorted(map(int, steps)):
                     issues.append(f"{label}: invalid start/first/last/end step order")
+                elif frames > int(row["last_frame_step"]) - int(row["first_frame_step"]) + 1:
+                    issues.append(f"{label}: frame count exceeds first/last control step interval")
             elif first is not None or row["first_frame_step"] or row["last_frame_step"]:
                 issues.append(f"{label}: first or last frame recorded with zero valid frames")
             elif not missing.get("first_frame_step/last_frame_step"):
@@ -245,6 +250,14 @@ def summarize(
                 issues.append(f"{label}: unknown task result without a reason")
             if judgement not in {"True", "False", ""} or (not judgement and not missing.get("sm_result")):
                 issues.append(f"{label}: invalid or unexplained end judgement")
+            if judgement in {"True", "False"} or missing.get("sm_result", "").startswith("judgement_error"):
+                steps = [row["start_step"], row["sm_result_step"], row["end_step"]]
+                if not all(step.isdecimal() for step in steps) or not int(steps[0]) <= int(steps[1]) <= int(steps[2]):
+                    issues.append(f"{label}: invalid end judgement step")
+                if not row["sm_result_source"].strip():
+                    issues.append(f"{label}: missing end judgement source")
+            if not row["end_reason"].strip():
+                issues.append(f"{label}: missing end reason")
             if (write != "pending" and not row["write_reason"].strip()) or not row["inclusion_reason"].strip():
                 issues.append(f"{label}: missing write or inclusion reason")
             value = row["saved_episode_index"]
