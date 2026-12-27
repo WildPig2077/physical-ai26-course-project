@@ -4,7 +4,22 @@
 
 [任務清單](tasks.md)與[驗收矩陣](validation-matrix.md)規定先等 E 的 T024 回讀、T025 八維重播和 T026 比對通過。下列合成測試可獨立執行，無需掛載真值、教師檔案或交接樣本。正式選模和預算留給 T037。
 
-## 本次分支複查（2026-12-27）
+## 合入 #44 後的離線回歸（2026-12-27）
+
+本組將 `main` 的 `289cbfc` 合入 `0a57641`，在 `bb82782` 測試。Windows、Python 3.11、LeRobot 0.4.4、Isaac Lab `4df6560`，由專案根目錄執行。前兩組使用同一 Python 環境，最後一組用含 `pxr` 的獨立環境。
+
+```powershell
+python -m pytest -q tests --ignore=tests/test_episode_buffers.py --ignore=tests/test_bridge_collision.py -rs
+python -m pytest -q -s tests/test_episode_buffers.py -rs
+# 切換到安裝 usd-core 的環境
+python -m pytest -q tests/test_bridge_collision.py -rs
+```
+
+三組分別通過 245、3、6 項，合計 **254 項及 5 項子測試**，無跳過。涵蓋真實 LeRobot 合成資料回讀、ACT 跨回合遮罩、輸入欄位隔離及 #44 的寫入索引與對帳。第二組初次用預設擷取時，Windows 在影片編碼中止（`0xc0000008`）。以 `-s` 關閉 pytest 輸出擷取後連跑三次均通過，僅計一次。未更改編碼器或測試斷言。
+
+解壓 [D 證據包](https://github.com/WildPig2077/physical-ai26-course-project/releases/tag/d-act-0a57641) 後核對清單中的 13 個檔案，在解壓目錄執行 `python verify.py`。舊批次 8 次更新、重載差 0、3,600 筆命令全程開爪及成功 0 / 1 均可重現。整合版未重跑 CUDA 訓練或 Isaac Sim。T027、T028 仍待 T026 放行的交接樣本，正式模型與訓練預算未定。
+
+## 合成訓練與模擬實測（2026-12-27，基準 5b4eee9）
 
 在 `main` 的 `5b4eee9` 重跑下方合成腳本，批號改用 `d01`。LeRobot 0.4.4、PyTorch 2.7.0+cu128、Isaac Lab `4df6560`、Isaac Sim 5.1.0。兩個程序均以 0 退出，訓練和 Rollout 未掛載外部標籤。
 
