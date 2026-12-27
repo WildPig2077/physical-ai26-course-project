@@ -40,7 +40,7 @@ python scripts/rollout.py --task eval/toy_blocks_collection_eval.py --enable_cam
 
 - 每批使用新的 `run_id`，依日誌的 `episode` 順序填入與正整數 `--eval_rounds` 等量的案例。批內 `case_id + repeat_id` 不可重複。案例只標記嘗試，擺位仍由任務產生。
 - 輸出在 `outputs/rollout/<run_id>/`。原有讀取器可直接讀 `rollout.jsonl`。新增的 `measurement.trace_ref` 是相對於日誌的獨立軌跡路徑。未啟用時沿用 `outputs/rollout/<timestamp>.jsonl`。
-- 使用含 [T039 評估程式](https://github.com/WildPig2077/physical-ai26-course-project/blob/98eaf5372fd68c29dea05db714df475a853f3a27/scripts/analysis/toy_blocks_metrics.py)的版本執行 `python scripts/analysis/toy_blocks_metrics.py outputs/rollout/student-check-01/batch.json`。第二個參數可傳對照批次，依[實驗流程第 5.3 節](experiment-protocol.md)核對實際初值、光照、指令與版本。
+- 在同一工作樹執行 [T039 評估程式](../../scripts/analysis/toy_blocks_metrics.py)的單批命令 `python scripts/analysis/toy_blocks_metrics.py outputs/rollout/student-check-01/batch.json`。第二個參數可傳對照批次，依[實驗流程第 5.3 節](experiment-protocol.md)核對實際初值、光照、指令與版本。差值方向與缺測規則見 [T039 離線評估](toy-blocks-metrics.md)。
 
 **配對時的旋轉。** 公開設定含 `(0.707, 0, 0, 0.707)`，實測長度約 0.999849，直接傳入會被 T039 拒絕。原值保留於 `trace[0].objects`。僅配對欄位 `reset` 在長度偏差 ≤ 0.001 時轉為單位四元數。此界限來自四個分量各四捨五入至三位小數的最大合成誤差 √4 × 0.0005。超界保留原值交由 T039 排除。位置、速度、模擬設定與配對容差均不變。教師端將原始量測保留至離線轉換，屆時套用相同換算。
 
@@ -96,10 +96,17 @@ Isaac Sim 5.1.0，Isaac Lab `4df6560`，雙相機 640 × 480，兩個環境，�
 
 ## 回歸與待驗收
 
-專案根目錄下使用具備 PyTorch 與測試相依套件的環境執行下列命令。T039 的測試與評估程式位於 [PR #43](https://github.com/WildPig2077/physical-ai26-course-project/pull/43)，合併前需另外在該版本核對。
+在專案根目錄使用具備 PyTorch 與測試相依套件的環境，依序執行 T040 與 T039 測試。兩組測試共用同一工作樹。
 
 ```shell
 python -m pytest -q tests/test_toy_blocks_clock.py tests/test_toy_blocks_measurements.py tests/test_toy_blocks_teacher_batch.py tests/test_toy_blocks_teacher_measurements.py tests/test_rollout_comparison.py tests/test_rollout_wiring.py tests/test_toy_blocks_success.py
+python -m pytest -q tests/test_toy_blocks_metrics.py
+```
+
+要重算[原始診斷包](https://github.com/WildPig2077/physical-ai26-course-project/releases/tag/t040-60s-aa00332)的跨端結果，依上方說明解壓後執行下列命令。第一份輸入是教師端，第二份是 Rollout。與 `long/fixture/cli-evaluation.json` 核對，預期 3 對配對成功，其中 2 對雙成功、1 對雙失敗。雙成功的兩對完成時間及兩項 Jerk 差值均為 0。
+
+```shell
+python scripts/analysis/toy_blocks_metrics.py outputs/t040/long/fixture/teacher-t039.json outputs/t040/long/on/outputs/rollout/on/batch.json
 ```
 
 **正式整合仍待驗收。** [PR #44](https://github.com/WildPig2077/physical-ai26-course-project/pull/44) 的 T014 交付後，核對實際錄製的逐次紀錄、每個環境的結束原因、重設與首次達標步、盒子初速及獨立軌跡。用同情境回讀 T039，另驗缺測與中止，確認分析真值未進入策略。T040 保持未完成，流暢度選用留給 T041。

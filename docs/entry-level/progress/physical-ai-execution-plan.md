@@ -54,7 +54,7 @@ flowchart TD
 
 **協作分界**　A 的整臂測試 T019 由 WildPig2077 支援。錄製鏈由 WildPig2077 整合，Rollout 由 KamiTing 整合。T021、T040 若碰到同一支錄製程式，先約好修改時段。共用 GPU 分時實測。
 
-**目前證據**　[PR #34](https://github.com/WildPig2077/physical-ai26-course-project/pull/34) 核對的 T001–T005 已完成。T006 的 [PR #33](https://github.com/WildPig2077/physical-ai26-course-project/pull/33) 已補上[切分契約](https://github.com/WildPig2077/physical-ai26-course-project/blob/1c562e954537816262c366d0b9107b01eaf1ecb4/docs/entry-level/split-contract.md)，待驗收與合併。正式取樣範圍及筆數留待 T032 決定。各項工作大小不同，勾選數只用來查漏。正式完成以已合併 PR 及驗收證據為準。
+**目前證據**　[PR #34](https://github.com/WildPig2077/physical-ai26-course-project/pull/34) 核對的 T001–T005 已完成。T006 的 [PR #33](https://github.com/WildPig2077/physical-ai26-course-project/pull/33) 已合併，原[切分契約](../split-contract.md)已通過文件驗收。[盒位取樣](../position-sampling-proposal.md#收納盒的初始位置與途中位移)及途中恢復須另驗。正式取樣範圍及筆數留待 T032 決定。各項工作大小不同，勾選數只用來查漏。正式完成以已合併 PR 及驗收證據為準。
 
 ## 範圍與依據
 

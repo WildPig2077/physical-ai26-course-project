@@ -2,7 +2,7 @@
 
 ## 小組專案｜積木入盒（Toy Blocks Collection）
 
-**當三顆積木換到訓練時沒見過的位置，機械手臂還能把它們放進盒子嗎？** 本組在 Entry Level 只用模仿學習（IL），讓學生模型從教師示範學習抓放。泛化實驗改變積木的初始 XY 位置，固定朝向、尺寸、外觀與盒子位置。
+**積木或收納盒換到沒見過的位置，機械手臂還能把三顆都放進去嗎？** 本組在 Entry Level 只用模仿學習（IL），讓學生模型從教師示範學習抓放。[位置實驗](docs/entry-level/position-sampling-proposal.md)以固定盒位為基準，分別改變積木、收納盒或兩者的初始 XY，固定起始高度、朝向、尺寸及外觀。碰撞後盒子移動時能否修正放置目標，另用[動態適應測試](docs/entry-level/experiment-protocol.md#收納盒資料對照)驗證。
 
 [官方公開評測](eval/toy_blocks_collection_eval.py)以 60 秒內三顆積木的根節點同時進入指定範圍為成功。本組另在保留情境比較**成功率、完成時間與流暢度**。所有有效回合都納入成功率，只有雙方都成功且有量測的配對才比較時間與流暢度。詳見[實驗設計](docs/entry-level/experiment-protocol.md)。
 

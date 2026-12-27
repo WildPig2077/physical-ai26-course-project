@@ -19,7 +19,7 @@ HTML 請在本機用瀏覽器開啟。試勾只在當頁有效，重新整理會
 
 | 本組工作 | 本組規格與操作 | 課程文件或原始程式 |
 |---|---|---|
-| [A 工程環境與對齊](tasks.md#a-工程環境與對齊) | [工程對齊規格](engineering-alignment.md) · [診斷紀錄](#查證實測與版本) | [環境需求](../getting_started.md#31-requirements) |
+| [A 工程環境與對齊](tasks.md#a-工程環境與對齊) | [工程對齊規格](engineering-alignment.md) · [離線評估 T039](toy-blocks-metrics.md) · [診斷紀錄](#查證實測與版本) | [環境需求](../getting_started.md#31-requirements) |
 | [B 資料蒐集系統](tasks.md#b-資料蒐集系統) | [批次紀錄範本](experiment-log-template.md) · [每次嘗試的紀錄規則](attempt-record-contract.md) | [示範錄製](../data_collection.md) |
 | [C 教師最佳化](tasks.md#c-教師最佳化) | [教師驗收與對照](https://github.com/WildPig2077/physical-ai26-course-project/issues/4) · [控制方式](../robot-arm-control.md) | [官方狀態機](../../packages/simulator/src/simulator/datagen/state_machine/toy_blocks_collection.py) |
 | [D 學生模型開發](tasks.md#d-學生模型開發) | [學生架構與 S0–S4 實驗](https://github.com/WildPig2077/physical-ai26-course-project/issues/23) | [策略輸入與執行](../rollout.md) |
@@ -36,10 +36,10 @@ HTML 請在本機用瀏覽器開啟。試勾只在當頁有效，重新整理會
 - **文件驗證**　[批次範本 T003](t003-manifest-validation.md) · [逐次紀錄 T004](t004-contract-validation.md)
 - **座標與相機**　[積木座標與雙相機投影實測](ground-truth/README.md)
 - **評測紀錄**　[積木 Rollout 與教師端獨立量測 T040](rollout-measurements.md)
-- **模擬診斷**　[入盒與保存](toy-blocks-success.md) · [橋形碰撞](bridge-collision.md) · [關節阻尼](damping-replay.md) · [RMPflow 避牆與抓放](rmpflow-wall-test.md) · [右指碰盒與五組起點](rmpflow-box-contact.md)
+- **模擬診斷**　[入盒與保存](toy-blocks-success.md) · [橋形碰撞](bridge-collision.md) · [關節阻尼](damping-replay.md) · [RMPflow 避牆與抓放](rmpflow-wall-test.md) · [右指碰盒與五組起點](rmpflow-box-contact.md) · [連續抓放與八維動作](continuous-motion/README.md)
 
 ## 本組教學頁
 
 [完整實作流程](guides/toy-blocks-implementation-guide.html) · [場景、相機與碰撞](guides/toy-blocks-environment.html) · [三種泛化方法](guides/toy-blocks-generalization-methods.html)
 
-教學頁用來了解操作與選項。本組只驗證初始 XY 位置泛化，正式實驗採用的版本與參數請查對應批次的紀錄。
+教學頁用來了解操作與選項。本組驗證積木及收納盒的初始 XY 泛化，另測途中盒位改變。見[取樣提案](position-sampling-proposal.md)與[收納盒位移實測](rmpflow-box-contact.md#碰盒後的位移與抓放)。正式實驗採用的版本與參數請查對應批次的紀錄。
