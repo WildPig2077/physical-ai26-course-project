@@ -50,7 +50,7 @@
 <details>
 <summary>T019 · 個人檢查</summary>
 
-- [ ] **T019** 驗證實際夾持。對照接觸、滑落、整臂搬運及堆疊，補足獨立夾具的限制。單顆綠塊試跑已留證據，三顆堆疊與整合驗收待做。[試跑報告](../toy-blocks-manipulation-contact.md) · [PR #46 待審](https://github.com/WildPig2077/physical-ai26-course-project/pull/46)
+- [ ] **T019** 驗證實際夾持。對照接觸、滑落、整臂搬運及三顆正常入盒後的接觸與支撐，補足獨立夾具的限制。單顆綠塊試跑已留證據，三顆正常入盒後的接觸與支撐，以及 PR #44 合併後的整合驗收待做。[試跑報告](../toy-blocks-manipulation-contact.md) · [PR #46 待審](https://github.com/WildPig2077/physical-ai26-course-project/pull/46)
 
 [查看完整條件與檔案路徑](../tasks.md#a-工程環境與對齊)
 
