@@ -8,6 +8,9 @@
   "factors": {"object_position": {"<name>": [x, y, z], ...}, "lighting": {"<light>": [intensity, color_temperature]}},
   "instruction": "<the episode's task text>"}``.
 
+Measured Toy Blocks runs can add a ``measurement`` object with case identifiers,
+step numbers and a trace path relative to the log. The v1 reader ignores it.
+
 Positions are each object's root position right after the reset that starts the
 episode, relative to the env origin, metres: the same frame as the dataset's
 ``object_position.<name>`` columns. ``aborted`` episodes (manual reset, app
@@ -57,10 +60,20 @@ class RolloutLogWriter:
         self._file = self.path.open("w")
         self._write({"type": "header", "version": ROLLOUT_LOG_VERSION, **header})
 
-    def write_episode(self, episode: int, status: str, factors: dict[str, dict], instruction: str | None = None) -> None:
+    def write_episode(
+        self,
+        episode: int,
+        status: str,
+        factors: dict[str, dict],
+        instruction: str | None = None,
+        *,
+        measurement: dict | None = None,
+    ) -> None:
         record = {"type": "episode", "episode": episode, "status": status, "factors": factors}
         if instruction is not None:
             record["instruction"] = instruction
+        if measurement is not None:
+            record["measurement"] = measurement
         self._write(record)
 
     def flush(self) -> None:

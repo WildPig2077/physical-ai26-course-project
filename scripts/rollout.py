@@ -116,6 +116,12 @@ parser.add_argument(
     ),
 )
 parser.add_argument(
+    "--toy_blocks_measurements",
+    type=_Path,
+    default=None,
+    help="Opt in to per-environment Toy Blocks traces using a JSON case plan (requires --eval_rounds).",
+)
+parser.add_argument(
     "--policy_type",
     type=str,
     required=True,
@@ -529,8 +535,8 @@ def _repo_relative(path: str) -> str:
     return path if relative.startswith("..") else relative
 
 
-def open_rollout_log(env_cfg, task_id: str, env) -> RolloutLogWriter:
-    """Start the per-episode log outputs/rollout/<timestamp>.jsonl, read by `store.py compare --rollout-log`.
+def open_rollout_log(env_cfg, task_id: str, env, measurements=None) -> RolloutLogWriter:
+    """Start a v1 log for `store.py compare --rollout-log`. Measured runs keep it beside their traces.
 
     Call after the first reset: the header records the robot base and fixed object poses, which never change.
     It also records the eval file path and its SHA-256, so a log can be traced back to the exact eval settings.
@@ -538,6 +544,8 @@ def open_rollout_log(env_cfg, task_id: str, env) -> RolloutLogWriter:
     eval_file = _repo_relative(inspect.getsourcefile(type(env_cfg)))
     eval_sha = file_sha256(eval_file)
     path = os.path.join("outputs", "rollout", f"{time.strftime('%Y%m%d-%H%M%S')}.jsonl")
+    if measurements is not None:
+        path = measurements.directory / "rollout.jsonl"
     header = {
         "eval_file": eval_file,
         "eval_sha256": eval_sha,
@@ -576,8 +584,15 @@ def main():
             env_cfg.terminations.time_out = None
     max_episode_count = args_cli.eval_rounds
     env_cfg.recorders = None
+    measurements = None
+    if args_cli.toy_blocks_measurements is not None:
+        from simulator.utils.toy_blocks_measurements import RolloutMeasurements
+
+        measurements = RolloutMeasurements(args_cli.toy_blocks_measurements, max_episode_count)
 
     env: ManagerBasedRLEnv = gym.make(task_id, cfg=env_cfg).unwrapped
+    if measurements is not None:
+        measurements.install(env)
 
     # Warm up the renderer before the first reset. Headless Isaac Sim with
     # camera observations otherwise hangs the first env.reset() while the
@@ -598,7 +613,7 @@ def main():
     # raises "Inplace update to inference tensor outside InferenceMode".
     with torch.inference_mode():
         obs_dict, _ = env.reset()
-        rollout_log = open_rollout_log(env_cfg, task_id, env)
+        rollout_log = open_rollout_log(env_cfg, task_id, env, measurements)
     print("[rollout] env.reset() returned", flush=True)
 
     def instructions():
@@ -610,6 +625,12 @@ def main():
         return getattr(env_cfg, "task_description", None)
 
     language_instruction = instructions()
+    # Read step zero before loading the policy or updating the viewports. Do not reset a second time.
+    first_factors = None
+    if measurements is not None:
+        with torch.inference_mode():
+            first_factors = start_factors(env.scene, env_cfg, range(min(env.num_envs, max_episode_count)))
+            measurements.begin(env, 0, first_factors, language_instruction)
     policy_obs_dict = preprocess_obs_dict(obs_dict["policy"], language_instruction)
     camera_infos = get_camera_infos(env, policy_obs_dict)
     print(
@@ -643,7 +664,7 @@ def main():
     success_count, episodes_done = 0, 0
     # The first round starts from the reset above, which already produced obs_dict.
     needs_reset = False
-    while simulation_app.is_running():
+    while simulation_app.is_running() or first_factors is not None:
         if max_episode_count > 0 and episodes_done >= max_episode_count:
             break
         # Last round may need fewer than num_envs episodes; only count those.
@@ -661,10 +682,15 @@ def main():
             with torch.inference_mode():
                 obs_dict, _ = env.reset()
         needs_reset = True
-        # Initial positions and lighting of this round's episodes, right after the reset randomized them.
-        with torch.inference_mode():
-            round_factors = start_factors(env.scene, env_cfg, range(batch))
-        language_instruction = instructions()
+        if first_factors is not None:
+            round_factors, first_factors = first_factors, None
+        else:
+            with torch.inference_mode():
+                round_factors = start_factors(env.scene, env_cfg, range(batch))
+            language_instruction = instructions()
+            if measurements is not None:
+                with torch.inference_mode():
+                    measurements.begin(env, episodes_done, round_factors, language_instruction)
         policy.reset()
         controller.reset()
         done_mask = torch.zeros(num_envs, dtype=torch.bool, device=env.device)
@@ -681,12 +707,16 @@ def main():
                 )
                 actions = policy.get_action(policy_obs_dict).to(env.device)
                 obs_dict, _, reset_terminated, reset_time_outs, _ = env.step(actions)
+                if measurements is not None:
+                    measurements.after_step(env, actions, reset_terminated, reset_time_outs)
 
                 newly_done = (reset_terminated | reset_time_outs) & ~done_mask
                 # A success DoneTerm reports via `terminated`; time out via `truncated`.
                 success_mask |= reset_terminated & newly_done
                 done_mask |= reset_terminated | reset_time_outs
-                if bool(done_mask.all()):
+                # A partial final measured round ends with the last scored environment.
+                active_done = done_mask[:batch] if measurements is not None else done_mask
+                if bool(active_done.all()):
                     break
                 if rate_limiter:
                     rate_limiter.sleep(env)
@@ -694,7 +724,8 @@ def main():
         for e in range(batch):
             status = "succeeded" if success_mask[e] else "failed" if done_mask[e] else "aborted"
             instruction = language_instruction[e] if isinstance(language_instruction, list) else language_instruction
-            rollout_log.write_episode(episodes_done + e, status, round_factors[e], instruction)
+            evidence = measurements.finish(e, status) if measurements is not None else None
+            rollout_log.write_episode(episodes_done + e, status, round_factors[e], instruction, measurement=evidence)
         rollout_log.flush()
 
         round_success = int(success_mask[:batch].sum().item())
@@ -713,6 +744,8 @@ def main():
         )
 
     rollout_log.close()
+    if measurements is not None:
+        print(f"[rollout] T039 input: {measurements.export()}", flush=True)
     print(
         f"[rollout] per-episode log written to {rollout_log.path}; compare it with your dataset's store:"
         f" uv run python scripts/store.py compare --store stores/<repo_name> --spec <your spec>.ttl --rollout-log {rollout_log.path}",
