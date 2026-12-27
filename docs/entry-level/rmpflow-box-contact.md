@@ -59,7 +59,7 @@
 
 ### 怎麼讀表
 
-主樣本取 CSV 中 `cohort=pr37` 的 15 列，三種配置各五個種子，合計 29,779 步。同種子的起點接近，不視為 15 個獨立隨機場景。另 15 列 `earlier` 是早期 V3 交叉檢查，不併入主樣本。`source` 是原始 NPZ 的相對檔名，`sha256` 用於對檔。CSV 可重算下表，逐步接觸複驗需原始軌跡，原始檔未隨文件提交。
+主樣本取 CSV 中 `cohort=pr37` 的 15 列，三種配置各五個種子，合計 29,779 步。同種子的起點接近，不視為 15 個獨立隨機場景。另 15 列 `earlier` 是早期 V3 交叉檢查，不併入主樣本。[逐步重算方式](#從原始軌跡逐步重算)見下方。
 
 以 60 Hz 步後資料計算。首次有任一手臂連桿對盒的接觸合力非零，記為第 h 步（由 1 起算），15 回合首次都是右指。用 h−1 步盒子 Root 位置為基準，水平位移為 `1000 × ‖XY(t) − XY(h−1)‖₂`，單位 mm。此基準與 reset 可能不同。碰撞後第 30、60 步取 h+29、h+59。階段起點讀取該階段第一筆命令執行前的位置，避免混進第一步反應。
 
@@ -90,3 +90,17 @@
 | 搬運開始時更新（`red_updated_margin_mm`） | 15/15 | 68.50 mm |
 
 這裡只檢查水平目標。沒有用舊目標重跑物理，也沒有相同初態且未碰盒的對照。六筆超界不能換算為成功率改善，亦未證明 V3 會在同一次搬運途中持續更新放置目標。由 [#23 的資料對照](experiment-protocol.md#收納盒資料對照)另驗證學生能否利用觀測做出調整。
+
+### 從原始軌跡逐步重算
+
+登入有儲存庫讀取權限的 GitHub 帳號，從[預發行附件](https://github.com/WildPig2077/physical-ai26-course-project/releases/tag/rmpflow-box-contact-97743cc)下載 [rmpflow-box-contact-97743cc.zip](https://github.com/WildPig2077/physical-ai26-course-project/releases/download/rmpflow-box-contact-97743cc/rmpflow-box-contact-97743cc.zip)。壓縮檔內有 `manifest.json` 和 30 份完整回合 NPZ，不含固定起點重播。將 ZIP 放入儲存庫的 `outputs/review-41/`，從根目錄執行本分支的[重算工具](../../scripts/diagnostics/check_rmpflow_box_contact.py)。一般 Python 環境即可，不需啟動 Isaac Sim。實測版本為 Python 3.11、NumPy 1.26.0、SciPy 1.15.3。
+
+```bash
+python -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path('outputs/review-41/rmpflow-box-contact-97743cc.zip').read_bytes()).hexdigest())"
+python scripts/diagnostics/check_rmpflow_box_contact.py outputs/review-41/rmpflow-box-contact-97743cc.zip --out outputs/review-41/recomputed
+```
+
+第一行應印出 `d993287e4846f78bfe61df8b9e3fb8e0687d414265b6d0a85e7d52bd6b7e2fa8`。第二行直接讀 ZIP，輸出目錄須為新路徑。工具按[版本庫 CSV](rmpflow-box-displacement.csv) 的 `source` 與 `sha256` 逐檔核對後重算。檔案雜湊、逐步三顆同時入盒判定或回合數值與紀錄不符即報錯。
+
+- `steps.csv` 以來源檔和步號定位。由 `pf` 算出對盒有接觸的連桿、左右指對盒與綠塊的力（N），由 `obj` 的世界 Root 位姿（XYZ 公尺、四元數 wxyz）按[公開公式](../../eval/toy_blocks_collection_eval.py#L100-L147)重算三顆是否各自在界內。逐步對照重算的 `success` 和原始紀錄 `recorded_success`（NPZ 的 `success`）。`pf` 和 `obj` 的物件索引 0、1、2、3 依序為綠、藍、紅、盒。
+- `episodes.csv` 保留分組、來源、雜湊與加球數，重算其他各欄，連續值按原表小數五位精度核對。主組 15 回合共 29,779 步，紅塊舊目標與更新目標水平正餘裕分別為 9/15、15/15。早期組 15 回合共 29,959 步，分別為 6/15、15/15。兩組共 59,738 步，逐步入盒判定與當時紀錄全數一致。
