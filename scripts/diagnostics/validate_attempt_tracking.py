@@ -8,9 +8,11 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+from shutil import copyfile
 import signal
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import time
 import traceback
 
@@ -20,6 +22,15 @@ EXPECTED = {
     1: (4, 2, 2, 0), 2: (2, 0, 0, 0), 3: (2, 0, 0, 0),
     4: (4, 2, 2, 0), 5: (4, 1, 1, 0), 6: (4, 1, 1, 0),
     7: (2, 2, 0, 0), 8: (2, 2, 1, 0), 9: (2, 0, 0, 0),
+}
+
+
+# Independent T005 fixture evidence, keyed by (round_id, env_id).
+FIXTURE_SUCCESSES = {
+    1: {(0, 1): 8, (1, 0): 8},
+    4: {(0, 0): 8, (0, 1): 8},
+    5: {(1, 0): 8},
+    6: {(0, 0): 8},
 }
 
 
@@ -202,6 +213,7 @@ def review(output: Path, cases: list[int], dataset_home: Path | None = None) -> 
     from summarize_attempts import summarize
 
     reports = []
+    fixture_reports = []
     for case in cases:
         batch = output / f"{output.name}-case-{case}"
         metadata = json.loads((batch / "batch.json").read_text(encoding="utf-8"))
@@ -270,28 +282,62 @@ def review(output: Path, cases: list[int], dataset_home: Path | None = None) -> 
         if case == 9:
             assert all(r["attempt_status"] == "unknown" for r in rows)
 
-        temporary = batch / "attempts.review.csv"
-        with temporary.open("w", encoding="utf-8", newline="") as file:
-            writer = csv.DictWriter(file, fieldnames=fields)
-            writer.writeheader()
-            writer.writerows(rows)
-        temporary.replace(batch / "attempts.csv")
-        report = summarize(batch, dataset_root, verify_first_frame=True)
-        counts = report["counts"]
-        actual = tuple(counts[key] for key in ("attempted", "judged_success", "written", "included"))
-        assert actual == EXPECTED[case] and not report["issues"], report
-        assert counts["judgement_unknown"] == (2 if case == 9 else 0)
-        report.update(case=case, case_code=case_code, process_returncode=process_code, reconciliation_code=0)
-        report["attempts"] = [
-            {key: row[key] for key in (
-                "round_id", "env_id", "attempt_status", "end_reason", "sm_result",
-                "write_status", "write_reason", "saved_episode_index", "included", "valid_frame_count",
-            )} for row in rows
-        ]
-        (batch / "summary.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-        reports.append(report)
-        print(f"case {case}: {actual}", flush=True)
+        with TemporaryDirectory(prefix="t005-") as directory:
+            copy = Path(directory) / batch.name
+            copy.mkdir()
+            for name in ("batch.json", "scenes.jsonl", "log.md"):
+                if (batch / name).is_file():
+                    copyfile(batch / name, copy / name)
+
+            for use_fixture in (False, True):
+                reviewed_rows = [row.copy() for row in rows]
+                success_steps = FIXTURE_SUCCESSES.get(case, {}) if use_fixture else {}
+                if use_fixture and case == 2:
+                    fallen, affected = reviewed_rows
+                    fallen["attempt_status"] = "failed"
+                    missing = json.loads(fallen["missing_reasons"])
+                    missing.pop("attempt_status", None)
+                    missing["first_success_step"] = "fixture_observed_no_success_before_fall"
+                    fallen["missing_reasons"] = json.dumps(missing)
+                    assert affected["attempt_status"] == "aborted"
+                for row in reviewed_rows:
+                    key = int(row["round_id"]), int(row["env_id"])
+                    if key in success_steps:
+                        missing = json.loads(row["missing_reasons"])
+                        for field in ("attempt_status", "first_success_step"):
+                            missing.pop(field, None)
+                        row.update(
+                            attempt_status="success", first_success_step=str(success_steps[key]),
+                            included="True", inclusion_reason="fixture_timed_success_and_quality_passed",
+                            missing_reasons=json.dumps(missing),
+                        )
+
+                with (copy / "attempts.csv").open("w", encoding="utf-8", newline="") as file:
+                    writer = csv.DictWriter(file, fieldnames=fields)
+                    writer.writeheader()
+                    writer.writerows(reviewed_rows)
+                report = summarize(copy, dataset_root, verify_first_frame=True)
+                counts = report["counts"]
+                actual = tuple(counts[key] for key in ("attempted", "judged_success", "written", "included"))
+                assert actual == (*EXPECTED[case][:3], len(success_steps)) and not report["issues"], report
+                assert counts["judgement_unknown"] == (2 if case == 9 else 0)
+                if use_fixture and case == 2:
+                    assert report["outcomes"] == {"failed": 1, "aborted": 1}
+                report.update(case=case, case_code=case_code, process_returncode=process_code, reconciliation_code=0)
+                report["attempts"] = [
+                    {key: row[key] for key in (
+                        "round_id", "env_id", "attempt_status", "end_reason", "sm_result", "first_success_step",
+                        "write_status", "write_reason", "saved_episode_index", "included", "valid_frame_count",
+                    )} for row in reviewed_rows
+                ]
+                if use_fixture:
+                    fixture_reports.append(report)
+                else:
+                    (batch / "summary.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+                    reports.append(report)
+                print(f"case {case} ({'fixture outcomes' if use_fixture else 'recorded outcomes'}): {actual}", flush=True)
     (output / "summary.json").write_text(json.dumps(reports, indent=2), encoding="utf-8")
+    (output / "summary-fixture-outcomes.json").write_text(json.dumps(fixture_reports, indent=2), encoding="utf-8")
 
 
 def main() -> None:

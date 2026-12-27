@@ -118,7 +118,7 @@ python scripts/analysis/summarize_attempts.py outputs/entry-level/blocks-pilot-0
 python scripts/analysis/summarize_attempts.py outputs/entry-level/blocks-pilot-001 --verify-first-frame
 ```
 
-預設對帳檢查已開始輪次的全部環境鍵、場景來源、寫入索引與影格數。舊批缺少已開始輪數時，從嘗試與場景紀錄推回最後一輪。`--verify-first-frame` 另外從 Parquet 回讀已保存示範的首列，逐顆比對環境局部 XYZ，絕對容差為 0.000001 m，可發現首列位置有差異的等長索引互換。同位置的示範可能無法只靠這項檢查區分。雙視角及首末列的完整回讀用 [T013](entry-level/attempt-tracking-validation.md)。
+預設對帳檢查已開始輪次的全部環境鍵、寫入狀態、索引與影格數。輪次與環境以無前導零的十進位整數識別。reset 與有效首幀需記三顆積木及盒子的位姿。缺值用 `missing_reasons` 記相應欄位，例如 `first_frame.storage_box` 或 `reset.objects.red_block.rot`。舊批缺少已開始輪數時，從嘗試與場景紀錄推回最後一輪。`--verify-first-frame` 另外從 Parquet 回讀已保存示範的首列，逐顆比對環境局部 XYZ，絕對容差為 0.000001 m，可發現首列位置有差異的等長索引互換。同位置的示範可能無法只靠這項檢查區分。雙視角及首末列的完整回讀用 [T013](entry-level/attempt-tracking-validation.md)。
 
 錄製中可先看該批的 `attempts.csv`，每個環境的一次嘗試各佔一列。`running / pending` 表示該列尚未完成判定及匯出。影格欄位會隨錄製檢查點更新，正在執行的列即使暫時顯示 0 幀，也要等該次嘗試結束後再判讀。終端的 `task`、`end_judgement` 與 `end_reason` 分列任務結果、結尾判定和停止原因。等待程式退出後再執行對帳，確認實際寫入數。未處理的錄製例外會回傳非零碼。
 
@@ -130,7 +130,7 @@ python scripts/analysis/summarize_attempts.py outputs/entry-level/blocks-pilot-0
 | `last_stage`、`failure_stage` | `last_stage` 記最後執行的教師階段。觀察到本環境的物件掉落時，`failure_stage` 記觀察到掉落的階段。 |
 | `no_frames`、`discarded`、`write_failed` | 核對有效影格數、結尾判定與 `write_reason`。零影格和已丟棄的緩衝不分配 episode 索引。 |
 | `unconfirmed` | 保留原始日誌與資料集，回讀 Parquet 和兩台相機，核對能否定位實際索引。證據不足時留待確認。 |
-| `written`、`included` | `written` 有確認的 episode 索引。採用須具備確認寫入、結尾判成功、記有獨立證據的首次達標步及品質驗收，並填 `included=True` 與 `inclusion_reason`。排除須附理由，空值表示待驗。 |
+| `written`、`included` | `written` 有確認的 episode 索引。採用須具備確認寫入、結尾判成功、記有獨立證據的首次達標步及品質驗收。`(first_success_step - start_step) × step_dt_s` 須在 60 秒內，剛好 60 秒有效。驗收後填 `included=True` 與 `inclusion_reason`。排除須附理由，空值表示待驗。歷史採用標記缺首次達標步時，對帳保留原始欄位，另列 `pending_adoption_evidence` 並計入待驗。 |
 
 **中止後恢復。** 保留原批的 `batch.json`、`attempts.csv`、`scenes.jsonl`、執行日誌及資料集。先執行對帳並回讀已寫入的 episode。若有待確認寫入、已開始但未結束的嘗試或索引缺口，另存一份證據再排查。要繼續診斷時，使用新的 `run_id` 及資料集 ID 開批。原資料集的 `--resume` 需要依 [驗收矩陣](entry-level/validation-matrix.md#2-us1-每次示範嘗試可追溯t007-至-t014) 另做追加驗收。
 

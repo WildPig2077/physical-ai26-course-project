@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 from pathlib import Path
 
 
@@ -116,8 +117,12 @@ class AttemptLog:
         record = self.records[self.round_id, env_id]
         if record["end_step"] is not None:
             raise ValueError(f"Attempt already ended: {self.run_id}/{self.round_id}/{env_id}")
-        if first_success_step is not None and not record["start_step"] <= first_success_step <= step:
+        if first_success_step is not None and (
+            type(first_success_step) is not int or not record["start_step"] <= first_success_step <= step
+        ):
             raise ValueError("First success must fall within the attempt")
+        if status == "success" and not self._has_timely_success(record["start_step"], first_success_step):
+            raise ValueError("A successful attempt requires first success within 60 seconds")
         record.update(
             attempt_status=status,
             first_success_step=first_success_step,
@@ -190,6 +195,13 @@ class AttemptLog:
             record.update(included=False, inclusion_reason=reason)
         self.checkpoint()
 
+    def _has_timely_success(self, start_step: int, first_success_step: int | None) -> bool:
+        step_dt = self.batch.get("step_dt_s")
+        return (
+            type(step_dt) in (int, float) and math.isfinite(step_dt) and step_dt > 0
+            and first_success_step is not None and 0 <= (first_success_step - start_step) * step_dt <= 60
+        )
+
     def set_inclusion(self, round_id: int, env_id: int, included: bool, reason: str) -> None:
         record = self.records[round_id, env_id]
         if not reason.strip():
@@ -198,7 +210,7 @@ class AttemptLog:
             record["write_status"] != "written"
             or record["attempt_status"] != "success"
             or record["sm_result"] is not True
-            or record["first_success_step"] is None
+            or not self._has_timely_success(record["start_step"], record["first_success_step"])
             or record["valid_frame_count"] <= 0
         ):
             raise ValueError("Only a confirmed successful demonstration can be adopted")

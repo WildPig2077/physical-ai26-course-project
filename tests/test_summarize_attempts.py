@@ -3,6 +3,7 @@
 import csv
 import importlib.util
 import json
+from copy import deepcopy
 from pathlib import Path
 
 import pytest
@@ -21,6 +22,13 @@ AttemptLog = load_module("attempt_log", "packages/simulator/src/simulator/utils/
 reconcile = load_module("summarize_attempts", "scripts/analysis/summarize_attempts.py")
 
 
+def scene(step, offset=0):
+    pose = {"pos": [0, 0, 0], "rot": [1, 0, 0, 0]}
+    objects = {name: deepcopy(pose) for name in reconcile.BLOCK_NAMES}
+    objects["red_block"]["pos"][0] = offset
+    return {"step": step, "objects": objects, "storage_box": pose}
+
+
 @pytest.fixture
 def batch(tmp_path):
     pa = pytest.importorskip("pyarrow")
@@ -31,9 +39,9 @@ def batch(tmp_path):
     (dataset / "meta/info.json").write_text(json.dumps({"total_episodes": 4}))
     parquet.write_table(pa.table({"episode_index": [0, 1, 2, 3], "length": [6, 7, 1, 9]}),
                         episodes / "file-000.parquet")
-    log = AttemptLog(tmp_path / "recording", {"dataset_ref": str(dataset), "previous_episode_count": 2, "num_envs": 2})
-    log.start_round([{"step": 0}, {"step": 0}])
-    log.frame(0, 6, {"step": 6})
+    log = AttemptLog(tmp_path / "recording", {"dataset_ref": str(dataset), "previous_episode_count": 2, "num_envs": 2, "step_dt_s": 1 / 60})
+    log.start_round([scene(0), scene(0)])
+    log.frame(0, 6, scene(6))
     log.finish_round(6, [True, False], {1})
     log.export(0, "written", "saved", 2)
     log.export(1, "no_frames", "no_valid_frames")
@@ -125,12 +133,14 @@ def test_first_frame_readback_catches_equal_length_index_swap(tmp_path, batch):
                         dataset / "meta/episodes/chunk-000/file-000.parquet")
     parquet.write_table(pa.table({
         "episode_index": [2, 3], "frame_index": [0, 0],
+        "object_position.green_block": [[0, 0, 0], [0, 0, 0]],
+        "object_position.blue_block": [[0, 0, 0], [0, 0, 0]],
         "object_position.red_block": [[0, 0, 0], [0.02, 0, 0]],
     }), data / "file-000.parquet")
-    log = AttemptLog(tmp_path / "swapped", {"dataset_ref": str(dataset), "previous_episode_count": 2, "num_envs": 2})
-    log.start_round([{"step": 0}, {"step": 0}])
-    for env_id, pos in enumerate(([0, 0, 0], [0.02, 0, 0])):
-        log.frame(env_id, 6, {"step": 6, "objects": {"red_block": {"pos": pos}}})
+    log = AttemptLog(tmp_path / "swapped", {"dataset_ref": str(dataset), "previous_episode_count": 2, "num_envs": 2, "step_dt_s": 1 / 60})
+    log.start_round([scene(0), scene(0)])
+    for env_id, offset in enumerate((0, 0.02)):
+        log.frame(env_id, 6, scene(6, offset))
     log.finish_round(6, [True, True], set())
     log.export(0, "written", "saved", 3)
     log.export(1, "written", "saved", 2)
@@ -140,3 +150,55 @@ def test_first_frame_readback_catches_equal_length_index_swap(tmp_path, batch):
         "swapped/0/1: episode 2 first frame position differs for red_block",
         "swapped/0/0: episode 3 first frame position differs for red_block",
     ]
+
+
+@pytest.mark.parametrize("first_success_step, adopted", [("3600", 1), ("3601", 0), ("", 0)])
+def test_adoption_requires_timely_evidence_even_without_round_count(batch, first_success_step, adopted):
+    metadata = batch / "batch.json"
+    values = json.loads(metadata.read_text())
+    del values["started_round_count"]
+    metadata.write_text(json.dumps(values))
+    ledger = batch / "attempts.csv"
+    with ledger.open(newline="") as file:
+        rows = list(csv.DictReader(file))
+    rows[0].update(
+        attempt_status="success", end_step="3601", first_success_step=first_success_step,
+        included="True", inclusion_reason="quality_passed",
+    )
+    with ledger.open("w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    report = reconcile.summarize(batch, episode_end=3)
+    assert report["counts"]["included"] == adopted
+    assert bool(report["issues"]) == (first_success_step == "3601")
+    assert report["pending_adoption_evidence"] == ([] if first_success_step else ["recording/0/0"])
+
+
+def test_noncanonical_attempts_and_missing_poses_or_status_produce_keyed_errors(batch):
+    ledger = batch / "attempts.csv"
+    with ledger.open(newline="") as file:
+        rows = list(csv.DictReader(file))
+    rows[1]["write_status"] = ""
+    rows.append({**rows[1], "env_id": "01", "scene_ref": "padded"})
+    with ledger.open("w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    scenes = batch / "scenes.jsonl"
+    values = list(map(json.loads, scenes.read_text().splitlines()))
+    values[1]["reset"] = {"step": 0}
+    del values[0]["first_frame"]["objects"]["red_block"]
+    del values[0]["first_frame"]["storage_box"]
+    values.append({**values[1], "env_id": "01", "scene_ref": "padded"})
+    scenes.write_text("".join(json.dumps(row) + "\n" for row in values))
+    report = reconcile.summarize(batch, episode_end=3, verify_first_frame=True)
+    assert report["counts"]["attempted"] == 2
+    assert set(report["issues"]) >= {
+        "recording/0/01: invalid attempt identity",
+        "recording/0/01: invalid scene identity",
+        "recording/0/1: invalid write status ''",
+        "recording/0/1: missing reset.objects.green_block.pos without a reason",
+        "recording/0/0: missing first_frame.objects.red_block.pos without a reason",
+        "recording/0/0: missing first_frame.storage_box.rot without a reason",
+    }

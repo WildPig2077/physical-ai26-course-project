@@ -14,7 +14,7 @@ spec.loader.exec_module(attempt_log)
 
 
 def test_each_attempt_retains_its_own_scene_result_and_index(tmp_path):
-    log = attempt_log.AttemptLog(tmp_path / "test-run", {"dataset_ref": "local/blocks"})
+    log = attempt_log.AttemptLog(tmp_path / "test-run", {"dataset_ref": "local/blocks", "step_dt_s": 1 / 60})
     for round_id, winner in enumerate((1, 0)):
         log.start_round([{"step": 0, "xy": [0, 0]}, {"step": 0, "xy": [1, 1]}])
         for env_id in range(2):
@@ -48,11 +48,11 @@ def test_each_attempt_retains_its_own_scene_result_and_index(tmp_path):
 
 
 def test_interruption_and_duplicate_operations_are_traceable(tmp_path):
-    log = attempt_log.AttemptLog(tmp_path / "test-run", {"dataset_ref": "local/blocks"})
+    log = attempt_log.AttemptLog(tmp_path / "test-run", {"dataset_ref": "local/blocks", "step_dt_s": 1 / 60})
     log.start_round([{"step": 0}, {"step": 0}])
     assert "running" in (log.directory / "attempts.csv").read_text()
     with pytest.raises(FileExistsError):
-        attempt_log.AttemptLog(log.directory, {"dataset_ref": "local/blocks"})
+        attempt_log.AttemptLog(log.directory, {"dataset_ref": "local/blocks", "step_dt_s": 1 / 60})
     with pytest.raises(ValueError, match="unfinished"):
         log.start_round([{"step": 0}])
 
@@ -74,7 +74,7 @@ def test_interruption_and_duplicate_operations_are_traceable(tmp_path):
 
 
 def test_shared_stop_and_failed_finalize_keep_judgement(tmp_path):
-    log = attempt_log.AttemptLog(tmp_path / "test-run", {"dataset_ref": "local/blocks"})
+    log = attempt_log.AttemptLog(tmp_path / "test-run", {"dataset_ref": "local/blocks", "step_dt_s": 1 / 60})
     log.start_round([{"step": 0}, {"step": 0}, {"step": 0}])
     log.frame(2, 6, {"step": 6})
     log.finish_round(6, [False, False, True], {0}, stage=2)
@@ -99,7 +99,7 @@ def test_shared_stop_and_failed_finalize_keep_judgement(tmp_path):
 
 
 def test_final_mask_does_not_supply_timed_result_or_allow_adoption(tmp_path):
-    log = attempt_log.AttemptLog(tmp_path / "test-run", {"dataset_ref": "local/blocks"})
+    log = attempt_log.AttemptLog(tmp_path / "test-run", {"dataset_ref": "local/blocks", "step_dt_s": 1 / 60})
     log.start_round([{"step": 0}, {"step": 0}])
     log.frame(0, 6, {"step": 6})
     log.finish_round(7, [True, False], set(), stage=0)
@@ -112,3 +112,19 @@ def test_final_mask_does_not_supply_timed_result_or_allow_adoption(tmp_path):
     assert all(row["last_stage"] == 0 and row["failure_stage"] is None for row in log.current())
     with pytest.raises(ValueError, match="confirmed successful"):
         log.set_inclusion(0, 0, True, "readback_passed")
+
+
+def test_success_at_deadline_can_be_adopted_but_late_success_cannot(tmp_path):
+    log = attempt_log.AttemptLog(tmp_path / "deadline", {"dataset_ref": "local/blocks", "step_dt_s": 1 / 60})
+    log.start_round([{"step": 0}, {"step": 0}])
+    log.frame(0, 6, {"step": 6})
+    log.frame(1, 6, {"step": 6})
+    log.finish(0, 3601, status="success", reason="completed", result=True, first_success_step=3600)
+    with pytest.raises(ValueError, match="within 60 seconds"):
+        log.finish(1, 3601, status="success", reason="completed", result=True, first_success_step=3601)
+    log.finish(1, 3601, status="failed", reason="timeout", result=True, first_success_step=3601)
+    for env_id in range(2):
+        log.export(env_id, "written", "saved", env_id)
+    log.set_inclusion(0, 0, True, "reviewed")
+    with pytest.raises(ValueError, match="confirmed successful"):
+        log.set_inclusion(0, 1, True, "reviewed")
