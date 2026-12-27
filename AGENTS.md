@@ -21,11 +21,11 @@
 |---|---|---|
 | 任務與資料（作業 §2.1、§5.4） | 選一個指定任務，蒐集 LeRobot v3 示範並檢視資料。狀態機錄製參數見[錄製指南第 2 節](docs/data_collection.md#2-record-with-the-state-machine) | 已選積木入盒。小批驗收後再大量蒐集，保留各方式占比和資料視覺化 |
 | 位置取樣（§5.4.3） | [官方錄製預設](packages/simulator/src/simulator/tasks/toy_blocks_collection/toy_blocks_collection_env_cfg.py)可調，三顆各自中心的 X、Y 各 ±5 cm | 依可達性、視野及抓取空間決定訓練區，記錄每顆中心和偏移 |
-| 驗證（§3.5、§5.5） | 至少驗證一個泛化軸，說明規格值的依據。[官方範本](specs/toy_blocks_collection/object_pose.ttl)只定義欄位 | 已選位置泛化（Object Poses／VB-POSE）。本組填各顆 XY 驗證區、格數及每格最低筆數，另查未見排列 |
+| 驗證（§3.5、§5.5） | 至少驗證一個泛化軸，說明規格值的依據。[官方範本](specs/toy_blocks_collection/object_pose.ttl)只定義欄位 | 已選位置泛化（Object Poses／VB-POSE）。本組另核對收納盒 XY、積木與盒位組合及成功示範覆蓋 |
 | 評測（§5.3、§5.7） | [官方公開評測](eval/toy_blocks_collection_eval.py)另設中心，X、Y 各 ±3 cm。60 秒內三顆根節點同時進入盒內指定範圍即成功 | 訓練並以原版評測。放手、完整入盒和穩定性另列為本組品質檢查 |
 | 分析與報告（§5.8、§6.4） | 提供規格與覆蓋圖、覆蓋內外成功率、訓練曲線、Rollout 證據及改進前後比較 | 保留原始輸出，按本組自主情境分析失敗，報告選擇取樣與驗證範圍的理由 |
 
-**本組決議。** Entry Level 僅用模仿學習（IL），不做 RL。依 [#5](https://github.com/WildPig2077/physical-ai26-course-project/issues/5) 測試三顆積木的初始 XY 泛化，分列成功率、完成時間與流暢度。固定起始高度、朝向、尺寸、外觀與盒子位置，控制光照和指令分布。
+**本組決議。** Entry Level 僅用模仿學習（IL），不做 RL。依 [#5](https://github.com/WildPig2077/physical-ai26-course-project/issues/5) 測試三顆積木與收納盒的初始 XY 泛化。保留固定盒位基準，依[取樣提案](docs/entry-level/position-sampling-proposal.md)分組，只改指定 XY，固定初始高度、朝向、尺寸、外觀，控制光照和指令分布。任務途中盒位改變另測動態適應。分列成功率、完成時間與流暢度。
 
 **分工。** [#4](https://github.com/WildPig2077/physical-ai26-course-project/issues/4) 由 WildPig2077 負責教師（Expert）抓放策略、示範品質與位置覆蓋。[#23](https://github.com/WildPig2077/physical-ai26-course-project/issues/23) 由 KamiTing 負責工程對齊、IL 學生模型及自主評測。雙方先確認切分、量測與資料交接條件。
 
@@ -53,7 +53,7 @@ A 工程對齊、B 資料蒐集系統、C 教師最佳化與 D 學生模型可�
 
 ### 位置泛化的物理控制變因
 
-本組只研究積木初始 XY。示範蒐集與自主 Rollout 共用下列設定，各組、各回合固定，不隨位置、顏色或抓取結果調整。這是本組選定的模擬條件，無須先取得實物或完成實物校準。
+積木或盒位改變時，物理參數仍須一致。示範蒐集與自主 Rollout 共用下列設定，各組、各回合固定，不隨位置、顏色或抓取結果調整。這是本組選定的模擬條件，無須先取得實物或完成實物校準。
 
 | 控制項目 | 本組固定值 | 選值依據 |
 |---|---|---|
@@ -79,6 +79,6 @@ A 工程對齊、B 資料蒐集系統、C 教師最佳化與 D 學生模型可�
 
 1. **先做小批次診斷。** 核對[碰撞與實際支撐面（#3）](https://github.com/WildPig2077/physical-ai26-course-project/issues/3)、[雙相機時序（#17）](https://github.com/WildPig2077/physical-ai26-course-project/issues/17)、[重設與移動的後牆接觸（#19）](https://github.com/WildPig2077/physical-ai26-course-project/issues/19)、[示範與 Rollout 的控制參數（#6）](https://github.com/WildPig2077/physical-ai26-course-project/issues/6)、[入盒判定（#2）](https://github.com/WildPig2077/physical-ai26-course-project/issues/2)及 Recorder 保存結果。若抓取依賴不存在的支撐面，即使成功率較高也要修正並重測。
 2. **先交一小批。** 組員提供可回讀的成功示範與失敗紀錄。IL 端依[工程對齊 C 節](docs/entry-level/engineering-alignment.md)檢查八維回讀重播，再試跑短訓練與 Rollout。無法重現的示範只供診斷。
-3. **驗收後再大量蒐集。** 預先切分訓練、開發與保留測試情境。[逐次記錄（#18）](https://github.com/WildPig2077/physical-ai26-course-project/issues/18) reset 與首筆有效影格的局部 XY、成功判定、保存索引、是否採用及失敗原因。[檢查位置覆蓋（#4）](https://github.com/WildPig2077/physical-ai26-course-project/issues/4)時，分開統計各顆格數與綠、藍、紅的聯合格號。補採後再次排查保留區與保留排列洩漏。
+3. **驗收後再大量蒐集。** 預先切分訓練、開發與保留測試情境。[逐次記錄（#18）](https://github.com/WildPig2077/physical-ai26-course-project/issues/18) reset 與首筆有效影格的局部 XY、成功判定、保存索引、是否採用及失敗原因。[檢查位置覆蓋（#4）](https://github.com/WildPig2077/physical-ai26-course-project/issues/4)時，分列各顆格數、綠藍紅聯合格號、盒位及兩者組合，核對篩選前後的相對位置與釋放分布。補採後再次排查保留區與保留排列洩漏。
 4. **分開比較三個問題。** 依[實驗流程第 4–5 節](docs/entry-level/experiment-protocol.md)比較教師改進前後、固定資料的學生改進前後、定版教師與學生的差距。擴區及等量補採為選做，僅用訓練和開發結果調整方案。
 5. **保留官方基準。** 維持[公開評測程式](eval/toy_blocks_collection_eval.py)與共用 USD 原版，物理修正使用獨立配置。分開回報公開評測成績、自主測試與示範釋放後的穩定入盒結果。列出成功數、有效回合數、中止數及各項分母。

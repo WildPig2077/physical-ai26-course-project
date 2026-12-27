@@ -40,7 +40,7 @@
 
 缺值填「待定」「未執行」「未觀測＋原因」；N/A 必須附用途上的理由，不能代表版本未知。逐次紀錄中的 null 及唯一鍵細節由 T004 定義，本節不另訂相衝突的 schema。正式批次不能殘留適用必填欄位的佔位字。
 
-**位置泛化的場景證據。** 同一組自主對照只改三顆積木的初始 XY。底座與後牆相對配置依 T005 第 1、5 節固定，T018 驗證實際接觸。官方底座設定可在 `packages/simulator/src/simulator/tasks/toy_blocks_collection/toy_blocks_collection_env_cfg.py` 和 `eval/toy_blocks_collection_eval.py` 的手臂配置中核對；官方牆體碰撞來源見 `packages/simulator/assets/scenes/living_room/nycu_light_collider_wooden.usd`。實際任務載入其他版本時，填該批實際路徑與雜湊。
+**位置泛化的場景證據。** 填[取樣組 A–D](position-sampling-proposal.md#收納盒的初始位置與途中位移)與允許改變的初始 XY。途中盒位變化另記。底座與後牆相對配置依 T005 第 1、5 節固定，T018 驗證實際接觸。官方底座設定可在 `packages/simulator/src/simulator/tasks/toy_blocks_collection/toy_blocks_collection_env_cfg.py` 和 `eval/toy_blocks_collection_eval.py` 的手臂配置中核對；官方牆體碰撞來源見 `packages/simulator/assets/scenes/living_room/nycu_light_collider_wooden.usd`。實際任務載入其他版本時，填該批實際路徑與雜湊。
 
 | `physics_version` 場景項目與單位 | 場景設定或離線參考（來源） | 模擬器載入後讀值／證據（待填） | 本組位置對照可否調整 |
 |---|---|---|---|
@@ -228,8 +228,9 @@ T023 最小交接依 T005 第 4 節，至少提供一段可回讀的成功示範
 
 原版的資料驗證讀取首筆錄製影格，Rollout 記錄 reset 後初值。下列 JSONL 和 CSV 是本組設計的追蹤檔，原版腳本不會自動產生。建議與 `log.md` 放在同一個實驗目錄。
 
-- `cases.jsonl` 每列一個計畫情境。保存 `case_id`、`split`（train／dev／test）、測試類別、三顆目標 XY、光源強度、色溫、指令及規格雜湊。同一保留情境跨組沿用同一 ID。訓練組別與資料切分分欄記錄。
-- `scenes.jsonl` 每列一個實際嘗試，含 `scene_ref`、`case_id`、環境原點、重抽次數、最小間距、實際光照及指令。分別記錄 `reset` 與 `first_frame` 的步號、時間、局部座標、朝向及格號。每顆以物件名稱為鍵，聯合格號固定依綠、藍、紅排序。越界寫原座標並標註，缺少首幀填 null。
+- `cases.jsonl` 每列一個計畫情境。保存 `case_id`、`layout_id`、`split`（train／dev／holdout）、測試類別、三顆及收納盒目標 XY、光源強度、色溫、指令及規格雜湊。同一保留情境跨組沿用同一 ID。訓練組別與資料切分分欄記錄。
+- `scenes.jsonl` 每列一個實際嘗試，含 `scene_ref`、`case_id`、環境原點、重抽次數、最小間距、實際光照及指令。分別記錄 `reset` 與 `first_frame` 的步號、時間、局部座標、朝向及格號。四件物件以名稱為鍵，保留綠、藍、紅三元組，另附盒格與綠、藍、紅、盒四元組。越界寫原座標並標註，缺少首幀填 null。
+- 盒位軌跡與事件索引 `______`。按[逐次紀錄](attempt-record-contract.md#收納盒與接觸事件)填來源、步號、移動量、旋轉量、後續夾持與釋放結果及缺值原因。
 - 比對目標與 reset、reset 與首幀。列出越界、沉降跨格、與保留集重複或落入保留格及排列的次數、索引與處理方式。篩選後重新檢查訓練集與保留清單的交集。
 
 ### 本組逐次明細與數量核對
@@ -265,7 +266,7 @@ run_id,round_id,env_id,case_id,seed,split,group_id,scene_ref,sm_result,public_ge
 ### 本組額外統計
 
 - `cells.csv` 按規格雜湊、物件、格號分列 reset 時的嘗試／成功／寫入數，以及首幀的採用數 n、缺額 `max(0, m − n)`、是否允許補採。記錄跨格轉移，避免直接拿不同時間點的計數相除。
-- `joint.csv` 記錄規格雜湊、時間點、綠／藍／紅格號、出現次數、保留標記。另列單格均有資料但聯合次數為零的保留案例，以及越界與未觀測筆數。
+- `joint.csv` 記錄規格雜湊、時間點、綠／藍／紅格號、盒格、三元組及四元組的出現次數、保留標記。按嘗試／成功／寫入／採用分列，附積木相對盒位、位移量與實際釋放分布及缺值分母。另列單格均有資料但聯合次數為零的保留案例，以及越界與未觀測筆數。
 
 ## 4　訓練與 Rollout
 
@@ -284,7 +285,7 @@ run_id,round_id,env_id,case_id,seed,split,group_id,scene_ref,sm_result,public_ge
 
 ### 本組提案的對照組與情境配對
 
-選擇教師前後、學生前後或教師與學生比較。B0、D0、D1、D2 僅在選做位置取樣對照時填寫。
+選擇教師前後、學生前後或教師與學生比較。B0、D0、D1、D2 僅在選做擴區補採時填寫。另做[盒位對照](experiment-protocol.md#收納盒資料對照)時，填 D-Box0／1／2、合格示範數、配對組數、排列分布、有效影格及成本。
 
 | 本組需核對的項目 | 實際值 |
 |---|---|

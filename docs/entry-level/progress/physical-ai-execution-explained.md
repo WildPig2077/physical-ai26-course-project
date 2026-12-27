@@ -59,7 +59,7 @@
 
 ## 05 / 目前先做什麼
 
-[PR #34](https://github.com/WildPig2077/physical-ai26-course-project/pull/34) 核對的 T001–T005 已完成。T006 的 [PR #33](https://github.com/WildPig2077/physical-ai26-course-project/pull/33) 已補上[切分契約](https://github.com/WildPig2077/physical-ai26-course-project/blob/1c562e954537816262c366d0b9107b01eaf1ecb4/docs/entry-level/split-contract.md)，待驗收與合併。正式取樣範圍及筆數留待 T032 決定。
+[PR #34](https://github.com/WildPig2077/physical-ai26-course-project/pull/34) 核對的 T001–T005 已完成。T006 的 [PR #33](https://github.com/WildPig2077/physical-ai26-course-project/pull/33) 已合併，原[切分契約](../split-contract.md)已通過文件驗收。[盒位取樣](../position-sampling-proposal.md#收納盒的初始位置與途中位移)及途中恢復須另驗。正式取樣範圍及筆數留待 T032 決定。
 
 - WildPig2077 備妥 B 的追蹤與切分，C 可先測候選抓法。
 - KamiTing 準備 A 的固定命令診斷、D 的學生讀取介面。共用規格確認後先試算 T039。

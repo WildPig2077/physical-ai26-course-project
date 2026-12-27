@@ -123,8 +123,8 @@ footer{margin-top:24px;border-top:1px solid var(--border);padding-top:15px;font-
   <span><code>T004</code><strong>定義逐次紀錄</strong> <em>區分成功、失敗、中止、寫入與採用，建立唯一嘗試鍵及配對鍵。</em></span></label><a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/32">PR #32 · 已合併</a>
 </div>
 <div class="row" data-owner="w">
-  <label><input type="checkbox" value="6" autocomplete="off">
-  <span><code>T006</code><strong>隔離測試情境</strong> <em>按三顆 XY、光照、指令與物理版本切分。實際範圍和數量留待 T032。</em></span></label><a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/33">PR #33 · 切分契約待驗收</a>
+  <label><input type="checkbox" value="6" autocomplete="off" checked>
+  <span><code>T006</code><strong>隔離測試情境</strong> <em>原三顆切分已合併。盒位配對整組隔離，範圍和數量留待 T032。</em></span></label><a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/33">PR #33 · 已合併</a>
 </div>
 <div class="row" data-owner="w">
   <label><input type="checkbox" value="7" autocomplete="off">
@@ -171,7 +171,7 @@ footer{margin-top:24px;border-top:1px solid var(--border);padding-top:15px;font-
 </div>
 <div class="row" data-owner="w">
   <label><input type="checkbox" value="31" autocomplete="off">
-  <span><code>T031</code><strong>改善一項操作</strong> <em>依對準、越過盒緣、放手或等待的證據調整，再做八維重播。</em></span></label>
+  <span><code>T031</code><strong>改善一項操作</strong> <em>核對夾持對象及盒位改變後的放置，依抓放證據調整並重驗八維重播。</em></span></label>
 </div>
 <a href="../tasks.md#c-教師最佳化">完整驗收條件與檔案路徑 ↗</a>
 </div>
@@ -208,15 +208,15 @@ footer{margin-top:24px;border-top:1px solid var(--border);padding-top:15px;font-
 <h3>凍結資料、切分與覆蓋證據</h3><p>我依開發案例決定取樣，檢查逐顆及聯合覆蓋。請 KamiTing 讀回後再凍結資料與切分。</p>
 <div class="row" data-owner="w">
   <label><input type="checkbox" value="32" autocomplete="off">
-  <span><code>T032</code><strong>確定位置與資料量</strong> <em>依可達性、視野、間距及小批成功分布決定網格和筆數。鎖定切分。</em></span></label>
+  <span><code>T032</code><strong>確定位置與資料量</strong> <em>依可達性、視野、幾何與採用分布決定積木及盒位網格和筆數。鎖定切分。</em></span></label>
 </div>
 <div class="row" data-owner="w">
   <label><input type="checkbox" value="33" autocomplete="off">
-  <span><code>T033</code><strong>實作隔離取樣</strong> <em>記錄目標位置、重抽次數、實際初值與間距。</em></span></label>
+  <span><code>T033</code><strong>實作隔離取樣</strong> <em>分組抽取積木及盒位，記錄指定值、重抽、實際初值與干涉。</em></span></label>
 </div>
 <div class="row" data-owner="w">
   <label><input type="checkbox" value="34" autocomplete="off">
-  <span><code>T034</code><strong>核對資料覆蓋</strong> <em>分列各顆網格、三顆聯合排列、篩選前後分布及保留集洩漏。</em></span></label>
+  <span><code>T034</code><strong>核對資料覆蓋</strong> <em>核對三顆排列、盒格、兩者組合、相對位置、採用缺額及保留集洩漏。</em></span></label>
 </div>
 <div class="row" data-owner="w">
   <label><input type="checkbox" value="35" autocomplete="off">
