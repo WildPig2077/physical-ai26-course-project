@@ -2,7 +2,35 @@
 
 **結論**　J2 初角 −35° 在重設和掃掠都碰牆，不能採用。共用控制設定在這批固定命令下能重現，仍有其他起步配置的反例。正式錄製與評估尚未放行。
 
-本組於 2026-12-27 以 `main` 的 `5b4eee9`、Isaac Sim 5.1.0、Isaac Lab `4df6560`、LeRobot 0.4.4、Windows D3D12、單張 RTX 5070 Ti Laptop 前測。[T005](validation-matrix.md#3-us2-定位工程差異選定自主任務版本t015-至-t022) 規定的正式整合回歸仍須等 T014。教師、錄製程式、[公開評測](../../eval/toy_blocks_collection_eval.py)、原資產和共用參數均未改動。
+以下模擬實測來自 2026-12-27 的 `main` 基準 `5b4eee9`、Isaac Sim 5.1.0、Isaac Lab `4df6560`、LeRobot 0.4.4、Windows D3D12、單張 RTX 5070 Ti Laptop。此 PR 未修改教師、錄製程式、[公開評測](../../eval/toy_blocks_collection_eval.py)、原資產或共用參數。
+
+## 整合範圍與放行條件
+
+[PR #44](https://github.com/WildPig2077/physical-ai26-course-project/pull/44) 已合入 `main` 的 `289cbfc`。[T014 錄製指南](../data_collection.md)提供追蹤、對帳、復原和索引反查方式。[T013 實測](attempt-tracking-validation.md)涵蓋 Windows D3D12、狀態機、雙環境、雙相機及新建 LeRobot v3 資料集。原資料集續錄、其他 Recorder 及長回合教師錄製仍待驗證。
+
+依 [T005](validation-matrix.md#3-us2-定位工程差異選定自主任務版本t015-至-t022)，以下各項仍需在採用版本驗收。
+
+| 項目 | 前測判讀 | 採用前須確認 |
+|---|---|---|
+| T015 保存 | 舊批次判定和回讀一致 | 在整合版逐次對回結尾、實際寫入索引和影格數 |
+| T016 控制 | 固定命令在本批一致，另有起步分歧 | 複測首次分歧，分開記錄無接觸與碰牆條件 |
+| T017 時序 | 重設首幀殘影未通過，物件欄位取自步後 | 重驗首幀及首筆保存。#35 投影與 T024 回讀須核對來源拍攝步、外參和物件姿態時點 |
+| T018 接觸 | −35° 候選未通過 | 保留實牆，重驗重設及移動全程的連桿接觸 |
+
+## 離線整合回歸（2026-12-27）
+
+先將 `289cbfc` 合入 `e066177`，在 `27c0714` 通過 250 + 3 + 6 = 259 項及 5 項子測試。再合入含 #47 的 `main`（`637ad34`），在 `4931c11` 重跑同一範圍，通過 258 + 3 + 6 = **267 項及 5 項子測試**。兩輪均無跳過，結果分開計算。使用 Windows、Python 3.11、LeRobot 0.4.4 與 Isaac Lab `4df6560`。下列為第二輪命令，第一輪影片測試使用預設輸出擷取。
+
+```powershell
+python -m pytest -q tests --ignore=tests/test_episode_buffers.py --ignore=tests/test_bridge_collision.py -rs
+python -m pytest -q -s tests/test_episode_buffers.py -rs
+# 切換到安裝 usd-core 的環境
+python -m pytest -q tests/test_bridge_collision.py -rs
+```
+
+- 在 `4931c11` 對 #44 的九批原始測例逐批執行 `python scripts/analysis/summarize_attempts.py <批次目錄> --verify-first-frame`。九批均退出 0。合計 26 次嘗試、10 次結尾成功、7 次確認寫入、0 次採用。保留原始品質狀態。
+- [A 證據包](https://github.com/WildPig2077/physical-ai26-course-project/releases/tag/a-diagnostics-e066177)清單 130 個檔案與還原的四份 RGB 雜湊相符。依包內 README 執行 T015 回讀、T017 兩種頻率的 `compare` 和 `validate.py`。兩輪的時序 CSV、JSON 逐檔一致，T016 六組比較和 T018 二十個案例的檢查均通過。這表示能從舊資料重現已知問題，T017、T018 仍阻擋放行。
+- 本輪未啟動 Isaac Sim，未產生整合版的新錄製或接觸資料。下文數值僅代表原基準的模擬結果。
 
 ## T015　結尾判定和實際保存
 
@@ -77,4 +105,4 @@ foreach ($hz in 30,60) {
 
 - T016 將 `--empty-j2 -26` 換為 `--empty-j2 -35` 可重現被排除的空載。帶物改用 `--steps 420 --replay <seed17.npz>`，移除空載選項。舊覆寫在 demo 另加 `--legacy`，另存新目錄，再與同條件 rollout 比對。#6 本機輸入 `seed17.npz` 的 SHA-256 為 `6b2087c68f67ebf4bf81aa08be6368c1588f74e7825c59258957118fd717c6cc`。使用 `actions[:420,0,:]` 和 `start[0]`，未附在 Git。沒有這份輸入時帶物列為缺測。
 - T016、T018 查 `summary.json` 與 `trace.jsonl`，T018 另留每次重設的 `*.npy`。T017 兩端各查 `meta.json`、`trace.npz`、`rgb.npy`，比較後讀 `steps.csv`、`summary.json`。單看程序退出碼或重複影像不足以驗收。
-- T014 後重跑，待組員 T019 證據齊備再進 T020。T021–T022 依整合結果決定修正和回歸，T040 另循 [#45](https://github.com/WildPig2077/physical-ai26-course-project/pull/45)。本次未調整共用進度或教師策略。
+- 整合版重測後，連同組員 T019 三顆入盒後的支撐與接觸證據交 T020 彙整。T021 僅修正已定位的問題，T022 重跑失敗案例和受影響場景。T022 與 [T040](https://github.com/WildPig2077/physical-ai26-course-project/pull/45) 均通過後才進 T023 小批交接。
