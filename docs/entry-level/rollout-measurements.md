@@ -49,9 +49,11 @@ python scripts/rollout.py --task eval/toy_blocks_collection_eval.py --enable_cam
 目前的[獨立量測模組](../../packages/simulator/src/simulator/utils/toy_blocks_teacher_measurements.py)只在診斷程式呼叫。正式錄製入口、教師策略和 LeRobot 寫入流程維持原樣。
 
 1. 關閉自動重設的環境完成 reset 後呼叫 `begin`。記錄七軸、雙指及四個物件的實際初態，包含收納盒線速度與角速度。每個環境有獨立的[計時器](../../packages/simulator/src/simulator/utils/toy_blocks_clock.py)。
-2. 每次控制更新後、重設前呼叫 `after_step`，傳入八維命令與各環境當步三顆是否同時入盒。前五步和等待都計時。入盒後滑出仍保留首次達標步。若達標前有未觀測的判定，保留已知成功，首次時間留空。
+2. 每次控制更新後、重設前呼叫 `after_step`，傳入八維命令與各環境當步三顆是否同時入盒。無論錄製端略過前五步，或依 [#17 的 D 組提案](https://github.com/WildPig2077/physical-ai26-course-project/issues/17#issuecomment-8122667013) 從第一步保存，計時都從重設完成開始，包含等待。入盒後滑出仍保留首次達標步。若達標前有未觀測的判定，保留已知成功，首次時間留空。
 3. 每個環境實際結束時呼叫 `finish`，必要時標明中斷。最後用 `export` 匯出 `evidence.json`。軌跡保留至各自結束，T039 只取第 0 步至首次達標步計算成功回合的時間與兩項 Jerk。
 4. [離線轉換器](../../scripts/analysis/toy_blocks_teacher_batch.py)依 `run_id + round_id + env_id` 合併 T004 格式的 `batch.json`、`attempts.csv`、`scenes.jsonl` 與獨立證據。若未量測首次達標，不從結尾旗標或資料集寫入狀態推算。正式錄製仍須先完成 T012 對帳。
+
+**先檢查來源，再合併獨立證據。** 若原始紀錄同時標為失敗或中止且填有首次達標步，拒絕轉換，即使外部證據也記錄同一步。若中止列未記首次達標，獨立量測能證明先達標、後中斷，仍依首次達標計分。兩份紀錄中同時提供的完整關節與物件初態須一致，旋轉接受同值反號的四元數。缺少配對所需的積木初態時，保留單批結果並排除該配對。
 
 轉換器將 T039 輸入寫到標準輸出。下例將 `T040-60s-diagnostics.zip` 解壓到專案的 `outputs/t040/`，保留包內 `long/` 子目錄。其中 `fixture/` 由獨立觀測建立，只用來測試讀取。預定嘗試數 6 包含中止案，這個數字隨批次調整。
 
@@ -109,4 +111,4 @@ python -m pytest -q tests/test_toy_blocks_metrics.py
 python scripts/analysis/toy_blocks_metrics.py outputs/t040/long/fixture/teacher-t039.json outputs/t040/long/on/outputs/rollout/on/batch.json
 ```
 
-**正式整合仍待驗收。** [PR #44](https://github.com/WildPig2077/physical-ai26-course-project/pull/44) 的 T014 交付後，核對實際錄製的逐次紀錄、每個環境的結束原因、重設與首次達標步、盒子初速及獨立軌跡。用同情境回讀 T039，另驗缺測與中止，確認分析真值未進入策略。T040 保持未完成，流暢度選用留給 T041。
+**正式整合仍待驗收。** [PR #44](https://github.com/WildPig2077/physical-ai26-course-project/pull/44) 已合併。接入正式錄製入口後，核對實際錄製的逐次紀錄、每個環境的結束原因、重設與首次達標步、盒子初速及獨立軌跡。用同情境回讀 T039，另驗缺測與中止，確認分析真值未進入策略。T040 保持未完成，流暢度選用留給 T041。

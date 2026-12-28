@@ -41,7 +41,7 @@ def _by_key(rows):
     return result
 
 
-def _body(obj, extra=None):
+def _body(name, obj, extra):
     # Same pairing-only rounding rule as RolloutMeasurements. Never alter trace[0].
     state = []
     for field, size in (("pos", 3), ("rot", 4), ("linear_velocity_m_s", 3), ("angular_velocity_rad_s", 3)):
@@ -49,10 +49,20 @@ def _body(obj, extra=None):
         if not isinstance(values, list) or len(values) != size:
             break
         state.extend(values)
+    if name != "storage_box" and len(state) < 13:
+        return None  # Missing block state excludes pairing, not the outcome itself.
     if extra is not None:
-        if len(state) < 7 or len(extra) != 13 or extra[: len(state)] != state:
-            raise ValueError("Conflicting storage_box reset state")
-        state = extra
+        # The two sources refer to the same reset buffer. q and -q encode the same rotation.
+        if (
+            len(state) < 7
+            or len(extra) != 13
+            or extra[:3] != state[:3]
+            or extra[7 : len(state)] != state[7:]
+            or extra[3:7] not in (state[3:7], [-v for v in state[3:7]])
+        ):
+            raise ValueError(f"Conflicting {name} reset state")
+        if name == "storage_box":
+            state = extra
     if len(state) != 13:
         return None
     q = state[3:7]
@@ -146,6 +156,9 @@ def convert(batch_dir, *, planned, evidence=()):
         run, rnd, env = key
         if run != meta["run_id"] or not run or env >= meta["num_envs"]:
             raise ValueError(f"Invalid attempt identity {key}")
+        # Validate the recording before any independent observation can supersede its label.
+        if row.get("first_success_step") and row["attempt_status"] not in ("success", "succeeded"):
+            raise ValueError(f"Non-successful attempt {key} has first_success_step")
         if row["attempt_status"] == "not_run":
             if key in side:
                 raise ValueError(f"Unstarted attempt has evidence {key}")
@@ -155,9 +168,14 @@ def convert(batch_dir, *, planned, evidence=()):
             raise ValueError(f"Mismatched scene for {key}")
         extra = side.get(key, {})
         obs = scene["reset"]
+        measured = extra.get("reset", {})
         reset = {k: obs["robot"].get(k) for k in ("joint_pos", "joint_vel")}
-        reset.update({k: _body(obs["objects"].get(k, {})) for k in BLOCKS})
-        reset["storage_box"] = _body(obs.get("storage_box", {}), extra.get("reset", {}).get("storage_box"))
+        for name, values in reset.items():
+            if values is not None and name in measured and measured[name] != values:
+                raise ValueError(f"Conflicting {name} reset state for {key}")
+        for name in BLOCKS:
+            reset[name] = _body(name, obs["objects"].get(name, {}), measured.get(name))
+        reset["storage_box"] = _body("storage_box", obs.get("storage_box", {}), measured.get("storage_box"))
         entry = dict(
             run_id=run,
             round_id=rnd,

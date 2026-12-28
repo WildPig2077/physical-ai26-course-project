@@ -154,3 +154,67 @@ def test_no_cross_environment_scene_alias(tmp_path):
     scenes.write_text(scenes.read_text().replace('"scene_ref": "0"', '"scene_ref": "1"'))
     with pytest.raises(ValueError, match="Duplicate scene"):
         convert(src, planned=2)
+
+
+@pytest.mark.parametrize("status", ["failed", "aborted", "unknown", "not_run"])
+@pytest.mark.parametrize("with_evidence", [False, True])
+def test_external_hit_cannot_mask_contradictory_source(tmp_path, status, with_evidence):
+    # PR #44 case 2: the raw outcome and a recorded step 8 hit contradict one another.
+    src = batch(tmp_path, attempt_status=status, first_success_step=8, end_step=9)
+    side = [{**measurement(step=8), "end_step": 9}] if with_evidence else []
+    with pytest.raises(ValueError, match="first_success_step"):
+        convert(src, planned=2, evidence=side)
+
+
+@pytest.mark.parametrize("field", ["joint_pos", "joint_vel", "green_block", "red_block", "blue_block"])
+def test_matching_attempt_key_cannot_mask_different_reset(tmp_path, field):
+    changed = [0] * 9 if field.startswith("joint") else [3, 0.8, 0.4, 0.707, 0, 0, 0.707] + [0] * 6
+    changed[0] += 0.01
+    with pytest.raises(ValueError, match=field):
+        convert(batch(tmp_path), planned=2, evidence=[dict(measurement(), reset={field: changed})])
+
+
+def test_matching_rotation_sign_and_missing_block_are_not_conflicts(tmp_path):
+    src = batch(tmp_path)
+    side = dict(measurement(), reset={"green_block": [3, 0.8, 0.4, -0.707, 0, 0, -0.707] + [0] * 6})
+    assert convert(src, planned=2, evidence=[side])["attempts"][0]["reset"]["green_block"] is not None
+    scenes = src / "scenes.jsonl"
+    rows = [json.loads(line) for line in scenes.read_text().splitlines()]
+    for row in rows:
+        del row["reset"]["objects"]["green_block"]["linear_velocity_m_s"]
+    scenes.write_text("".join(json.dumps(row) + "\n" for row in rows))
+    result = convert(src, planned=2, evidence=[side])["attempts"][0]
+    assert result["attempt_status"] == "succeeded" and result["reset"]["green_block"] is None
+
+
+def test_saved_frame_offset_does_not_shift_attempt_or_jerk_window(tmp_path):
+    from scripts.analysis.toy_blocks_metrics import INTEGRAL, RMS, TIME, evaluate
+
+    hit = measurement(step=4)
+    # The first hit precedes the first saved frame in the original five-step skip.
+    hit.update(
+        case_id="fixed",
+        repeat_id=0,
+        physics_version="scene",
+        control_version="control",
+        reset={"storage_box": [3, 0.8, 0.4, 0.707, 0, 0, 0.707] + [0] * 6},
+        trace=[
+            dict(step=i, sim_time_s=i / 60, joint_vel=[i**2] * 7, joint_pos=[i**3] * 7)
+            for i in range(5)
+        ] + [dict(step=5, reset=True)],
+    )
+    converted = []
+    for skip in (5, 0):
+        src = batch(tmp_path, first_frame_step=1 + skip, valid_frame_count=3601 - skip)
+        converted.append(convert(src, planned=2, evidence=[hit]))
+    assert converted[0] == converted[1]
+    row = converted[0]["attempts"][0]
+    student = {k: v for k, v in row.items() if k not in ("round_id", "env_id")}
+    student.update(run_id="rollout", episode=0, end_step=4, trace=hit["trace"][:5])
+    report = evaluate(converted[0], dict(planned=1, attempts=[student]))
+    scored = report["a"]["attempts"][0]
+    assert scored[TIME] == pytest.approx(4 / 60)
+    assert scored[RMS] == pytest.approx(2 * 60**2)
+    assert scored[INTEGRAL] == pytest.approx(2 * 6 * 60**2)
+    assert report["paired"]["SS"] == 1
+    assert all(metric["median"] == 0 for metric in report["paired"]["deltas"].values())
