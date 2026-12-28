@@ -27,7 +27,10 @@ import argparse
 import json
 import os
 import signal
+import sys
 import time
+import traceback
+from pathlib import Path
 
 from isaaclab.app import AppLauncher
 
@@ -53,11 +56,21 @@ parser.add_argument(
 )
 parser.add_argument("--quality", action="store_true", help="Whether to enable quality render mode.")
 parser.add_argument("--use_lerobot_recorder", action="store_true", help="Whether to use lerobot recorder.")
+parser.add_argument(
+    "--attempt-log-dir",
+    type=Path,
+    default=None,
+    help="Write Toy Blocks LeRobot attempt records in a new batch directory named for its run_id.",
+)
 parser.add_argument("--lerobot_dataset_repo_id", type=str, default=None, help="Lerobot Dataset repository ID.")
 parser.add_argument("--lerobot_dataset_fps", type=int, default=60, help="Lerobot Dataset frames per second (one frame per env.step at 60 Hz).")
 
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
+if args_cli.attempt_log_dir is not None and any(
+    (args_cli.attempt_log_dir / name).exists() for name in ("batch.json", "attempts.csv", "scenes.jsonl")
+):
+    parser.exit(1, f"Attempt records already exist: {args_cli.attempt_log_dir}\n")
 
 app_launcher_args = vars(args_cli)
 app_launcher = AppLauncher(app_launcher_args)
@@ -74,6 +87,8 @@ from leisaac.enhance.managers import EnhanceDatasetExportMode, StreamingRecorder
 from simulator.datagen.state_machine.cup_stacking import CupStackingStateMachine
 from simulator.datagen.state_machine.cutlery_arrangement import CutleryArrangementStateMachine
 from simulator.datagen.state_machine.toy_blocks_collection import ToyBlocksCollectionStateMachine
+from simulator.utils.attempt_log import AttemptLog
+from simulator.utils.rollout_log import asset_pose, start_factors
 
 # Maps gym task id → (StateMachineClass, device_type)
 TASK_REGISTRY = {
@@ -187,16 +202,46 @@ def _replace_recorder_manager(env, env_cfg, args_cli):
 _FALL_THRESHOLD_Z: float = 0.0
 
 
-def _any_object_fell(env, object_names, z_threshold: float) -> bool:
-    """Return True if any named scene object has root_pos_w.z below z_threshold."""
+def _fallen_environments(env, object_names, z_threshold: float) -> set[int]:
+    """Find the environments that triggered an early stop of the shared round."""
+    mask = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
     for name in object_names:
         try:
             obj = env.scene[name]
         except KeyError:
             continue
-        if torch.any(obj.data.root_pos_w[:, 2] < z_threshold).item():
-            return True
-    return False
+        mask |= obj.data.root_pos_w[:, 2] < z_threshold
+    return set(mask.nonzero().flatten().tolist())
+
+
+def _reset_scenes(env) -> list[dict]:
+    scene = env.scene
+    names = env.cfg.tracked_object_names
+    robot = scene["robot"].data
+    factors = start_factors(scene, env.cfg, range(env.num_envs))
+    return [
+        {
+            "step": 0,
+            "env_origin_world_m": scene.env_origins[env_id].tolist(),
+            "objects": {
+                name: {
+                    **asset_pose(scene, name, env_id),
+                    "linear_velocity_m_s": scene[name].data.root_lin_vel_w[env_id].tolist(),
+                    "angular_velocity_rad_s": scene[name].data.root_ang_vel_w[env_id].tolist(),
+                }
+                for name in names
+            },
+            "storage_box": asset_pose(scene, "storage_box", env_id),
+            "robot": {
+                "joint_names": list(scene["robot"].joint_names),
+                "joint_pos": robot.joint_pos[env_id].tolist(),
+                "joint_vel": robot.joint_vel[env_id].tolist(),
+            },
+            "lighting": factors[env_id].get("lighting", {}),
+            "instruction": env.cfg.task_text(env, env_id),
+        }
+        for env_id in range(env.num_envs)
+    ]
 
 
 def _on_episode_done(
@@ -208,6 +253,10 @@ def _on_episode_done(
     resume_recorded_demo_count,
     current_recorded_demo_count,
     start_record_state,
+    attempt_log,
+    round_step,
+    stage,
+    fallen_envs,
 ):
     """Handle end-of-episode logic.
 
@@ -216,9 +265,11 @@ def _on_episode_done(
     """
     total_episodes = len(episodes)
 
+    judgement_error = None
     try:
         success_mask = sm.success_mask(env).bool()
     except Exception as e:
+        judgement_error = f"{type(e).__name__}: {e}"
         print("Success check failed:", e)
         success_mask = torch.zeros(env.num_envs, dtype=torch.bool, device=env.device)
     else:
@@ -227,6 +278,10 @@ def _on_episode_done(
             print("[toy-blocks-audit]", json.dumps({"first_attempt": next_episode_idx, **audit}))
     successes = success_mask.tolist()
     success = any(successes)
+    if attempt_log is not None:
+        attempt_log.finish_round(
+            round_step, successes if judgement_error is None else None, fallen_envs, stage, judgement_error,
+        )
 
     if env.num_envs == 1:
         print("Episode success!" if success else "Episode failed!")
@@ -285,6 +340,11 @@ def main():
     if args_cli.audit_toy_blocks and not issubclass(SMClass, ToyBlocksCollectionStateMachine):
         raise ValueError("--audit_toy_blocks requires a toy-blocks task.")
 
+    if args_cli.attempt_log_dir is not None and not (
+        args_cli.record and args_cli.use_lerobot_recorder and issubclass(SMClass, ToyBlocksCollectionStateMachine)
+    ):
+        raise ValueError("--attempt-log-dir requires a Toy Blocks task with --record --use_lerobot_recorder")
+
     output_dir = os.path.dirname(args_cli.dataset_file)
     output_file_name = os.path.splitext(os.path.basename(args_cli.dataset_file))[0]
     if output_dir and not os.path.exists(output_dir):
@@ -330,7 +390,6 @@ def main():
     if next_episode_idx >= len(episodes):
         print(f"Resume count {next_episode_idx} ≥ total episodes {len(episodes)}; nothing to do.")
         env.close()
-        simulation_app.close()
         return
     next_episode_idx += 1
 
@@ -346,7 +405,31 @@ def main():
     original_sigint_handler = signal.signal(signal.SIGINT, signal_handler)
     cnt = 1
     success_ID = []
+    attempt_log = None
+    round_step = 0
+    stage = None
+    fallen_envs = set()
+    stop_reason = "application_closed"
     try:
+        if args_cli.attempt_log_dir is not None:
+            dataset = env.recorder_manager._dataset_file_handler._lerobot_dataset
+            attempt_log = AttemptLog(
+                args_cli.attempt_log_dir,
+                {
+                    "task_id": task_name,
+                    "teacher": SMClass.__name__,
+                    "seed": env_cfg.seed,
+                    "num_envs": env.num_envs,
+                    "step_dt_s": env.step_dt,
+                    "physics_dt_s": env.physics_dt,
+                    "source_path": str(Path(__file__).resolve()),
+                    "dataset_ref": str(dataset.root.resolve()),
+                    "dataset_repo_id": args_cli.lerobot_dataset_repo_id,
+                    "previous_episode_count": dataset.meta.total_episodes,
+                    "argv": sys.argv,
+                },
+            )
+            env.recorder_manager.attempt_log = attempt_log
         while simulation_app.is_running() and not simulation_app.is_exiting() and not interrupted:
             with torch.inference_mode():
                 if sm.is_episode_done:
@@ -365,30 +448,48 @@ def main():
                         resume_recorded_demo_count,
                         current_recorded_demo_count,
                         start_record_state,
+                        attempt_log,
+                        round_step,
+                        stage,
+                        fallen_envs,
                     )
-                    for success in successes:
-                        if success:
+                    records = attempt_log.current() if attempt_log is not None else None
+                    for env_id, success in enumerate(successes):
+                        if records is not None:
+                            record = records[env_id]
+                            print(f"[Data Usage] {cnt}: task={record['attempt_status']}, "
+                                  f"end_judgement={record['sm_result']}, end_reason={record['end_reason']}.")
+                        elif success:
                             print(f"\033[92m[Data Usage]{cnt}/{len(episodes)} success.\033[0m")
-                            success_ID.append(cnt)
                         else:
                             print(f"\033[91m[Data Usage]{cnt}/{len(episodes)} fail.\033[0m")
+                        if success:
+                            success_ID.append(cnt)
                         cnt += 1
                     if should_break:
                         break
                 else:
                     if not start_record_state:
+                        if attempt_log is not None:
+                            attempt_log.start_round(_reset_scenes(env))
+                        round_step = 0
+                        stage = None
+                        fallen_envs = set()
                         if args_cli.record:
                             print("Start Recording!!!")
                         start_record_state = True
 
                     sm.pre_step(env)
+                    if attempt_log is not None:
+                        stage = sm._event
                     actions = sm.get_action(env)
                     env.step(actions)
+                    round_step += 1
                     sm.advance()
 
-                    if fall_check_object_names and _any_object_fell(
-                        env, fall_check_object_names, _FALL_THRESHOLD_Z
-                    ):
+                    if fall_check_object_names:
+                        fallen_envs = _fallen_environments(env, fall_check_object_names, _FALL_THRESHOLD_Z)
+                    if fallen_envs:
                         print(
                             "[INFO] Task object fell off the table; aborting this "
                             "episode and skipping to next."
@@ -400,28 +501,47 @@ def main():
 
             if interrupted:
                 break
+    except KeyboardInterrupt:
+        stop_reason = "manual_stop"
+        raise
     except Exception as e:
-        import traceback
-
+        stop_reason = f"exception: {type(e).__name__}: {e}"
+        if args_cli.attempt_log_dir is not None:
+            raise
         print(f"\n[ERROR] An error occurred: {e}\n")
         traceback.print_exc()
         print("[INFO] Cleaning up resources...")
     finally:
         signal.signal(signal.SIGINT, original_sigint_handler)
-        if args_cli.record and hasattr(env.recorder_manager, "finalize"):
-            env.recorder_manager.finalize()
-        env.close()
-        simulation_app.close()
+        try:
+            try:
+                if attempt_log is not None:
+                    if interrupted and stop_reason == "application_closed":
+                        stop_reason = "manual_stop"
+                    attempt_log.abort_unfinished_round(round_step, stop_reason, stage)
+            finally:
+                if args_cli.record and hasattr(env.recorder_manager, "finalize"):
+                    try:
+                        env.recorder_manager.finalize()
+                    except Exception as exc:
+                        if attempt_log is not None:
+                            attempt_log.finalize_failed(str(exc))
+                        raise
+        finally:
+            env.close()
 
-    print(f"Successful episodes: {success_ID}")
+    print(f"Successful end judgements: {success_ID}")
 
 
 if __name__ == "__main__":
     try:
         main()
     except Exception:
-        import traceback
-
         traceback.print_exc()
-        # Isaac Sim can hang on shutdown after an error; exit hard so the shell sees the failure.
+        # Kit shutdown can terminate the process with code 0 on Windows.
+        # The recorder and environment have already been closed when possible.
+        sys.stdout.flush()
+        sys.stderr.flush()
         os._exit(1)
+    else:
+        simulation_app.close()
