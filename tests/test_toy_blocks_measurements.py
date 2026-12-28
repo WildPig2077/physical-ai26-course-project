@@ -141,6 +141,7 @@ def test_pairing_normalizes_rounded_quaternion_but_keeps_raw_reset_and_bad_data(
     assert row["trace"][0]["objects"]["green_block"] == state[0, :7].tolist()
     assert row["reset"]["green_block"][3:7] == pytest.approx([2**-0.5, 0, 0, 2**-0.5])
     assert row["reset"]["green_block"][7:] == list(range(6))
+    assert row["trace"][0]["object_velocities"]["green_block"] == list(range(6))
     assert row["reset"]["storage_box"][3] == 0.75
 
 

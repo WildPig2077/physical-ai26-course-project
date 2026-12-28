@@ -5,6 +5,7 @@ reset. This observer never changes the scene, recorder, policy or T004 files.
 """
 
 import json
+import math
 from pathlib import Path
 
 from simulator import FRANKA_JOINT_NAMES
@@ -46,7 +47,19 @@ class TeacherMeasurements:
         if any(ticks.tolist()):
             raise RuntimeError("Begin at the reset boundary before taking any actions")
         dt = float(env.step_dt)
-        for e, row in enumerate(state.tolist()):
+        physics_dt = getattr(env, "physics_dt", None)
+        if physics_dt is not None:
+            physics_dt = float(physics_dt)
+            if not math.isfinite(physics_dt) or physics_dt <= 0:
+                raise ValueError("Invalid physics_dt_s")
+            ratio = dt / physics_dt
+            if not math.isfinite(ratio) or ratio < 1 or not math.isclose(ratio, round(ratio)):
+                raise ValueError("Expected an integer number of physics steps per control step")
+        rows = state.tolist()
+        for e, row in enumerate(rows):
+            if not all(map(math.isfinite, row)):
+                raise ValueError(f"Non-finite reset state in environment {e}")
+        for e, row in enumerate(rows):
             pos, vel, bodies = _unpack(row)
             case_id, repeat_id = keys[e]
             # Keep the raw quaternion for matching T004. The converter normalizes for T039.
@@ -60,7 +73,11 @@ class TeacherMeasurements:
                 "reset": {"joint_pos": pos, "joint_vel": vel, **bodies},
                 "trace": [_sample(row, 0, dt, "reset")],
             }
+            if physics_dt is not None:
+                attempt["physics_dt_s"] = physics_dt
+                attempt["physics_steps_per_control"] = round(ratio)
             self._active[e] = AttemptClock(dt), attempt
+        self._physics_dt = physics_dt
         self._round = round_id
         self._cases.update(keys)
         self._batch = env.num_envs
@@ -82,13 +99,17 @@ class TeacherMeasurements:
             or any(flag is not None and type(flag) is not bool for flag in flags)
         ):
             raise ValueError("Expected one boolean or missing observation per environment")
+        if getattr(env, "physics_dt", None) != self._physics_dt:
+            raise RuntimeError("physics_dt_s changed within a teacher round")
         state, ticks = _snapshot(env, self._batch)
         ticks = ticks.tolist()
+        rows, commands = state.tolist(), actions.tolist()
         # Validate the whole tick before advancing any clock. Never join two resets.
         for e, (clock, _) in self._active.items():
-            if ticks[e] != clock.last + 1 or env.step_dt != clock.dt:
+            if type(ticks[e]) is not int or ticks[e] != clock.last + 1 or env.step_dt != clock.dt:
                 raise RuntimeError(f"Missing or misaligned pre-reset sample in environment {e}")
-        rows, commands = state.tolist(), actions.tolist()
+            if not all(map(math.isfinite, rows[e])) or not all(map(math.isfinite, commands[e])):
+                raise ValueError(f"Non-finite state or action in environment {e} at step {ticks[e]}")
         for e, (clock, attempt) in self._active.items():
             clock.observe(ticks[e], flags[e])
             sample = _sample(rows[e], ticks[e], clock.dt, "post_step", commands[e])

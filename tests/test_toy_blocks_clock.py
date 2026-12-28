@@ -82,6 +82,38 @@ def test_timeout_before_interruption_and_unobserved_late_steps():
     assert clock.finish(3601, interrupted=True)["attempt_status"] == "failed"
 
 
+def test_reset_is_not_a_post_action_observation():
+    clock = AttemptClock(1 / 60)
+    with pytest.raises(ValueError, match="increasing"):
+        clock.observe(0, True)
+    assert clock.finish(0, interrupted=True)["attempt_status"] == "aborted"
+
+
+@pytest.mark.parametrize(
+    ("end", "hit", "gap", "status", "first"),
+    [
+        (1, 1, None, "succeeded", 1),
+        (3599, 3599, None, "succeeded", 3599),
+        (3599, None, None, "aborted", None),
+        (3600, 3600, None, "succeeded", 3600),
+        (3600, None, None, "failed", None),
+        (3601, 3601, None, "failed", None),
+        (3601, 3601, 3600, "unknown", None),
+        (3601, None, 3601, "failed", None),
+        (3601, 3600, 3599, "succeeded", None),
+        (3601, 3599, 3600, "succeeded", 3599),
+    ],
+)
+def test_interruption_at_deadline_and_gaps(end, hit, gap, status, first):
+    clock = AttemptClock(1 / 60)
+    for k in range(1, end + 1):
+        clock.observe(k, None if k == gap else k == hit)
+    result = clock.finish(end, interrupted=True)
+    assert (result["attempt_status"], result["first_success_step"]) == (status, first)
+    assert result["end_step"] == end
+    assert bool(result["missing_reasons"]) == (gap is not None and first is None and gap <= 3600)
+
+
 def test_duplicate_ticks_and_reuse_are_rejected():
     clock = AttemptClock(1 / 60)
     clock.observe(1, False)

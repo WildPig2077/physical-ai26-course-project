@@ -218,3 +218,117 @@ def test_saved_frame_offset_does_not_shift_attempt_or_jerk_window(tmp_path):
     assert scored[INTEGRAL] == pytest.approx(2 * 6 * 60**2)
     assert report["paired"]["SS"] == 1
     assert all(metric["median"] == 0 for metric in report["paired"]["deltas"].values())
+
+
+@pytest.mark.parametrize(
+    ("reason", "write", "status", "first", "result"),
+    [
+        ("operator_save", "written", "unknown", "", "missing"),
+        ("operator_save", "written", "failed", "", "F"),
+        ("operator_discard", "discarded", "aborted", "", "A"),
+        ("operator_discard", "discarded", "success", 3, "S"),
+        ("application_closed", "discarded", "aborted", "", "A"),
+    ],
+)
+def test_operator_decision_is_separate_from_result(tmp_path, reason, write, status, first, result):
+    from scripts.analysis.toy_blocks_metrics import TIME, evaluate
+
+    src = batch(
+        tmp_path,
+        end_step=10,
+        end_reason=reason,
+        write_status=write,
+        attempt_status=status,
+        first_success_step=first,
+    )
+    converted = convert(src, planned=2)
+    assert converted["attempts"][0]["end_reason"] == reason
+    record = evaluate(converted)["a"]["attempts"][0]
+    assert record["result"] == result
+    assert record[TIME] == (first / 60 if first else None)
+
+
+@pytest.mark.parametrize(
+    ("status", "first", "expected", "seconds"),
+    [("unknown", "", "missing", None), ("success", "", "S", None), ("success", "4", "S", 4 / 60)],
+)
+def test_missing_trace_or_pair_key_does_not_invent_metrics(tmp_path, status, first, expected, seconds):
+    from scripts.analysis.toy_blocks_metrics import INTEGRAL, RMS, TIME, evaluate
+
+    src = batch(
+        tmp_path,
+        attempt_status=status,
+        first_success_step=first,
+        public_geometry="True",
+        end_step=10,
+        sm_result_step=10,
+        write_status="written",
+    )
+    data = convert(src, planned=2)
+    report = evaluate(data, data)
+    score = report["a"]["attempts"][0]
+    assert (score["result"], score[TIME]) == (expected, seconds)
+    assert score[INTEGRAL] is score[RMS] is None
+    assert report["paired"]["P"] == 0 and "case_id" in score["unpaired"]
+
+
+@pytest.mark.parametrize(
+    ("changes", "external", "field"),
+    [
+        (dict(attempt_status="success", first_success_step=0), {}, "first_success_step"),
+        (dict(attempt_status="success", first_success_step=1), {}, "first_success_step"),
+        (dict(attempt_status="success", first_success_step="bad"), {}, "first_success_step"),
+        (dict(attempt_status="failed", first_success_step=3601), {}, "first_success_step"),
+        (dict(attempt_status="failed"), {}, "attempt_status"),
+        (dict(attempt_status="bad_label"), {}, "attempt_status"),
+        ({}, {"end_step": 3600}, "end_step"),
+        ({}, {"step_dt_s": 1 / 30}, "step_dt_s"),
+        ({}, {"reset": {"storage_box": [0] * 13}}, "storage_box"),
+    ],
+)
+def test_diagnostics_identify_attempt_and_field(tmp_path, changes, external, field):
+    with pytest.raises(ValueError) as exc:
+        convert(batch(tmp_path, **changes), planned=2, evidence=[{**measurement(), **external}])
+    assert "('t', 0, 0)" in str(exc.value) and field in str(exc.value)
+
+
+def test_check_physics_coverage_separately_from_control_ticks(tmp_path):
+    src = batch(tmp_path)
+    meta = src / "batch.json"
+    meta.write_text(json.dumps(dict(json.loads(meta.read_text()), physics_dt_s=1 / 120)))
+    hit = dict(measurement(), physics_dt_s=1 / 120, physics_steps_per_control=2)
+    row = convert(src, planned=2, evidence=[hit])["attempts"][0]
+    assert row["physics_steps_per_control"] == 2 and row["first_success_step"] == 3600
+    partial = dict(hit, physics_dt_s=None)
+    assert convert(src, planned=2, evidence=[partial])["attempts"][0] == row
+    for field, value in (
+        ("physics_dt_s", 1 / 60),
+        ("physics_steps_per_control", 1),
+        ("physics_steps_per_control", 2.0),
+    ):
+        with pytest.raises(ValueError, match=field):
+            convert(src, planned=2, evidence=[{**hit, field: value}])
+
+
+def test_terminal_upper_bound_cannot_become_a_first_hit(tmp_path):
+    src = batch(
+        tmp_path,
+        attempt_status="unknown",
+        sm_result_step=10,
+        end_step=10,
+        public_geometry="True",
+        inclusion_reason="terminal_geometry_upper_bound",
+        missing_reasons=json.dumps({"first_success_step": "not_measured_by_attempt_tracking"}),
+    )
+    row = convert(src, planned=2)["attempts"][0]
+    assert row["attempt_status"] == "unknown" and row["first_success_step"] is None
+
+
+def test_pending_reset_and_interruption_conventions_are_visible(tmp_path):
+    src = batch(tmp_path, attempt_status="success", first_success_step=0)
+    with pytest.warns(UserWarning, match=r"\('t', 0, 0\).*first_success_step=0"):
+        assert convert(src, planned=2)["attempts"][0]["first_success_step"] == 0
+    src = batch(tmp_path, attempt_status="aborted", end_reason="application_closed")
+    with pytest.warns(UserWarning, match=r"\('t', 0, 0\).*attempt_status.*aborted.*failed"):
+        row = convert(src, planned=2, evidence=[measurement(step=3601)])["attempts"][0]
+    assert row["attempt_status"] == "failed" and row["end_reason"] == "application_closed"

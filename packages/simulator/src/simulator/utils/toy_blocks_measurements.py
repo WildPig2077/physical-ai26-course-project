@@ -56,6 +56,8 @@ def _sample(row, step, dt, phase, action=None):
         "finger_pos": pos[7:],
         "finger_vel": vel[7:],
         "objects": {name: state[:7] for name, state in bodies.items()},
+        # Root velocities in world axes (m/s then rad/s). Keep the v1 pose layout.
+        "object_velocities": {name: state[7:] for name, state in bodies.items()},
         "action": action,
     }
 

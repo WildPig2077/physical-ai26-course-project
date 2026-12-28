@@ -106,6 +106,55 @@ def test_time_limit_scores_first_hit_without_cutting_off_late_observations(setup
     assert late["trace"][-1]["goal_met"] and late["end_step"] == on_time["end_step"] == 61
 
 
+@pytest.mark.parametrize("decimation", [1, 2])
+def test_control_samples_preserve_all_70_measured_values_and_actions(setup, decimation):
+    env, observer = setup
+    names = ("green_block", "blue_block", "red_block", "storage_box")
+    env.physics_dt = env.step_dt / decimation
+    observer.begin(env, 0, CASES)
+    for _ in range(6):
+        for name in names:
+            env.scene[name].data.root_state_w[:, 7:] += 1
+        step(env, observer, [False, True])
+    for e in range(2):
+        attempt = observer.finish(e)
+        assert attempt["physics_steps_per_control"] == decimation
+        assert attempt["physics_dt_s"] == 1 / (60 * decimation)
+        assert len(attempt["trace"]) == 7  # 6 control steps even when 12 physics steps elapsed
+        for k, s in enumerate(attempt["trace"]):
+            assert (s["step"], s["sim_time_s"]) == (k, k * env.step_dt)
+            assert s["joint_pos"] + s["finger_pos"] == [k] * 9
+            assert s["joint_vel"] + s["finger_vel"] == [2 * k] * 7 + [3 * k] * 2
+            assert s["action"] == (list(range(8 * e, 8 * e + 8)) if k else None)
+            for i, name in enumerate(names):
+                assert s["objects"][name] == attempt["reset"][name][:7]
+                assert s["object_velocities"][name] == list(range(i + k, i + k + 6))
+
+
+def test_invalid_peer_does_not_partially_advance_round(setup):
+    env, observer = setup
+    env.physics_dt = env.step_dt
+    state = env.scene["red_block"].data.root_state_w
+    state[1, 12] = float("inf")
+    with pytest.raises(ValueError, match="reset state in environment 1"):
+        observer.begin(env, 0, CASES)
+    state[1, 12] = 0
+    observer.begin(env, 0, CASES)
+    env.episode_length_buf += 1
+    commands = torch.zeros(2, 8)
+    commands[1, 7] = float("nan")
+    with pytest.raises(ValueError, match="environment 1 at step 1"):
+        observer.after_step(env, commands, [True, False])
+    commands.zero_()
+    env.physics_dt /= 2
+    with pytest.raises(RuntimeError, match="physics_dt_s"):
+        observer.after_step(env, commands, [True, False])
+    env.physics_dt *= 2
+    observer.after_step(env, commands, [False, True])
+    assert observer.finish(0)["attempt_status"] == "failed"
+    assert observer.finish(1)["first_success_step"] == 1
+
+
 def test_converter_joins_by_identity_and_preserves_legacy_input(setup, tmp_path):
     env, observer = setup
     observer.begin(env, 0, CASES)
