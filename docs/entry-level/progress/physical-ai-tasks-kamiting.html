@@ -99,7 +99,7 @@ footer{margin-top:24px;border-top:1px solid var(--border);padding-top:15px;font-
 <main>
 <nav aria-label="專案文件"><b><svg width="62" height="23" viewBox="0 0 62 23" aria-hidden="true"><path fill="#239f80" fill-rule="evenodd" d="M0 21V3h19v18h-5v-6a4.5 4.5 0 0 0-9 0v6Z"/><circle cx="31" cy="12" r="9.5" fill="#4d85de"/><path d="M42 21 52 2l10 19Z" fill="#e26853"/></svg> 積木入盒 · 純 IL</b><div class="links"><a href="../README.md">工作索引</a><a href="physical-ai-execution-plan.html">雙人進度圖</a><a href="physical-ai-tasks-kamiting.html" aria-current="page">KamiTing</a><a href="physical-ai-tasks-wildpig2077.html">WildPig2077</a><a href="physical-ai-execution-explained.html">驗收說明</a></div></nav>
 <header class="heading">
-  <div><h1>KamiTing 的檢查清單</h1><p>先準備 A 的診斷與 D 的讀取、訓練介面。共用規格確認後，用合成紀錄試算指標。正式訓練等 F 的資料定版。</p></div>
+  <div><h1>KamiTing 的檢查清單</h1><p>先準備 A 的診斷與 D 的讀取、訓練介面。共用指標已通過離線驗算。正式訓練等 F 的資料定版。</p></div>
   <div class="count" aria-live="polite"><span id="scope">已核對細項</span>　<b id="counter"></b></div>
 </header>
 <h2 class="bar">三次交接</h2>
@@ -127,12 +127,12 @@ footer{margin-top:24px;border-top:1px solid var(--border);padding-top:15px;font-
   <span><code>T005</code><strong>約定判定方法</strong> <em>固定初值、命令和必跑案例，列出診斷與正式資料的界線、待定值及決策人。</em></span></label><a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/30">PR #30 · 已合併</a>
 </div>
 <div class="row" data-owner="k">
-  <label><input type="checkbox" value="15" autocomplete="off">
-  <span><code>T015</code><strong>入盒判定</strong> <em>沿用 #12 的幾何案例，複查整合版的旋轉、邊界與小批保存。</em></span></label>
+  <label><input type="checkbox" value="15" autocomplete="off" checked>
+  <span><code>T015</code><strong>入盒判定</strong> <em>兩種橋形共 360 筆判定一致，4 段保存索引及影格數均已核對。</em></span></label><a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/48">PR #48 · 已合併</a>
 </div>
 <div class="row" data-owner="k">
   <label><input type="checkbox" value="16" autocomplete="off">
-  <span><code>T016</code><strong>關節控制</strong> <em>沿用 #16 的阻尼證據。核對兩端同指令的實際增益、限制及響應。</em></span></label>
+  <span><code>T016</code><strong>關節控制</strong> <em>固定命令與控制參數已核對。待採用版本複測跨回合首步分歧。</em></span></label>
 </div>
 <div class="row" data-owner="k">
   <label><input type="checkbox" value="17" autocomplete="off">
@@ -155,8 +155,8 @@ footer{margin-top:24px;border-top:1px solid var(--border);padding-top:15px;font-
   <span><code>T022</code><strong>重跑受影響案例</strong> <em>核對修正後的固定命令、首幀、接觸與資料保存。通過後進入小批交接。</em></span></label>
 </div>
 <div class="row" data-owner="k">
-  <label><input type="checkbox" value="39" autocomplete="off">
-  <span><code>T039</code><strong>先算對指標</strong> <em>用合成案例核對成功分母、完成時間、缺測、情境配對及流暢度計算。</em></span></label>
+  <label><input type="checkbox" value="39" autocomplete="off" checked>
+  <span><code>T039</code><strong>先算對指標</strong> <em>44 項測試通過，涵蓋成功率、時間、流暢度、配對及缺測。</em></span></label><a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/43">PR #43 · 已合併</a>
 </div>
 <div class="row" data-owner="k">
   <label><input type="checkbox" value="40" autocomplete="off">

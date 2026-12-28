@@ -23,9 +23,24 @@
 | (11, 0, 5) | 成功，誤收 | 失敗 |
 | (0, 13, 5) | 失敗，漏收 | 成功 |
 
+## T015 整合版驗收（2026-12-28）
+
+**通過範圍**　結尾判定與實際保存。[PR #12](https://github.com/WildPig2077/physical-ai26-course-project/pull/12) 的判定、[PR #44](https://github.com/WildPig2077/physical-ai26-course-project/pull/44) 的逐次追蹤與 [PR #48](https://github.com/WildPig2077/physical-ai26-course-project/pull/48) 的診斷已合入 [main 3aa7b9e](https://github.com/WildPig2077/physical-ai26-course-project/commit/3aa7b9ebb6affdefb9faf2a10d2a9df338c82a76)。12 月 27 日在 Isaac Sim 5.1.0、LeRobot 0.4.4、seed 17 下實錄，28 日複核原始紀錄並重跑[六項測試](../../tests/test_toy_blocks_success.py)，無跳過。三顆逐一測六面內外與壓線，共 54 例，壓線均失敗。另驗旋轉盒及 128 組平移與傾斜。
+
+**本組實測**　以本機受控擺位呼叫整合版 `generate.main()`，啟用雙相機、LeRobot 與 `--attempt-log-dir`。每批 2 個環境 × 3 輪 × 30 步，逐環境逐步對照錄製、任務與公開評測函式，任一判定不同計一次分歧。
+
+| 本機批次（固定測例） | 判定分歧／環境步 | 嘗試／結尾成功／寫入／採用（次） | 資料列 | 前視／腕部（幀） |
+|---|---:|---:|---:|---:|
+| 原版單凸包 `t015-official` | 0/180 | 6/2/2/0 | 50 | 50/50 |
+| 八段橋形 `t015-compound` | 0/180 | 6/2/2/0 | 50 | 50/50 |
+
+兩批均為嘗試 2（環境 1）、5（環境 0）依序寫入 episode 0、1，其餘無索引。略過前 5 步，每段讀回 25 列，首末列三顆局部 XYZ 與對應紀錄最大絕對差 0 m。另用結尾盒位姿及三顆根節點位置反算盒內座標，12 次判定全數一致。舊世界軸法每批各誤收、漏收 1 次。
+
+**核對方式與限制**　對兩批各執行 `python scripts/analysis/summarize_attempts.py <批次目錄> --verify-first-frame`，均退出 0。另以本機 `outputs/entry-level/us2/review/` 下各批的 `checks.jsonl` 對照場景、嘗試紀錄、Parquet 索引與解碼幀數。此批保留 `attempt_status=unknown`，未填 `first_success_step`，不計教師完成率或訓練樣本。T017 另驗影像對時，T040 另量首次達標。
+
 ## T015 小批複查（2026-12-27）
 
-在 `main` 的 `5b4eee9` 上用原版單一凸包任務、Isaac Sim 5.1.0、LeRobot 0.4.4、seed 17 重跑。下列結果只涵蓋這個版本。[#44](https://github.com/WildPig2077/physical-ai26-course-project/pull/44) 已合入 `289cbfc`。正式驗收仍須在整合版開啟[嘗試追蹤](../data_collection.md)，逐環境核對結尾判定、保存狀態、episode 索引與影格數。舊批次的回讀結果僅供比對。
+在 `main` 的 `5b4eee9` 上用原版單一凸包任務、Isaac Sim 5.1.0、LeRobot 0.4.4、seed 17 重跑。下列結果只涵蓋這個版本。[#44](https://github.com/WildPig2077/physical-ai26-course-project/pull/44) 已合入 `289cbfc`。整合版的[嘗試追蹤](../data_collection.md)與保存對帳見上節。舊批次的回讀結果僅供比對。
 
 - [既有測試](../../tests/test_toy_blocks_success.py) 6 項全過，無跳過。逐顆檢查六面各自的內側、壓線、外側（3 × 6 × 3 = 54 例），另含旋轉盒、128 組平移與傾斜、已放下物件及保存遮罩。判定直接取自公開函式及其參數。
 - 依下方「受控擺位與寫入驗證」重做雙相機實錄。兩環境各三輪，每輪 30 步，逐步對照 State Machine、任務與公開函式，任一方不同即記一次分歧。共 0 / 180 筆分歧。舊世界軸判定在六次結尾各有一次誤收、一次漏收。
