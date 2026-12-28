@@ -17,7 +17,7 @@ A–H 管理交付，原 T001–T046 各歸一處，方便查找程式路徑和�
 
 **預設勾選與證據**　T001–T002 [PR #27 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/27)，T003 [PR #31 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/31)，T004 [PR #32 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/32)，T005 [PR #30 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/30)。T006 [PR #33 原切分契約已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/33)。T006 勾選限原有切分文件。新增[盒位對照](position-sampling-proposal.md#收納盒的初始位置與途中位移)與途中恢復須另驗，未放行 T035。
 
-**A 本次驗收**　T015 依 [PR #12](https://github.com/WildPig2077/physical-ai26-course-project/pull/12)、[PR #44](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)、[PR #48](https://github.com/WildPig2077/physical-ai26-course-project/pull/48) 與[整合版保存對帳](toy-blocks-success.md)通過。T039 依 [PR #43](https://github.com/WildPig2077/physical-ai26-course-project/pull/43) 與[共用指標測試](toy-blocks-metrics.md)通過。T016 保留未勾選，待[跨回合起步複測](engineering-diagnostics.md)。
+**A 本次驗收**　T015 依 [PR #12](https://github.com/WildPig2077/physical-ai26-course-project/pull/12)、[PR #44](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)、[PR #48](https://github.com/WildPig2077/physical-ai26-course-project/pull/48) 與[整合版保存對帳](toy-blocks-success.md)通過。T039 依 [PR #43](https://github.com/WildPig2077/physical-ai26-course-project/pull/43) 與[共用指標測試](toy-blocks-metrics.md)通過。T016 依 [PR #16](https://github.com/WildPig2077/physical-ai26-course-project/pull/16)、[PR #48](https://github.com/WildPig2077/physical-ai26-course-project/pull/48) 與[跨回合複測](engineering-diagnostics.md#t016-cross-reset)通過控制對齊驗收。後牆接觸與起步穩定性由 T018 續驗。
 
 路徑相對儲存庫根目錄，尚不存在的檔案是預定交付位置。原始紀錄依 T003 存放在本機，資料、權重及大型軌跡不提交。課程評分依[原始評測](../../eval/toy_blocks_collection_eval.py)，本組另依[實驗規格](experiment-protocol.md)核對未見位置與操作表現。
 
@@ -32,7 +32,7 @@ T014 後驗 T015–T019。WildPig2077 提供 T019，KamiTing 彙整、修正與�
 - [x] T005 在 `docs/entry-level/validation-matrix.md` 列出各故事的固定初值、命令及必跑場景，明訂診斷資料與正式資料的隔離、官方與自主條件的區分；將重播容差、物理採用、模型、資料量及量測算法列入有負責人和依據的決策表，未決項明列禁止擴大量產的條件。
 
 - [x] T015 [P] [US2] 在 `docs/entry-level/toy-blocks-success.md` 複查 PR #12 的旋轉、邊界、單顆出界與小批保存，執行採用版本的 `tests/test_toy_blocks_success.py` 並與原始 `eval/toy_blocks_collection_eval.py` 比對；若該測試尚不存在先依 T002 記錄整合缺口，禁止宣告通過。
-- [ ] T016 [P] [US2] 在 `scripts/diagnostics/toy_blocks_control_alignment.py` 建立固定八維命令對照，讀回兩端初始化、第一動作、抓取和 reset 後的有效阻尼／剛性／力矩與速度限制；原版覆寫與共用設定分開記錄，不用模型或 IK 差異代替控制比較。
+- [x] T016 [P] [US2] 在 `scripts/diagnostics/toy_blocks_control_alignment.py` 建立固定八維命令對照，讀回兩端初始化、第一動作、抓取和 reset 後的有效阻尼／剛性／力矩與速度限制；原版覆寫與共用設定分開記錄，不用模型或 IK 差異代替控制比較。
 - [ ] T017 [P] [US2] 在 `scripts/diagnostics/toy_blocks_observation_timing.py` 以移動、停住、閉爪、開爪的固定命令記雙相機更新步號、步進前九維狀態、八維動作和步進後姿態；保留兩端原 reset 行為，換前後回合物件位置查殘影，避免以靜止同圖推定無新幀。保留各相機拍攝步與當下外參，供 #35 投影核對。
 - [ ] T018 [P] [US2] 在 `scripts/diagnostics/toy_blocks_reset_contact.py` 固定機座、實體牆與控制設定，只調初始關節角度，重複比較原版／候選的全連桿穿透、接觸、首步角度／速度及穩定性，記錄相同物件條件下雙相機首幀；不得透過移除實體牆作為正式修正。
 - [ ] T019 [P] [US2] 在 `scripts/diagnostics/toy_blocks_manipulation_contact.py` 以原版和 PR #15 獨立任務做對照，讀回碰撞幾何、質量、質心、慣性與接觸材質，保存實際指尖抓取、滑落、整臂搬運、釋放和盒內堆疊證據；不把夾具結果外推為整臂成功率。
