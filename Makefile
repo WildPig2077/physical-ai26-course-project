@@ -208,7 +208,7 @@ launch-isaaclab-glowsai-l40s: build-isaaclab
 		-e DISPLAY=:1 \
 		-e USE_VNC=1 \
 		-e VGL_DISPLAY=egl0 \
-		-e PATH=/opt/VirtualGL/bin:$$PATH \
+		-e "PATH=/opt/VirtualGL/bin:$$PATH" \
 		-e OMNI_KIT_ACCEPT_EULA=Y \
 		-e PRIVACY_CONSENT=Y \
 		-e QT_X11_NO_MITSHM=1 \
