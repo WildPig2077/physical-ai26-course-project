@@ -149,6 +149,26 @@ def _make_recorder_manager_class():
             self._dataset_file_handler.get_num_episodes = lambda: dataset.meta.total_episodes
             self._buffers = EpisodeBuffers(dataset)
             self.attempt_log = None
+            self.pose_recording = None
+
+        def enable_pose_logging(self, directory):
+            from .pose_recording import PoseRecording
+            self.pose_recording = PoseRecording(
+                directory, self._env, self._dataset_file_handler._lerobot_dataset, self._skip_frames
+            )
+            print(f"[Pose recording] {self.pose_recording.directory}", flush=True)
+
+        def record_post_reset(self, env_ids):
+            super().record_post_reset(env_ids)
+            if self.pose_recording is not None:
+                if env_ids is None:
+                    env_ids = range(self._env.num_envs)
+                self.pose_recording.reset(env_ids)
+
+        def record_pre_step(self):
+            RecorderManager.record_pre_step(self)
+            if self.pose_recording is not None:
+                self.pose_recording.pre_step()
 
         def record_post_step(self) -> None:
             """Add one frame per env to that env's episode buffer (after the first ``_skip_frames`` steps)."""
@@ -157,6 +177,8 @@ def _make_recorder_manager_class():
             for env_id in range(env.num_envs):
                 self._env_steps_record[env_id] += 1
                 if self._env_steps_record[env_id] <= self._skip_frames:
+                    if self.pose_recording is not None:
+                        self.pose_recording.post_step(env_id, None)
                     continue
                 frame = env.cfg.build_lerobot_frame(self._episodes[env_id], self._dataset_cfg)
                 # Values read from the scene and the episode's own task text, so the frame builder needs no env.
@@ -182,6 +204,12 @@ def _make_recorder_manager_class():
                         "instruction": frame.get("task"),
                     }
                 self._buffers.add_frame(env_id, frame)
+                if self.pose_recording is not None:
+                    log = self.attempt_log
+                    attempt = None
+                    if log is not None and log.round_id >= 0:
+                        attempt = {"run_id": log.run_id, "round_id": log.round_id, "env_id": env_id}
+                    self.pose_recording.post_step(env_id, self._buffers.frames(env_id) - 1, frame, attempt)
                 if self.attempt_log is not None:
                     self.attempt_log.frame(env_id, step, first_scene)
                 self._episodes[env_id]._data.clear()
@@ -219,6 +247,8 @@ def _make_recorder_manager_class():
                     log.export(env_id, status, detail)
                 raise
 
+            if self.pose_recording is not None:
+                self.pose_recording.export(env_id, status, index)
             if index is not None:
                 counts = self._exported_successful_episode_count
                 counts[env_id] = counts.get(env_id, 0) + 1
@@ -232,7 +262,11 @@ def _make_recorder_manager_class():
             try:
                 self._buffers.discard_all()  # episodes that never reached a reset
             finally:
-                super().finalize()
+                try:
+                    super().finalize()
+                finally:
+                    if self.pose_recording is not None:
+                        self.pose_recording.close()
 
     return LeRobotRecorderManager
 

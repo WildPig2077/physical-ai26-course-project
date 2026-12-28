@@ -2,7 +2,7 @@
 
 **要能從一張閉爪前的影像追到這次抓取。** 當時看得到哪顆積木？夾爪離它多遠？左右指後來各碰到哪裡？抬升後有沒有滑落？同一顆積木換位置後，兩次接觸仍應能對回同一個表面。
 
-這份文件定義本組 [#35](https://github.com/WildPig2077/physical-ai26-course-project/issues/35) 的小批驗收規格，尚未接入錄製程式。由 KamiTing 定義標籤與檢查方法，WildPig2077 整合 [#4](https://github.com/WildPig2077/physical-ai26-course-project/issues/4) 錄製，雙方在 T035 正式蒐集前確認保留欄位。[#23](https://github.com/WildPig2077/physical-ai26-course-project/issues/23) 另驗證輔助監督能否改善 IL。
+這份文件定義本組 [#35](https://github.com/WildPig2077/physical-ai26-course-project/issues/35) 的小批驗收規格。逐步物件與盒位姿、相機來源時點已提供[選用錄製與離線驗證入口](../data_collection.md#積木與收納盒逐步位姿選用35)，仍待模擬器小批驗收；接觸、TCP、深度與遮罩等完整規格尚未接入正式錄製。由 KamiTing 定義標籤與檢查方法，WildPig2077 整合 [#4](https://github.com/WildPig2077/physical-ai26-course-project/issues/4) 錄製，雙方在 T035 正式蒐集前確認保留欄位。[#23](https://github.com/WildPig2077/physical-ai26-course-project/issues/23) 另驗證輔助監督能否改善 IL。
 
 ## 1. 先分清資料用途
 

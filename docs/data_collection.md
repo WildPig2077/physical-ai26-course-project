@@ -96,6 +96,43 @@ environment is then judged on its own: the round prints
 More environments record faster until the GPU is full; each one renders its
 own cameras.
 
+### 積木與收納盒逐步位姿（選用，#35）
+
+**官方預設。** LeRobot v3 逐列保留三顆積木的步後 Root XYZ；RGB 與九維狀態取自步前。預設沒有逐步收納盒位姿與物件旋轉，不可將同列 XYZ 直接當成 RGB 的同步標籤。
+
+**本組新增。** 狀態機與人工錄製可加 `--pose-log-dir <新目錄>`，把四件物件的步前／步後 Root 位姿、相機來源時點及保存索引寫在資料集外。此選項目前限註冊的積木任務、LeRobot Recorder、雙相機及每控制步一個物理步；不修改學生輸入、八維動作或公開評測。相機更新時讀取實際外參，沿用原相機頻率，不額外渲染。欄位依 [#35 真值規格第 3 節](entry-level/ground-truth-collection.md#3-讓影像動作和接觸對得起來)；尚未補齊接觸、TCP、深度與遮罩，也未宣告 #35 驗收完成。
+
+```bash
+export PYTHONPATH="$PWD/packages/simulator/src${PYTHONPATH:+:$PYTHONPATH}"
+python scripts/datagen/generate.py \
+    --task HCIS-ToyBlocksCollection-BridgeCompound-SingleArm-v0 \
+    --num_envs 1 --num_demos 2 --seed 17 --device cuda \
+    --enable_cameras --headless --record --use_lerobot_recorder \
+    --lerobot_dataset_repo_id local/blocks-pose-pilot-001 \
+    --attempt-log-dir outputs/entry-level/blocks-pose-pilot-001 \
+    --pose-log-dir outputs/entry-level/blocks-pose-pilot-001/poses
+```
+
+人工錄製使用 `scripts/teleop.py` 的原指令另加同一選項。每次使用新的位姿目錄；既有 `manifest.json` 不覆寫，舊示範不會自動補出位姿。位姿目錄不可位於 LeRobot 資料集內，也不可包含資料集。搭配 `--attempt-log-dir` 時保存來源嘗試鍵；本次未變更人工追蹤功能，該整合另見 PR #53。
+
+| 欄位（本組量測） | 單位與時點 | 驗證方式 |
+|---|---|---|
+| `manifest.json` | 環境局部座標、位置 m、四元數 `wxyz`、控制步長 s、來源程式及實際資料集路徑 | 依 T003 另留 code commit、命令和批次版本；資料移動後以驗證器 `--dataset` 指定新路徑 |
+| `poses.jsonl` 的 `reset`／`step` | 從 reset 第 0 步起，含前五步；四件物件各 `[x,y,z,qw,qx,qy,qz]`，步前／步後時間 s | 檢查缺步、重複、串回合、有限值及單位四元數 |
+| `cameras.front/wrist` | 每台自己的影格 ID、感測器時鐘、來源步、來源物件位姿、K（px）、環境局部光學外參（ROS 右／下／前） | 沿用同一影格時保留當時外參及物件位姿；用來源步驗證，不以列號除以二推定 |
+| `frame_index`／`export` | 前五步無資料列；保存時才關聯實際 `saved_episode_index` | 回讀 LeRobot 對應列，三顆 XYZ 須符合步後位姿；失敗／未保存不補造索引 |
+
+**本機離線驗證。** 錄製結束並關閉 Recorder 後，在一般環境執行。讀取原檔，不下載、不修復資料：
+
+```bash
+python scripts/analysis/validate_pose_recording.py outputs/entry-level/blocks-pose-pilot-001/poses
+# 資料集搬移時：同一指令再加 --dataset datasets/local/blocks-pose-pilot-001
+```
+
+退出 `0` 表示位姿、相機來源與已保存資料列的結構對應通過；`1` 表示未封口等可列出的問題；`2` 表示缺檔、錯步、位姿／時間或回讀比對錯誤。`structural_alignment_passed` 不代表視覺投影、reset 殘影、接觸、示範品質或八維重播通過。相機時鐘容許量固定為控制步長的 1/10，用於浮點時鐘比對且小於半步，不能拿來當 T026 的重播容差。
+
+**本次驗證狀態。** 一般環境以合成物理狀態、兩環境兩回合、前視 30 Hz／腕部 60 Hz 的來源序列及真實 Parquet 回讀檢查；這不是 Isaac Sim 實測。正式採用前先各錄一成一敗，依 T017 檢查畫面內容、依 #35 驗投影，並對照開／關記錄的軌跡與成本，結果另按批次保存。正式驗收勾選保持不變。
+
 ### 積木入盒逐次追蹤（T007–T014）
 
 作業 §5.4 要求蒐集及檢視 LeRobot v3 示範。本組在積木入盒的狀態機錄製加上 `--attempt-log-dir`，依 [T004 契約](entry-level/attempt-record-contract.md) 把每個環境的嘗試和寫入索引記在資料集外。採用狀態由品質驗收決定。兩個環境、雙相機及故障測例的結果與適用範圍見 [T013 驗收報告](entry-level/attempt-tracking-validation.md)。

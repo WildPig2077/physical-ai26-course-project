@@ -65,8 +65,17 @@ parser.add_argument(
 parser.add_argument("--lerobot_dataset_repo_id", type=str, default=None, help="Lerobot Dataset repository ID.")
 parser.add_argument("--lerobot_dataset_fps", type=int, default=60, help="Lerobot Dataset frames per second (one frame per env.step at 60 Hz).")
 
+parser.add_argument("--pose-log-dir", type=Path, default=None,
+                    help="New dataset-external directory for per-step Toy Blocks poses and camera timing.")
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
+if args_cli.pose_log_dir is not None:
+    if not args_cli.task or not args_cli.task.startswith("HCIS-ToyBlocksCollection-"):
+        parser.error("--pose-log-dir currently supports registered Toy Blocks tasks only")
+    if not (args_cli.record and args_cli.use_lerobot_recorder and args_cli.enable_cameras):
+        parser.error("--pose-log-dir requires --record --use_lerobot_recorder --enable_cameras")
+    if (args_cli.pose_log_dir / "manifest.json").exists():
+        parser.error("Pose records already exist; choose a new --pose-log-dir")
 if args_cli.attempt_log_dir is not None and any(
     (args_cli.attempt_log_dir / name).exists() for name in ("batch.json", "attempts.csv", "scenes.jsonl")
 ):
@@ -191,6 +200,8 @@ def _replace_recorder_manager(env, env_cfg, args_cli):
             fps=args_cli.lerobot_dataset_fps,
         )
         env.recorder_manager = LeRobotRecorderManager(env_cfg.recorders, dataset_cfg, env)
+        if getattr(args_cli, "pose_log_dir", None) is not None:
+            env.recorder_manager.enable_pose_logging(args_cli.pose_log_dir)
     else:
         env.recorder_manager = StreamingRecorderManager(env_cfg.recorders, env)
         env.recorder_manager.flush_steps = 100
@@ -362,6 +373,10 @@ def main():
     is_direct_env = "Direct" in task_name
     _configure_env_cfg(env_cfg, args_cli, is_direct_env, output_dir, output_file_name)
 
+    if args_cli.pose_log_dir is not None:
+        # Query accurate wrist extrinsics on each existing sensor update; no extra renders.
+        for camera in (env_cfg.scene.front, env_cfg.scene.wrist):
+            camera.update_latest_camera_pose = True
     env: ManagerBasedRLEnv | DirectRLEnv = gym.make(task_name, cfg=env_cfg).unwrapped
 
     if args_cli.record:
