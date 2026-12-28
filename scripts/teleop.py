@@ -9,6 +9,9 @@ if multiprocessing.get_start_method() != "spawn":
     multiprocessing.set_start_method("spawn", force=True)
 import argparse
 import signal
+import sys
+from pathlib import Path
+from uuid import uuid4
 
 from isaaclab.app import AppLauncher
 
@@ -63,6 +66,11 @@ parser.add_argument(
 parser.add_argument("--recalibrate", action="store_true", help="recalibrate SO101-Leader or Bi-SO101Leader")
 parser.add_argument("--quality", action="store_true", help="whether to enable quality render mode.")
 parser.add_argument("--use_lerobot_recorder", action="store_true", help="whether to use lerobot recorder.")
+parser.add_argument(
+    "--attempt-log-dir",
+    type=Path,
+    help="Batch directory for Toy Blocks LeRobot attempt records. Defaults to a new local run directory.",
+)
 parser.add_argument("--lerobot_dataset_repo_id", type=str, default=None, help="Lerobot Dataset repository ID.")
 parser.add_argument("--lerobot_dataset_fps", type=int, default=60, help="Lerobot Dataset frames per second (one frame per env.step at 60 Hz).")
 
@@ -87,6 +95,9 @@ import numpy as np
 
 import simulator.tasks  # noqa: F401
 from simulator.tasks.external import resolve_task
+from simulator.tasks.toy_blocks_collection.success import blocks_in_box
+from simulator.utils.attempt_log import AttemptLog
+from simulator.utils.rollout_log import toy_blocks_reset_scenes
 
 import gymnasium as gym
 import torch
@@ -154,6 +165,19 @@ def main():  # noqa: C901
 
     task_name = resolve_task(args_cli.task)
     args_cli.task = task_name
+    track_attempts = args_cli.record and args_cli.use_lerobot_recorder and task_name in {
+        "HCIS-ToyBlocksCollection-SingleArm-v0",
+        "HCIS-ToyBlocksCollection-BridgeCompound-SingleArm-v0",
+    }
+    attempt_dir = args_cli.attempt_log_dir
+    if attempt_dir is not None and not track_attempts:
+        raise ValueError("--attempt-log-dir requires a Toy Blocks task with --record --use_lerobot_recorder")
+    if track_attempts and attempt_dir is None:
+        attempt_dir = Path("outputs/entry-level/teleop-attempts") / uuid4().hex
+    if attempt_dir is not None and any(
+        (attempt_dir / name).exists() for name in ("batch.json", "attempts.csv", "scenes.jsonl")
+    ):
+        raise FileExistsError(f"Attempt records already exist: {attempt_dir}")
     env_cfg = parse_env_cfg(task_name, device=args_cli.device, num_envs=args_cli.num_envs)
     env_cfg.use_teleop_device(args_cli.teleop_device)
     env_cfg.seed = args_cli.seed if args_cli.seed is not None else int(time.time())
@@ -234,7 +258,9 @@ def main():  # noqa: C901
                 repo_id=args_cli.lerobot_dataset_repo_id,
                 fps=args_cli.lerobot_dataset_fps,
             )
-            env.recorder_manager = LeRobotRecorderManager(env_cfg.recorders, dataset_cfg, env)
+            env.recorder_manager = LeRobotRecorderManager(
+                env_cfg.recorders, dataset_cfg, env, checkpoint_episodes=track_attempts
+            )
         else:
             env.recorder_manager = StreamingRecorderManager(env_cfg.recorders, env)
             env.recorder_manager.flush_steps = 100
@@ -367,14 +393,64 @@ def main():  # noqa: C901
         print("\n[INFO] KeyboardInterrupt (Ctrl+C) detected. Cleaning up resources...")
 
     original_sigint_handler = signal.signal(signal.SIGINT, signal_handler)
+    attempt_log = None
+    round_step = 0
+    first_success_step = None
+    public_geometry = None
+    stop_reason = "application_closed"
+
+    def finish_attempt(reason: str, operator_saved: bool | None = None) -> None:
+        timely_success = first_success_step is not None and first_success_step * env.step_dt <= 60
+        if timely_success:
+            status = "success"
+        elif operator_saved is not None or round_step * env.step_dt >= 60:
+            status = "failed"
+        else:
+            status = "aborted"
+        attempt_log.finish(
+            0,
+            round_step,
+            status=status,
+            reason=reason,
+            result=operator_saved,
+            first_success_step=first_success_step,
+            public_geometry=public_geometry,
+        )
+        attempt_log.checkpoint()
 
     try:
+        if attempt_dir is not None:
+            dataset = env.recorder_manager._dataset_file_handler._lerobot_dataset
+            attempt_log = AttemptLog(
+                attempt_dir,
+                {
+                    "task_id": task_name,
+                    "teacher": "teleop",
+                    "teleop_device": args_cli.teleop_device,
+                    "end_judgement_source": "teleop_operator",
+                    "seed": env_cfg.seed,
+                    "num_envs": env.num_envs,
+                    "step_dt_s": env.step_dt,
+                    "physics_dt_s": env.physics_dt,
+                    "source_path": str(Path(__file__).resolve()),
+                    "dataset_ref": str(dataset.root.resolve()),
+                    "dataset_repo_id": args_cli.lerobot_dataset_repo_id,
+                    "previous_episode_count": dataset.meta.total_episodes,
+                    "argv": sys.argv,
+                },
+            )
+            print(f"Attempt records: {attempt_log.directory}")
         while simulation_app.is_running() and not interrupted:
             # run everything in inference mode
             with torch.inference_mode():
                 if env.cfg.dynamic_reset_gripper_effort_limit:
                     dynamic_reset_gripper_effort_limit_sim(env, args_cli.teleop_device)
                 actions = teleop_interface.advance()
+                if should_reset_recording_instance and attempt_log is not None and start_record_state:
+                    finish_attempt(
+                        "operator_save" if should_reset_task_success else "operator_discard",
+                        operator_saved=should_reset_task_success,
+                    )
                 if should_reset_task_success:
                     print("Task Success!!!")
                     should_reset_task_success = False
@@ -382,6 +458,8 @@ def main():  # noqa: C901
                         manual_terminate(env, True)
                 if should_reset_recording_instance:
                     env.reset()
+                    if attempt_log is not None:
+                        env.recorder_manager.attempt_log = None
                     should_reset_recording_instance = False
                     if start_record_state:
                         if args_cli.record:
@@ -413,15 +491,37 @@ def main():  # noqa: C901
                 # apply actions
                 else:
                     if not start_record_state:
+                        if attempt_log is not None:
+                            attempt_log.start_round(toy_blocks_reset_scenes(env))
+                            env.recorder_manager.attempt_log = attempt_log
+                            round_step = 0
+                            first_success_step = None
+                            public_geometry = None
+                            public_geometry = bool(blocks_in_box(env, env.cfg.tracked_object_names, "storage_box")[0])
+                            if public_geometry:
+                                first_success_step = 0
                         if args_cli.record:
                             print("Start Recording!!!")
                         start_record_state = True
+                    if attempt_log is not None:
+                        public_geometry = None
                     env.step(actions)
+                    if attempt_log is not None:
+                        round_step += 1
+                        public_geometry = bool(blocks_in_box(env, env.cfg.tracked_object_names, "storage_box")[0])
+                        if public_geometry and first_success_step is None:
+                            first_success_step = round_step
                 if rate_limiter:
                     rate_limiter.sleep(env)
             if interrupted:
                 break
+    except KeyboardInterrupt:
+        stop_reason = "manual_stop"
+        raise
     except Exception as e:
+        stop_reason = f"exception: {type(e).__name__}: {e}"
+        if attempt_dir is not None:
+            raise
         import traceback
 
         print(f"\n[ERROR] An error occurred: {e}\n")
@@ -430,12 +530,27 @@ def main():  # noqa: C901
     finally:
         # Restore original signal handler
         signal.signal(signal.SIGINT, original_sigint_handler)
-        # finalize the recorder manager
-        if args_cli.record and hasattr(env.recorder_manager, "finalize"):
-            env.recorder_manager.finalize()
-        # close the simulator
-        env.close()
-        simulation_app.close()
+        try:
+            try:
+                if attempt_log is not None:
+                    if interrupted and stop_reason == "application_closed":
+                        stop_reason = "manual_stop"
+                    for record in attempt_log.current():
+                        if record["end_step"] is None:
+                            round_step = max(round_step, record["last_frame_step"] or 0)
+                            finish_attempt(stop_reason)
+                    attempt_log.abort_unfinished_round(round_step, stop_reason)
+            finally:
+                if args_cli.record and hasattr(env.recorder_manager, "finalize"):
+                    try:
+                        env.recorder_manager.finalize()
+                    except Exception as exc:
+                        if attempt_log is not None:
+                            attempt_log.finalize_failed(str(exc))
+                        raise
+        finally:
+            env.close()
+            simulation_app.close()
 
 
 if __name__ == "__main__":

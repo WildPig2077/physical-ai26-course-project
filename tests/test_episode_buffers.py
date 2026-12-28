@@ -106,3 +106,36 @@ def test_write_exception_does_not_return_index(tmp_path: Path, monkeypatch) -> N
     assert dataset.episode_buffer is None
     assert buffers.frames(1) == 0
     dataset.finalize()
+
+
+def test_checkpointed_episodes_are_readable_before_final_exit(tmp_path):
+    root = tmp_path / "checkpointed"
+    dataset = lerobot_dataset.LeRobotDataset.create(
+        repo_id="test/checkpointed",
+        fps=10,
+        features={**FEATURES, "action": {"dtype": "float32", "shape": (8,), "names": None}},
+        root=root,
+        use_videos=True,
+    )
+    buffers = EpisodeBuffers(dataset, checkpoint_episodes=True)
+    for env_id in (0, 1):
+        for step in range(3):
+            sample = frame(env_id, step, f"task {env_id}")
+            sample["action"] = np.full(8, env_id, dtype=np.float32)
+            buffers.add_frame(env_id, sample)
+
+    for index, env_id in enumerate((1, 0)):
+        assert buffers.save_index(env_id) == index
+        loaded = lerobot_dataset.LeRobotDataset("test/checkpointed", root=root, video_backend="pyav")
+        assert loaded.meta.total_episodes == index + 1
+        assert loaded.meta.total_frames == (index + 1) * 3
+        row = loaded[index * 3]
+        assert row["action"].shape == (8,)
+        assert row["action"].tolist() == [env_id] * 8
+        assert row["observation.images.front"].shape == (3, 64, 64)
+        assert row["observation.images.wrist"].shape == (3, 64, 64)
+        assert abs(float(loaded[0]["observation.images.front"].mean()) * 255 - 40) < 4
+    assert len(list((root / "data").rglob("*.parquet"))) == 2
+    assert len(list((root / "meta/episodes").rglob("*.parquet"))) == 2
+    assert len(list((root / "videos").rglob("*.mp4"))) == 4
+    dataset.finalize()

@@ -53,7 +53,9 @@ class AttemptLog:
                 "failure_stage": None,
                 "sm_result": None,
                 "sm_result_step": None,
-                "sm_result_source": "ToyBlocksCollectionStateMachine.success_mask",
+                "sm_result_source": self.batch.get(
+                    "end_judgement_source", "ToyBlocksCollectionStateMachine.success_mask"
+                ),
                 "write_status": "pending",
                 "write_reason": None,
                 "dataset_ref": self.dataset_ref,
@@ -113,6 +115,7 @@ class AttemptLog:
         first_success_step: int | None = None,
         result: bool | None = None,
         judgement_error: str | None = None,
+        public_geometry: bool | None = None,
     ) -> None:
         record = self.records[self.round_id, env_id]
         if record["end_step"] is not None:
@@ -132,6 +135,7 @@ class AttemptLog:
             end_step=step,
             sm_result=result,
             sm_result_step=step if result is not None or judgement_error else None,
+            public_geometry=public_geometry,
         )
         missing = record["missing_reasons"]
         if result is not None:
@@ -140,6 +144,11 @@ class AttemptLog:
             missing["sm_result"] = f"judgement_error: {judgement_error}"
         if first_success_step is not None:
             missing.pop("first_success_step", None)
+        if public_geometry is not None:
+            missing.pop("public_geometry/release_stable/object_results_ref", None)
+            missing["release_stable/object_results_ref"] = "no_separate_review"
+            if first_success_step is None:
+                missing["first_success_step"] = "not_reached"
         if status == "unknown":
             missing["attempt_status"] = "first_success_not_measured"
         if stage is None:
@@ -156,7 +165,10 @@ class AttemptLog:
         fallen_envs: set[int],
         stage: int | None = None,
         judgement_error: str | None = None,
+        first_success_steps: list[int | None] | None = None,
     ) -> None:
+        if first_success_steps is not None and len(first_success_steps) != self.env_count:
+            raise ValueError("First success steps must match the number of environments")
         for env_id in range(self.env_count):
             result = None if results is None else results[env_id]
             if env_id in fallen_envs:
@@ -166,6 +178,11 @@ class AttemptLog:
             else:
                 # A final mask cannot establish whether the task reached the goal in time.
                 reason, status = "completed", "unknown"
+            first_success = first_success_steps[env_id] if first_success_steps is not None else None
+            if self._has_timely_success(0, first_success):
+                status = "success"
+            elif first_success_steps is not None and status != "aborted" and judgement_error is None:
+                status = "failed"
             self.finish(
                 env_id,
                 step,
@@ -173,8 +190,10 @@ class AttemptLog:
                 reason=reason,
                 stage=stage,
                 failure_stage=stage if env_id in fallen_envs else None,
+                first_success_step=first_success,
                 result=result,
                 judgement_error=judgement_error,
+                public_geometry=result if first_success_steps is not None else None,
             )
         self.checkpoint()
 
@@ -208,23 +227,44 @@ class AttemptLog:
             raise ValueError("An inclusion decision requires a reason")
         if included and reason.strip().startswith("awaiting_"):
             raise ValueError("Adoption requires a completed quality review, not an awaiting state")
+        first_success = record["first_success_step"]
+        end_step = record["end_step"]
+        measured_success = record["attempt_status"] == "success" and self._has_timely_success(
+            record["start_step"], first_success
+        )
+        # A terminal geometry check proves the deadline without identifying the first success step.
+        bounded_success = (
+            first_success is None
+            and record["attempt_status"] in {"success", "unknown"}
+            and record["end_reason"] == "completed"
+            and record["sm_result_source"] == "ToyBlocksCollectionStateMachine.success_mask"
+            and record["sm_result_step"] == end_step
+            and record["public_geometry"] is not False
+            and self._has_timely_success(record["start_step"], end_step)
+        )
         if included and (
             record["write_status"] != "written"
-            or record["attempt_status"] != "success"
+            or not (measured_success or bounded_success)
             or record["sm_result"] is not True
-            or not self._has_timely_success(record["start_step"], record["first_success_step"])
             or record["valid_frame_count"] <= 0
         ):
             raise ValueError("Only a confirmed successful demonstration can be adopted")
         record.update(included=included, inclusion_reason=reason)
         self.checkpoint()
 
-    def abort_unfinished_round(self, step: int, reason: str, stage: int | None = None) -> None:
+    def abort_unfinished_round(
+        self, step: int, reason: str, stage: int | None = None,
+        first_success_steps: list[int | None] | None = None,
+    ) -> None:
         for record in self.current():
             env_id = record["env_id"]
             if record["end_step"] is None:
                 last_step = max(step, record["last_frame_step"] or 0)
-                self.finish(env_id, last_step, status="aborted", reason=reason, stage=stage)
+                first_success = first_success_steps[env_id] if first_success_steps is not None else None
+                status = "success" if self._has_timely_success(record["start_step"], first_success) else "aborted"
+                self.finish(
+                    env_id, last_step, status=status, reason=reason, stage=stage, first_success_step=first_success,
+                )
             if record["write_status"] == "pending":
                 status = "discarded" if record["valid_frame_count"] else "no_frames"
                 self.export(env_id, status, reason)

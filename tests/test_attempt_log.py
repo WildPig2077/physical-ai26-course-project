@@ -98,7 +98,7 @@ def test_shared_stop_and_failed_finalize_keep_judgement(tmp_path):
     assert "writer returned index 4" in saved["write_reason"]
 
 
-def test_final_mask_does_not_supply_timed_result_or_allow_adoption(tmp_path):
+def test_final_mask_preserves_unknown_first_success_and_allows_review_within_limit(tmp_path):
     log = attempt_log.AttemptLog(tmp_path / "test-run", {"dataset_ref": "local/blocks", "step_dt_s": 1 / 60})
     log.start_round([{"step": 0}, {"step": 0}])
     log.frame(0, 6, {"step": 6})
@@ -110,8 +110,9 @@ def test_final_mask_does_not_supply_timed_result_or_allow_adoption(tmp_path):
     assert [row["sm_result"] for row in log.current()] == [True, False]
     assert all(row["missing_reasons"]["attempt_status"] == "first_success_not_measured" for row in log.current())
     assert all(row["last_stage"] == 0 and row["failure_stage"] is None for row in log.current())
-    with pytest.raises(ValueError, match="confirmed successful"):
-        log.set_inclusion(0, 0, True, "readback_passed")
+    log.set_inclusion(0, 0, True, "quality_passed")
+    assert log.records[0, 0]["first_success_step"] is None
+    assert log.records[0, 0]["included"] is True
 
 
 def test_success_at_deadline_can_be_adopted_but_late_success_cannot(tmp_path):
@@ -146,3 +147,89 @@ def test_pending_review_reason_cannot_adopt_a_saved_timely_success(tmp_path, rea
     assert log.current()[0]["included"] is True
     log.set_inclusion(0, 0, False, "quality_rejected")
     assert log.current()[0]["included"] is False
+
+
+def test_teleop_operator_decision_and_geometry_remain_independent(tmp_path):
+    log = attempt_log.AttemptLog(
+        tmp_path / "teleop",
+        {
+            "dataset_ref": "local/blocks",
+            "step_dt_s": 1 / 60,
+            "end_judgement_source": "teleop_operator",
+        },
+    )
+    log.start_round([{"step": 0}])
+    log.frame(0, 6, {"step": 6})
+    log.finish(
+        0,
+        6,
+        status="failed",
+        reason="operator_save",
+        result=True,
+        public_geometry=False,
+    )
+    log.export(0, "written", "saved", 0)
+    rejected = log.current()[0]
+    assert rejected["sm_result"] is True
+    assert rejected["sm_result_source"] == "teleop_operator"
+    assert rejected["public_geometry"] is False
+    assert rejected["missing_reasons"]["first_success_step"] == "not_reached"
+    assert rejected["included"] is None
+    with pytest.raises(ValueError, match="confirmed successful"):
+        log.set_inclusion(0, 0, True, "passed_quality_review")
+
+    log.start_round([{"step": 0}])
+    log.frame(0, 6, {"step": 6})
+    log.finish(
+        0,
+        6,
+        status="success",
+        reason="operator_discard",
+        result=False,
+        first_success_step=6,
+        public_geometry=True,
+    )
+    log.export(0, "discarded", "end_judgement_not_successful")
+    discarded = log.current()[0]
+    assert discarded["sm_result"] is False
+    assert discarded["public_geometry"] is True
+    assert discarded["first_success_step"] == 6
+    assert discarded["included"] is False
+    assert discarded["saved_episode_index"] is None
+
+
+def test_state_machine_end_judgement_can_support_review_without_an_exact_first_step(tmp_path):
+    log = attempt_log.AttemptLog(tmp_path / "terminal", {"dataset_ref": "local/blocks", "step_dt_s": 1 / 60})
+    for round_id, step in enumerate((2430, 3601)):
+        log.start_round([{"step": 0}])
+        log.frame(0, 6, {"step": 6})
+        log.finish_round(step, [True], set())
+        log.export(0, "written", "saved", round_id)
+    log.set_inclusion(0, 0, True, "quality_passed")
+    assert log.records[0, 0]["first_success_step"] is None
+    assert log.records[0, 0]["included"] is True
+    with pytest.raises(ValueError, match="confirmed successful"):
+        log.set_inclusion(1, 0, True, "quality_passed")
+
+
+def test_measured_round_distinguishes_completion_from_parallel_abort(tmp_path):
+    log = attempt_log.AttemptLog(tmp_path / "timed-round", {"dataset_ref": "local/blocks", "step_dt_s": 1 / 60})
+    log.start_round([{"step": 0}] * 4)
+    log.finish_round(100, [True, False, False, False], {1}, first_success_steps=[8, None, 10, None])
+    records = log.current()
+    assert [record["attempt_status"] for record in records] == ["success", "failed", "success", "aborted"]
+    assert [record["first_success_step"] for record in records] == [8, None, 10, None]
+    assert [record["public_geometry"] for record in records] == [True, False, False, False]
+    assert records[2]["end_reason"] == "other_environment_fell"
+
+
+def test_manual_stop_keeps_first_goal_without_saving_open_round(tmp_path):
+    log = attempt_log.AttemptLog(tmp_path / "timed-stop", {"dataset_ref": "local/blocks", "step_dt_s": 1 / 60})
+    log.start_round([{"step": 0}])
+    log.frame(0, 6, {"step": 6})
+    log.abort_unfinished_round(9, "manual_stop", first_success_steps=[8])
+    record, = log.current()
+    assert record["attempt_status"] == "success"
+    assert record["first_success_step"] == 8
+    assert record["sm_result"] is None
+    assert record["write_status"] == "discarded"

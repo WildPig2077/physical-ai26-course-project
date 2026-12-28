@@ -260,3 +260,83 @@ def test_frame_and_judgement_consistency(batch, changes, problem, monkeypatch, c
     assert reconcile.main() == 1
     report = json.loads(capsys.readouterr().out)
     assert report["issues"] == [f"recording/0/0: {problem}"]
+
+
+@pytest.mark.parametrize(
+    "source, end_step, expected_method, timely",
+    [
+        ("ToyBlocksCollectionStateMachine.success_mask", 2430, "terminal_geometry_upper_bound", True),
+        ("ToyBlocksCollectionStateMachine.success_mask", 3600, "terminal_geometry_upper_bound", True),
+        ("ToyBlocksCollectionStateMachine.success_mask", 3601, "terminal_geometry_upper_bound", False),
+        ("teleop_operator", 2430, None, False),
+    ],
+)
+def test_terminal_geometry_bounds_time_without_inventing_first_success(
+    batch, source, end_step, expected_method, timely,
+):
+    path = batch / "attempts.csv"
+    with path.open(newline="") as file:
+        rows = list(csv.DictReader(file))
+    rows[0].update(
+        sm_result_source=source,
+        attempt_status="unknown",
+        end_reason="completed",
+        end_step=str(end_step),
+        sm_result_step=str(end_step),
+        included="True" if timely else "",
+        inclusion_reason="quality_passed" if timely else "awaiting_quality_review",
+    )
+    missing = json.loads(rows[0]["missing_reasons"])
+    missing["attempt_status"] = "first_success_not_measured"
+    rows[0]["missing_reasons"] = json.dumps(missing)
+    with path.open("w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+    report = reconcile.summarize(batch, episode_end=3)
+    candidate, = report["timing_candidates"]
+    assert report["issues"] == []
+    assert report["counts"]["included"] == int(timely)
+    assert candidate["within_60s"] is timely
+    assert candidate["ready_for_quality_review"] is False  # First-frame readback was not requested.
+    if expected_method:
+        assert candidate["timing"]["method"] == expected_method
+        assert candidate["timing"]["success_upper_bound_s"] == pytest.approx(end_step / 60)
+        assert "first_success_s" not in candidate["timing"]
+    else:
+        assert candidate["timing"] is None
+    assert rows[0]["first_success_step"] == ""
+
+
+def test_fifty_written_episodes_are_checked_individually(tmp_path):
+    pa = pytest.importorskip("pyarrow")
+    parquet = pytest.importorskip("pyarrow.parquet")
+    dataset = tmp_path / "dataset"
+    episodes = dataset / "meta/episodes/chunk-000"
+    data = dataset / "data/chunk-000"
+    episodes.mkdir(parents=True)
+    data.mkdir(parents=True)
+    indices = list(range(50))
+    (dataset / "meta/info.json").write_text(json.dumps({"total_episodes": len(indices)}))
+    parquet.write_table(pa.table({"episode_index": indices, "length": [1] * len(indices)}), episodes / "file-000.parquet")
+    positions = {f"object_position.{name}": [[0, 0, 0]] * len(indices) for name in reconcile.BLOCK_NAMES}
+    positions["object_position.red_block"][-1] = [1, 0, 0]
+    parquet.write_table(
+        pa.table({"episode_index": indices, "frame_index": [0] * len(indices), **positions}),
+        data / "file-000.parquet",
+    )
+    log = AttemptLog(tmp_path / "batch", {
+        "dataset_ref": str(dataset), "previous_episode_count": 0, "num_envs": 1, "step_dt_s": 1 / 60,
+    })
+    for index in indices:
+        log.start_round([scene(0)])
+        log.frame(0, 6, scene(6))
+        log.finish_round(2430, [True], set())
+        log.export(0, "written", "saved", index)
+
+    report = reconcile.summarize(log.directory, verify_first_frame=True)
+    assert report["counts"]["written"] == 50
+    assert report["counts"]["included"] == 0
+    assert report["ready_for_quality_review_count"] == 49
+    assert report["issues"] == ["batch/49/0: episode 49 first frame position differs for red_block"]

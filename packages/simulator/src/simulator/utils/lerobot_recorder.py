@@ -118,7 +118,7 @@ def _make_recorder_manager_class():
         otherwise, so N envs record N episodes per round.
         """
 
-        def __init__(self, cfg, dataset_cfg, env):
+        def __init__(self, cfg, dataset_cfg, env, *, checkpoint_episodes: bool = False):
             object_names = list(getattr(env.cfg, "tracked_object_names", []))
             if not object_names:
                 raise ValueError(
@@ -147,7 +147,7 @@ def _make_recorder_manager_class():
             dataset = self._dataset_file_handler._lerobot_dataset
             # leisaac's handler raises NotImplementedError here; the collection scripts read it on resume.
             self._dataset_file_handler.get_num_episodes = lambda: dataset.meta.total_episodes
-            self._buffers = EpisodeBuffers(dataset)
+            self._buffers = EpisodeBuffers(dataset, checkpoint_episodes=checkpoint_episodes)
             self.attempt_log = None
 
         def record_post_step(self) -> None:

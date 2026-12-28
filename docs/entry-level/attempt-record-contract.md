@@ -146,7 +146,9 @@
 
 ## 7. 結果、缺值與數量的共用語意
 
-依 T005 第 7 節，`attempt_status` 記任務結果，`end_reason` 記實際停止原因，結尾判定記錄製端的回傳及來源。三者可對應不同步號。以 reset 完成起算，60 秒內首次三顆同時達標記成功；以 `(first_success_step - start_step) × step_dt_s` 計秒，剛好 60 秒優先計成功。已有歷史採用標記但缺首次達標證據者，對帳另列待驗。未達標且正常結束、自身操作失敗或逾時記失敗，逾時後才入盒仍計失敗。受牽連、手動停止或外部異常而無法判定成敗時記中止；缺可靠證據且無法確定結果時記未知。
+依 T005 第 7 節，`attempt_status` 記任務結果，`end_reason` 記實際停止原因，結尾判定記錄製端的回傳及來源。三者可對應不同步號。以 reset 完成起算，60 秒內首次三顆同時達標記成功；以 `(first_success_step - start_step) × step_dt_s` 計秒，剛好 60 秒優先計成功。已有歷史採用標記但缺限時達標證據者，對帳另列待驗。 新版 State Machine 在啟用 T004 逐次追蹤時，自 reset 後逐步量測首次達標。已寫入的 LeRobot episode 各自完成 Parquet 及雙視角影片分片，與終止整批的動作分開。未達標且正常結束、自身操作失敗或逾時記失敗，逾時後才入盒仍計失敗。受牽連、手動停止或外部異常而無法判定成敗時記中止；缺可靠證據且無法確定結果時記未知。
+
+**只有結尾幾何的 State Machine 示範。** 缺首次達標步時，正常結尾的 `ToyBlocksCollectionStateMachine.success_mask` 在重設前回傳 true，並且同一步在 60 s 內，可用該步作為達標時間上界。上界由 T012 輸出，公式為 `(sm_result_step − start_step) × step_dt_s`。保留原始 `attempt_status` 及 `first_success_step`，只有寫入、回讀及品質驗收通過才可採用。結尾在 60 s 之後的 true 無法單獨證明是否曾在限時內達標。人工保存決定不用作幾何時間證據。
 
 | 情境（本組文件例，非實測） | `attempt_status` 與首次成功 | `end_reason` 與結尾判定 |
 |---|---|---|

@@ -25,6 +25,7 @@ if multiprocessing.get_start_method() != "spawn":
 
 import argparse
 import json
+import math
 import os
 import signal
 import sys
@@ -62,6 +63,14 @@ parser.add_argument(
     default=None,
     help="Write Toy Blocks LeRobot attempt records in a new batch directory named for its run_id.",
 )
+parser.add_argument(
+    "--contact-log", type=Path, help="Write post-step Toy Blocks contact diagnostics for one environment."
+)
+parser.add_argument(
+    "--toy-blocks-reset-clearance",
+    action="store_true",
+    help="Use the Toy Blocks teacher reset pose with J2 at -26 degrees.",
+)
 parser.add_argument("--lerobot_dataset_repo_id", type=str, default=None, help="Lerobot Dataset repository ID.")
 parser.add_argument("--lerobot_dataset_fps", type=int, default=60, help="Lerobot Dataset frames per second (one frame per env.step at 60 Hz).")
 
@@ -88,7 +97,7 @@ from simulator.datagen.state_machine.cup_stacking import CupStackingStateMachine
 from simulator.datagen.state_machine.cutlery_arrangement import CutleryArrangementStateMachine
 from simulator.datagen.state_machine.toy_blocks_collection import ToyBlocksCollectionStateMachine
 from simulator.utils.attempt_log import AttemptLog
-from simulator.utils.rollout_log import asset_pose, start_factors
+from simulator.utils.rollout_log import toy_blocks_reset_scenes
 
 # Maps gym task id → (StateMachineClass, device_type)
 TASK_REGISTRY = {
@@ -179,7 +188,7 @@ def _configure_env_cfg(env_cfg, args_cli, is_direct_env, output_dir, output_file
         env_cfg.recorders = None
 
 
-def _replace_recorder_manager(env, env_cfg, args_cli):
+def _replace_recorder_manager(env, env_cfg, args_cli, *, checkpoint_episodes=False):
     """Replace the default recorder manager with streaming or lerobot recorder."""
     del env.recorder_manager
     if args_cli.use_lerobot_recorder:
@@ -190,7 +199,9 @@ def _replace_recorder_manager(env, env_cfg, args_cli):
             repo_id=args_cli.lerobot_dataset_repo_id,
             fps=args_cli.lerobot_dataset_fps,
         )
-        env.recorder_manager = LeRobotRecorderManager(env_cfg.recorders, dataset_cfg, env)
+        env.recorder_manager = LeRobotRecorderManager(
+            env_cfg.recorders, dataset_cfg, env, checkpoint_episodes=checkpoint_episodes
+        )
     else:
         env.recorder_manager = StreamingRecorderManager(env_cfg.recorders, env)
         env.recorder_manager.flush_steps = 100
@@ -214,36 +225,6 @@ def _fallen_environments(env, object_names, z_threshold: float) -> set[int]:
     return set(mask.nonzero().flatten().tolist())
 
 
-def _reset_scenes(env) -> list[dict]:
-    scene = env.scene
-    names = env.cfg.tracked_object_names
-    robot = scene["robot"].data
-    factors = start_factors(scene, env.cfg, range(env.num_envs))
-    return [
-        {
-            "step": 0,
-            "env_origin_world_m": scene.env_origins[env_id].tolist(),
-            "objects": {
-                name: {
-                    **asset_pose(scene, name, env_id),
-                    "linear_velocity_m_s": scene[name].data.root_lin_vel_w[env_id].tolist(),
-                    "angular_velocity_rad_s": scene[name].data.root_ang_vel_w[env_id].tolist(),
-                }
-                for name in names
-            },
-            "storage_box": asset_pose(scene, "storage_box", env_id),
-            "robot": {
-                "joint_names": list(scene["robot"].joint_names),
-                "joint_pos": robot.joint_pos[env_id].tolist(),
-                "joint_vel": robot.joint_vel[env_id].tolist(),
-            },
-            "lighting": factors[env_id].get("lighting", {}),
-            "instruction": env.cfg.task_text(env, env_id),
-        }
-        for env_id in range(env.num_envs)
-    ]
-
-
 def _on_episode_done(
     env,
     sm,
@@ -257,6 +238,7 @@ def _on_episode_done(
     round_step,
     stage,
     fallen_envs,
+    first_success_steps=None,
 ):
     """Handle end-of-episode logic.
 
@@ -281,6 +263,7 @@ def _on_episode_done(
     if attempt_log is not None:
         attempt_log.finish_round(
             round_step, successes if judgement_error is None else None, fallen_envs, stage, judgement_error,
+            first_success_steps,
         )
 
     if env.num_envs == 1:
@@ -294,30 +277,17 @@ def _on_episode_done(
             print("Stop Recording!!!")
         start_record_state = False
 
-    if args_cli.record and success:
-        auto_terminate(env, success_mask)
-        current_recorded_demo_count += sum(successes)
-    else:
-        auto_terminate(env, False)
+    auto_terminate(env, success_mask if args_cli.record and success else False)
 
-    if (
-        args_cli.record
-        and env.recorder_manager.exported_successful_episode_count + resume_recorded_demo_count
-        > current_recorded_demo_count
-    ):
-        current_recorded_demo_count = (
-            env.recorder_manager.exported_successful_episode_count + resume_recorded_demo_count
-        )
-        print(f"Recorded {current_recorded_demo_count} successful demonstrations.")
-
-    # RecorderManager exports the episode from its pre-reset hook.  In
-    # particular, LeRobotRecorderManager.finalize() only finalizes the dataset
-    # writer; it does not export an episode that never reached reset.  Always
-    # reset here, including after the final attempt, so the final successful
-    # episode is flushed to parquet/video before leaving the loop.
+    # The pre-reset hook saves completed episodes. It also runs for the last round.
     env.reset()
     sm.reset()
     auto_terminate(env, False)
+    if args_cli.record:
+        recorded = env.recorder_manager.exported_successful_episode_count + resume_recorded_demo_count
+        if recorded > current_recorded_demo_count:
+            print(f"Recorded {recorded} successful demonstrations.")
+            current_recorded_demo_count = recorded
 
     # This round ran episodes next_episode_idx .. next_episode_idx + num_envs - 1.
     if next_episode_idx + env.num_envs - 1 >= total_episodes:
@@ -337,13 +307,22 @@ def main():
             f"Task '{task_name}' is not registered in TASK_REGISTRY.\nAvailable tasks: {list(TASK_REGISTRY.keys())}"
         )
     SMClass, device = TASK_REGISTRY[task_name]
-    if args_cli.audit_toy_blocks and not issubclass(SMClass, ToyBlocksCollectionStateMachine):
+    is_toy_blocks = issubclass(SMClass, ToyBlocksCollectionStateMachine)
+    if args_cli.audit_toy_blocks and not is_toy_blocks:
         raise ValueError("--audit_toy_blocks requires a toy-blocks task.")
+    if args_cli.toy_blocks_reset_clearance and not is_toy_blocks:
+        raise ValueError("--toy-blocks-reset-clearance requires a Toy Blocks task")
 
     if args_cli.attempt_log_dir is not None and not (
-        args_cli.record and args_cli.use_lerobot_recorder and issubclass(SMClass, ToyBlocksCollectionStateMachine)
+        args_cli.record and args_cli.use_lerobot_recorder and is_toy_blocks
     ):
         raise ValueError("--attempt-log-dir requires a Toy Blocks task with --record --use_lerobot_recorder")
+
+    if args_cli.contact_log is not None:
+        if args_cli.num_envs != 1 or not is_toy_blocks:
+            raise ValueError("--contact-log requires one Toy Blocks environment")
+        if args_cli.contact_log.exists():
+            raise FileExistsError(f"Contact log already exists: {args_cli.contact_log}")
 
     output_dir = os.path.dirname(args_cli.dataset_file)
     output_file_name = os.path.splitext(os.path.basename(args_cli.dataset_file))[0]
@@ -354,6 +333,10 @@ def main():
     # Same action space, gravity and gripper settings as scripts/rollout.py.
     env_cfg.use_teleop_device(device)
     env_cfg.seed = args_cli.seed if args_cli.seed is not None else int(time.time())
+    if args_cli.toy_blocks_reset_clearance:
+        env_cfg.scene.robot.init_state.joint_pos["panda_joint2"] = math.radians(-26.0)
+    if args_cli.contact_log is not None:
+        env_cfg.scene.robot.spawn.activate_contact_sensors = True
 
     if args_cli.num_demos <= 0:
         raise ValueError("--num_demos must be greater than 0.")
@@ -365,7 +348,7 @@ def main():
     env: ManagerBasedRLEnv | DirectRLEnv = gym.make(task_name, cfg=env_cfg).unwrapped
 
     if args_cli.record:
-        _replace_recorder_manager(env, env_cfg, args_cli)
+        _replace_recorder_manager(env, env_cfg, args_cli, checkpoint_episodes=is_toy_blocks)
 
     rate_limiter = RateLimiter(args_cli.step_hz)
 
@@ -406,6 +389,8 @@ def main():
     cnt = 1
     success_ID = []
     attempt_log = None
+    contact_log = None
+    first_success_steps = None
     round_step = 0
     stage = None
     fallen_envs = set()
@@ -422,6 +407,7 @@ def main():
                     "num_envs": env.num_envs,
                     "step_dt_s": env.step_dt,
                     "physics_dt_s": env.physics_dt,
+                    "robot_reset_j2_deg": math.degrees(env_cfg.scene.robot.init_state.joint_pos["panda_joint2"]),
                     "source_path": str(Path(__file__).resolve()),
                     "dataset_ref": str(dataset.root.resolve()),
                     "dataset_repo_id": args_cli.lerobot_dataset_repo_id,
@@ -430,9 +416,16 @@ def main():
                 },
             )
             env.recorder_manager.attempt_log = attempt_log
+        if args_cli.contact_log is not None:
+            from simulator.utils.toy_blocks_contacts import ToyBlocksContactLog
+
+            run_id = attempt_log.run_id if attempt_log is not None else args_cli.contact_log.stem
+            contact_log = ToyBlocksContactLog(env, args_cli.contact_log, run_id)
         while simulation_app.is_running() and not simulation_app.is_exiting() and not interrupted:
             with torch.inference_mode():
                 if sm.is_episode_done:
+                    if contact_log is not None:
+                        contact_log.finish_round()
                     (
                         next_episode_idx,
                         current_recorded_demo_count,
@@ -452,7 +445,9 @@ def main():
                         round_step,
                         stage,
                         fallen_envs,
+                        first_success_steps,
                     )
+                    first_success_steps = None
                     records = attempt_log.current() if attempt_log is not None else None
                     for env_id, success in enumerate(successes):
                         if records is not None:
@@ -471,7 +466,16 @@ def main():
                 else:
                     if not start_record_state:
                         if attempt_log is not None:
-                            attempt_log.start_round(_reset_scenes(env))
+                            attempt_log.start_round(toy_blocks_reset_scenes(env))
+                            first_success_steps = [0 if reached else None for reached in sm.success_mask(env).tolist()]
+                        if contact_log is not None:
+                            contact_log.start_round(env)
+                            if attempt_log is not None:
+                                record = attempt_log.current()[0]
+                                record["trace_ref"] = str(args_cli.contact_log.resolve())
+                                missing = record["missing_reasons"]
+                                missing.pop("trace_ref/video_refs/failure_review_ref", None)
+                                missing["video_refs/failure_review_ref"] = "no_separate_evidence_recorded"
                         round_step = 0
                         stage = None
                         fallen_envs = set()
@@ -480,11 +484,17 @@ def main():
                         start_record_state = True
 
                     sm.pre_step(env)
-                    if attempt_log is not None:
+                    if attempt_log is not None or contact_log is not None:
                         stage = sm._event
                     actions = sm.get_action(env)
                     env.step(actions)
                     round_step += 1
+                    if first_success_steps is not None:
+                        for env_id, reached in enumerate(sm.success_mask(env).tolist()):
+                            if reached and first_success_steps[env_id] is None:
+                                first_success_steps[env_id] = round_step
+                    if contact_log is not None:
+                        contact_log.sample(round_step, stage, actions)
                     sm.advance()
 
                     if fall_check_object_names:
@@ -506,7 +516,7 @@ def main():
         raise
     except Exception as e:
         stop_reason = f"exception: {type(e).__name__}: {e}"
-        if args_cli.attempt_log_dir is not None:
+        if args_cli.attempt_log_dir is not None or args_cli.contact_log is not None:
             raise
         print(f"\n[ERROR] An error occurred: {e}\n")
         traceback.print_exc()
@@ -518,7 +528,7 @@ def main():
                 if attempt_log is not None:
                     if interrupted and stop_reason == "application_closed":
                         stop_reason = "manual_stop"
-                    attempt_log.abort_unfinished_round(round_step, stop_reason, stage)
+                    attempt_log.abort_unfinished_round(round_step, stop_reason, stage, first_success_steps)
             finally:
                 if args_cli.record and hasattr(env.recorder_manager, "finalize"):
                     try:
@@ -528,7 +538,11 @@ def main():
                             attempt_log.finalize_failed(str(exc))
                         raise
         finally:
-            env.close()
+            try:
+                if contact_log is not None:
+                    contact_log.close()
+            finally:
+                env.close()
 
     print(f"Successful end judgements: {success_ID}")
 

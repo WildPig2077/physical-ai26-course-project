@@ -91,18 +91,6 @@ _DROP_XY_OFFSET_PER_OBJECT: dict[str, tuple[float, float]] = {
     "red_block": (0.03, 0.04),
 }
 
-_FRANKA_REST_JOINT_POS = {
-    "panda_joint1": 0.0,
-    "panda_joint2": -math.pi / 4.0,
-    "panda_joint3": 0.0,
-    "panda_joint4": -3.0 * math.pi / 4.0,
-    "panda_joint5": 0.0,
-    "panda_joint6": math.pi / 2.0,
-    "panda_joint7": math.pi / 4.0,
-    "panda_finger_joint1": 0.04,
-    "panda_finger_joint2": 0.04,
-}
-
 # Per-object phase durations: hover, approach, grasp, lift, move_above_box, lower, release/retreat
 _PHASE_DURATIONS_PER_OBJECT = (250, 100, 30, 100, 250, 50, 30)
 _PHASES_PER_OBJECT = len(_PHASE_DURATIONS_PER_OBJECT)
@@ -187,8 +175,6 @@ class ToyBlocksCollectionStateMachine(StateMachineBase):
         self._jacobi_body_idx: int = -1
         self._arm_joint_ids: list[int] = []
         self._jacobi_joint_ids: list[int] = []
-        self._rest_joint_pos: torch.Tensor | None = None
-        self._rest_ee_pos_w: torch.Tensor | None = None
         self._initial_ee_pos_w: torch.Tensor | None = None
         self._gripper_down_yaw_w: torch.Tensor | None = None
         self._gripper_down_yaw_offset_w: torch.Tensor | None = None
@@ -218,18 +204,13 @@ class ToyBlocksCollectionStateMachine(StateMachineBase):
             self._jacobi_body_idx = self._ee_body_idx
             self._jacobi_joint_ids = [jid + 6 for jid in self._arm_joint_ids]
 
-        self._rest_joint_pos = torch.zeros(env.num_envs, len(joint_names), device=env.device)
-        for idx, name in enumerate(joint_names):
-            if name in _FRANKA_REST_JOINT_POS:
-                self._rest_joint_pos[:, idx] = _FRANKA_REST_JOINT_POS[name]
-
+        rest_joint_pos = robot.data.default_joint_pos
         robot.write_joint_state_to_sim(
-            position=self._rest_joint_pos,
-            velocity=torch.zeros_like(self._rest_joint_pos),
+            position=rest_joint_pos,
+            velocity=torch.zeros_like(rest_joint_pos),
         )
         env.sim.step(render=False)
         env.scene.update(dt=env.physics_dt)
-        self._rest_ee_pos_w = self._ee_pos_w(robot).clone()
 
     def success_mask(self, env) -> torch.Tensor:
         """(num_envs,) bool: which envs completed the task."""

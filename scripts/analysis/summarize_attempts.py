@@ -18,6 +18,24 @@ def _slot(value: str) -> bool:
     return value == "0" or (value.isascii() and value.isdecimal() and not value.startswith("0"))
 
 
+def _terminal_success_upper_bound(row: dict, step_dt: float) -> float | None:
+    """Use a measured State Machine geometry check as an upper bound only."""
+    end = row["end_step"]
+    start = row["start_step"]
+    if (
+        row["attempt_status"] not in {"unknown", "success"}
+        or row["end_reason"] != "completed"
+        or row["sm_result_source"] != "ToyBlocksCollectionStateMachine.success_mask"
+        or row["sm_result"] != "True"
+        or row["sm_result_step"] != end
+        or row.get("public_geometry") == "False"
+        or not all(map(_slot, (start, end)))
+        or int(start) > int(end)
+    ):
+        return None
+    return (int(end) - int(start)) * step_dt
+
+
 def _pose_issues(scene: dict, scope: str, missing: dict, label: str) -> list[str]:
     objects = scene.get("objects")
     if not isinstance(objects, dict):
@@ -99,10 +117,12 @@ def summarize(
 
     issues = []
     dataset_indices = {}
+    duplicate_indices = set()
     for index, frames in _index_rows(dataset):
         if start <= index < end:
             if index in dataset_indices:
                 issues.append(f"dataset episode {index}: duplicate metadata index")
+                duplicate_indices.add(index)
             dataset_indices[index] = frames
     for index in sorted(set(range(start, end)) - dataset_indices.keys()):
         issues.append(f"dataset episode {index}: missing episode metadata")
@@ -143,6 +163,7 @@ def summarize(
     first_frames = {}
     started_keys = set()
     pending_adoption_evidence = []
+    timing_candidates = []
     with (batch_dir / "attempts.csv").open(encoding="utf-8", newline="") as file:
         for row in csv.DictReader(file):
             key = row["run_id"], row["round_id"], row["env_id"]
@@ -170,27 +191,42 @@ def summarize(
             if not value.isdecimal():
                 issues.append(f"{label}: invalid valid_frame_count {value!r}")
             awaiting_review = row["inclusion_reason"].strip().startswith("awaiting_")
-            valid_adoption = (
-                write == "written" and judgement == "True" and outcome == "success"
-                and frames > 0 and bool(row["inclusion_reason"].strip()) and not awaiting_review
-            )
+            timing = None
             timely_success = False
             awaiting_evidence = False
-            if outcome == "success" or included == "True":
-                first_success = row.get("first_success_step", "")
+            first_success = row.get("first_success_step", "")
+            if outcome == "success" or included == "True" or (write == "written" and judgement == "True"):
                 steps = [row["start_step"], first_success, row["end_step"]]
-                if not first_success:
-                    awaiting_evidence = True
+                if first_success:
+                    if not all(step.isdecimal() for step in steps) or not int(steps[0]) <= int(steps[1]) <= int(steps[2]):
+                        issues.append(f"{label}: invalid first success step")
+                    elif not valid_step_dt:
+                        issues.append(f"{label}: invalid or missing step_dt_s for first success")
+                    else:
+                        observed_s = (int(steps[1]) - int(steps[0])) * step_dt
+                        timing = {"method": "first_observed_success", "first_success_s": observed_s}
+                        timely_success = observed_s <= 60
+                        if not timely_success and (outcome == "success" or included == "True"):
+                            issues.append(f"{label}: first success exceeds 60 seconds")
+                else:
+                    upper_bound = _terminal_success_upper_bound(row, step_dt) if valid_step_dt else None
+                    if upper_bound is None:
+                        awaiting_evidence = True
+                    else:
+                        timing = {"method": "terminal_geometry_upper_bound", "success_upper_bound_s": upper_bound}
+                        timely_success = upper_bound <= 60
+                        awaiting_evidence = not timely_success
                     if not missing.get("first_success_step"):
                         issues.append(f"{label}: missing first success step without a reason")
-                elif not all(step.isdecimal() for step in steps) or not int(steps[0]) <= int(steps[1]) <= int(steps[2]):
-                    issues.append(f"{label}: invalid first success step")
-                elif not valid_step_dt:
-                    issues.append(f"{label}: invalid or missing step_dt_s for first success")
-                else:
-                    timely_success = (int(steps[1]) - int(steps[0])) * step_dt <= 60
-                    if not timely_success:
-                        issues.append(f"{label}: first success exceeds 60 seconds")
+            valid_adoption = (
+                write == "written" and judgement == "True" and frames > 0
+                and bool(row["inclusion_reason"].strip()) and not awaiting_review
+                and (
+                    outcome == "success"
+                    or (outcome == "unknown" and timing is not None
+                        and timing["method"] == "terminal_geometry_upper_bound")
+                )
+            )
             if included == "True" and valid_adoption and awaiting_evidence:
                 pending_adoption_evidence.append(label)
             elif included not in {"True", "False", ""} or (included == "True" and not (valid_adoption and timely_success)):
@@ -271,6 +307,7 @@ def summarize(
             index = int(value)
             if index in sources:
                 issues.append(f"{label}: dataset episode {index} also claims {sources[index]}")
+                duplicate_indices.add(index)
             sources[index] = label
             if index not in dataset_indices:
                 issues.append(f"{label}: episode {index} missing from dataset interval [{start}, {end})")
@@ -278,6 +315,14 @@ def summarize(
                 issues.append(f"{label}: episode {index} frame count {dataset_indices[index]} != {frames}")
             if judgement != "True":
                 issues.append(f"{label}: saved episode {index} without a successful end judgement")
+            if write == "written" and judgement == "True":
+                timing_candidates.append({
+                    "attempt": label,
+                    "episode_index": index,
+                    "timing": timing,
+                    "within_60s": timely_success,
+                    "explicitly_excluded": included == "False",
+                })
 
             if verify_first_frame:
                 objects = first.get("objects") if isinstance(first, dict) else None
@@ -314,6 +359,17 @@ def summarize(
     if first_frames:
         issues.extend(_check_first_frames(dataset, first_frames))
 
+    invalid_attempts = {issue.split(": ", 1)[0] for issue in issues}
+    for candidate in timing_candidates:
+        index = candidate["episode_index"]
+        readback_passed = (
+            verify_first_frame and index in first_frames and index not in duplicate_indices
+            and candidate["attempt"] not in invalid_attempts
+        )
+        candidate["first_frame_readback_passed"] = readback_passed
+        excluded = candidate.pop("explicitly_excluded")
+        candidate["ready_for_quality_review"] = readback_passed and candidate["within_60s"] and not excluded
+
     def totals(values: Counter) -> dict:
         a, j, w, i = (values[k] for k in ("attempted", "judged_success", "written", "included"))
         return {
@@ -327,7 +383,10 @@ def summarize(
         "run_id": batch["run_id"], "dataset": str(dataset.resolve()), "episode_interval": [start, end],
         "counts": totals(counts), "outcomes": dict(outcomes),
         "environments": {env: totals(values) for env, values in sorted(per_env.items())},
-        "pending_adoption_evidence": pending_adoption_evidence, "issues": issues,
+        "pending_adoption_evidence": pending_adoption_evidence,
+        "timing_candidates": timing_candidates,
+        "ready_for_quality_review_count": sum(candidate["ready_for_quality_review"] for candidate in timing_candidates),
+        "issues": issues,
     }
 
 

@@ -32,10 +32,13 @@ class EpisodeWriteUnconfirmed(RuntimeError):
 
 
 class EpisodeBuffers:
-    def __init__(self, dataset) -> None:
+    def __init__(self, dataset, *, checkpoint_episodes: bool = False) -> None:
         if getattr(dataset, "_streaming_encoder", None) is not None:
             raise ValueError("EpisodeBuffers needs a LeRobotDataset without streaming encoding (one encoder per dataset)")
+        if checkpoint_episodes and dataset.batch_encoding_size != 1:
+            raise ValueError("Episode checkpointing requires videos to be encoded on each save")
         self.dataset = dataset
+        self.checkpoint_episodes = checkpoint_episodes
         self._buffers: dict[int, dict] = {}
 
     def _camera_keys(self) -> list[str]:
@@ -89,6 +92,13 @@ class EpisodeBuffers:
         dataset.episode_buffer = buffer
         try:
             dataset.save_episode(parallel_encoding=False)
+            if self.checkpoint_episodes:
+                dataset.finalize()
+                dataset.meta.load_metadata()
+                # Use LeRobot's resume path on the next save. It advances all
+                # file indices, including video, past these closed files.
+                dataset.latest_episode = None
+                dataset.meta.latest_episode = None
         except Exception as exc:
             raise EpisodeWriteUnconfirmed(index) from exc
         finally:

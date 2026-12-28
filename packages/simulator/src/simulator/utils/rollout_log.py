@@ -106,3 +106,39 @@ def asset_pose(scene, name: str, env_id: int = 0) -> dict[str, list[float]]:
         "pos": (data.root_pos_w[env_id] - scene.env_origins[env_id]).tolist(),
         "rot": data.root_quat_w[env_id].tolist(),
     }
+
+
+def toy_blocks_reset_scenes(env) -> list[dict]:
+    """Read the shared Toy Blocks attempt scene before the first action."""
+    scene = env.scene
+    names = env.cfg.tracked_object_names
+    robot = scene["robot"].data
+    box = scene["storage_box"].data
+    factors = start_factors(scene, env.cfg, range(env.num_envs))
+    return [
+        {
+            "step": 0,
+            "env_origin_world_m": scene.env_origins[env_id].tolist(),
+            "objects": {
+                name: {
+                    **asset_pose(scene, name, env_id),
+                    "linear_velocity_m_s": scene[name].data.root_lin_vel_w[env_id].tolist(),
+                    "angular_velocity_rad_s": scene[name].data.root_ang_vel_w[env_id].tolist(),
+                }
+                for name in names
+            },
+            "storage_box": {
+                **asset_pose(scene, "storage_box", env_id),
+                "linear_velocity_m_s": box.root_lin_vel_w[env_id].tolist(),
+                "angular_velocity_rad_s": box.root_ang_vel_w[env_id].tolist(),
+            },
+            "robot": {
+                "joint_names": list(scene["robot"].joint_names),
+                "joint_pos": robot.joint_pos[env_id].tolist(),
+                "joint_vel": robot.joint_vel[env_id].tolist(),
+            },
+            "lighting": factors[env_id].get("lighting", {}),
+            "instruction": env.cfg.task_text(env, env_id),
+        }
+        for env_id in range(env.num_envs)
+    ]
