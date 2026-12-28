@@ -2,6 +2,8 @@
 
 [文件總覽](../README.md) · [專案首頁](../../README.md) · [協作規則](../../AGENTS.md) · [開發與送審流程](development-workflow.md)
 
+[2026-12-28 GitHub PR／Issue 與本機待提交彙整](progress/github-status-2026-12-28.md)。
+
 要確認**現在能做什麼**，先看雙人進度圖。要確認**做完怎麼驗收**，查 [T001–T046 驗收細項](tasks.md)與 [US1–US5 共用驗收矩陣](validation-matrix.md)。
 
 | 查閱內容 | GitHub 閱讀版 | 本機互動版 |

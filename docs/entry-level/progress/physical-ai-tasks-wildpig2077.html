@@ -97,6 +97,7 @@ footer{margin-top:24px;border-top:1px solid var(--border);padding-top:15px;font-
 </head>
 <body>
 <main>
+<p>2026-12-28 核對：T007–T014 依 PR #44 的新建 LeRobot v3 雙環境驗收勾選；續錄與正式品質仍待驗。<a href="github-status-2026-12-28.md">GitHub 全部 PR／Issue 與待辦</a>。T015、T016、T039 的新增標記由待審 PR #50 處理。</p>
 <nav aria-label="專案文件"><b><svg width="62" height="23" viewBox="0 0 62 23" aria-hidden="true"><path fill="#239f80" fill-rule="evenodd" d="M0 21V3h19v18h-5v-6a4.5 4.5 0 0 0-9 0v6Z"/><circle cx="31" cy="12" r="9.5" fill="#4d85de"/><path d="M42 21 52 2l10 19Z" fill="#e26853"/></svg> 積木入盒 · 純 IL</b><div class="links"><a href="../README.md">工作索引</a><a href="physical-ai-execution-plan.html">雙人進度圖</a><a href="physical-ai-tasks-kamiting.html">KamiTing</a><a href="physical-ai-tasks-wildpig2077.html" aria-current="page">WildPig2077</a><a href="physical-ai-execution-explained.html">驗收說明</a></div></nav>
 <header class="heading">
   <div><h1>WildPig2077 的檢查清單</h1><p>先確認 B 的情境切分，同時準備 C 的抓放策略。錄製追蹤通過後補 A 的整臂測試。先小批交接，再正式蒐集。</p></div>
@@ -127,36 +128,36 @@ footer{margin-top:24px;border-top:1px solid var(--border);padding-top:15px;font-
   <span><code>T006</code><strong>隔離測試情境</strong> <em>原三顆切分已合併。盒位配對整組隔離，範圍和數量留待 T032。</em></span></label><a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/33">PR #33 · 已合併</a>
 </div>
 <div class="row" data-owner="w">
-  <label><input type="checkbox" value="7" autocomplete="off">
-  <span><code>T007</code><strong>建立嘗試紀錄</strong> <em>每次嘗試只有一個識別碼，例外與重複結束可追查。</em></span></label>
+  <label><input type="checkbox" value="7" autocomplete="off" checked>
+  <span><code>T007</code><strong>建立嘗試紀錄</strong> <em>每次嘗試只有一個識別碼，例外與重複結束可追查。 <a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/44">PR #44 已合併</a></em></span></label>
 </div>
 <div class="row" data-owner="w">
-  <label><input type="checkbox" value="8" autocomplete="off">
-  <span><code>T008</code><strong>串接重設與停止</strong> <em>分開自身失敗、其他環境牽連中斷及手動停止。</em></span></label>
+  <label><input type="checkbox" value="8" autocomplete="off" checked>
+  <span><code>T008</code><strong>串接重設與停止</strong> <em>分開自身失敗、其他環境牽連中斷及手動停止。 <a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/44">PR #44 已合併</a></em></span></label>
 </div>
 <div class="row" data-owner="w">
-  <label><input type="checkbox" value="9" autocomplete="off">
-  <span><code>T009</code><strong>記錄首筆有效影格</strong> <em>保留重設與跳過前五步後的實際位置、時間及有效影格數。</em></span></label>
+  <label><input type="checkbox" value="9" autocomplete="off" checked>
+  <span><code>T009</code><strong>記錄首筆有效影格</strong> <em>保留重設與跳過前五步後的實際位置、時間及有效影格數。 <a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/44">PR #44 已合併</a></em></span></label>
 </div>
 <div class="row" data-owner="w">
-  <label><input type="checkbox" value="10" autocomplete="off">
-  <span><code>T010</code><strong>核對寫入索引</strong> <em>只在保存成功後關聯資料集索引。</em></span></label>
+  <label><input type="checkbox" value="10" autocomplete="off" checked>
+  <span><code>T010</code><strong>核對寫入索引</strong> <em>只在保存成功後關聯資料集索引。 <a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/44">PR #44 已合併</a></em></span></label>
 </div>
 <div class="row" data-owner="w">
-  <label><input type="checkbox" value="11" autocomplete="off">
-  <span><code>T011</code><strong>處理末輪和例外</strong> <em>未完成回合不得跨到下一次重設。</em></span></label>
+  <label><input type="checkbox" value="11" autocomplete="off" checked>
+  <span><code>T011</code><strong>處理末輪和例外</strong> <em>未完成回合不得跨到下一次重設。 <a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/44">PR #44 已合併</a></em></span></label>
 </div>
 <div class="row" data-owner="w">
-  <label><input type="checkbox" value="12" autocomplete="off">
-  <span><code>T012</code><strong>重算資料差額</strong> <em>核對嘗試、成功、寫入、採用四種數量與來源。</em></span></label>
+  <label><input type="checkbox" value="12" autocomplete="off" checked>
+  <span><code>T012</code><strong>重算資料差額</strong> <em>核對嘗試、成功、寫入、採用四種數量與來源。 <a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/44">PR #44 已合併</a></em></span></label>
 </div>
 <div class="row" data-owner="w">
-  <label><input type="checkbox" value="13" autocomplete="off">
-  <span><code>T013</code><strong>雙環境驗收</strong> <em>一成一敗、交換成功者、牽連中斷、無影格與末輪等案例均可反查。</em></span></label>
+  <label><input type="checkbox" value="13" autocomplete="off" checked>
+  <span><code>T013</code><strong>雙環境驗收</strong> <em>一成一敗、交換成功者、牽連中斷、無影格與末輪等案例均可反查。 <a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/44">PR #44 已合併</a></em></span></label>
 </div>
 <div class="row" data-owner="w">
-  <label><input type="checkbox" value="14" autocomplete="off">
-  <span><code>T014</code><strong>交付追蹤操作方式</strong> <em>記錄命令、恢復方法及已驗證的環境數與錄製模式。</em></span></label>
+  <label><input type="checkbox" value="14" autocomplete="off" checked>
+  <span><code>T014</code><strong>交付追蹤操作方式</strong> <em>記錄命令、恢復方法及已驗證的環境數與錄製模式。 <a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/44">PR #44 已合併</a></em></span></label>
 </div>
 <a href="../tasks.md#b-資料蒐集系統">完整驗收條件與檔案路徑 ↗</a>
 </div>
@@ -182,7 +183,7 @@ footer{margin-top:24px;border-top:1px solid var(--border);padding-top:15px;font-
 <h3>可重跑的環境與一致的時序</h3><p>我支援 KamiTing 的工程對齊，交付整臂接觸與夾持實測，供 T020 彙整。</p>
 <div class="row" data-owner="w">
   <label><input type="checkbox" value="19" autocomplete="off">
-  <span><code>T019</code><strong>驗證實際夾持</strong> <em>對照接觸、滑落、整臂搬運及三顆正常入盒後的接觸與支撐，補足獨立夾具的限制。 單顆綠塊試跑已有<a href="../toy-blocks-manipulation-contact.md">雙視角對照</a>（<a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/46">PR #46 待審</a>），三顆正常入盒後的接觸與支撐，以及 PR #44 合併後的整合驗收待做。</em></span></label>
+  <span><code>T019</code><strong>驗證實際夾持</strong> <em>對照接觸、滑落、整臂搬運及三顆正常入盒後的接觸與支撐，補足獨立夾具的限制。 單顆綠塊試跑已有<a href="../toy-blocks-manipulation-contact.md">雙視角對照</a>（<a href="https://github.com/WildPig2077/physical-ai26-course-project/pull/46">PR #46 已合併，T019 部分交付</a>），三顆正常入盒後的接觸與支撐，以及 PR #44 合併後的整合驗收待做。</em></span></label>
 </div>
 <a href="../tasks.md#a-工程環境與對齊">完整驗收條件與檔案路徑 ↗</a>
 </div>
