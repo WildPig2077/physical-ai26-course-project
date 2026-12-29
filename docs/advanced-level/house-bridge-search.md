@@ -104,7 +104,10 @@ python -B -m scripts.analysis.house_bridge_candidates \
 | 本組額外複測與逐題資料 | 承重，對照 → 試驗 | 原判定，對照 → 試驗 | 首 440 步命令和所記錄的物理量都相同 |
 |---|---:|---:|---:|
 | [9322，68～71](evidence/bridge-paired-9322.csv) | 3/4 → 4/4 | 3/4 → 4/4 | 3/4 |
+| [9323，60～63](evidence/bridge-paired-9323.csv) | 3/4 → 4/4 | 2/4 → 3/4 | 3/4 |
 
 - 第 70 題對照在 440 步被拒，試驗組於 1,178 步成屋。兩條完整物理軌跡的雜湊分別與單跑對照和提前四步試驗相同，這是重現同一個成功案例。相反倒向的第 71 題兩版都成功，但第一步命令已不同。不能說四對都只更動了閉爪時機。
-- 以本頁的 Bash 指令使用完整的兩個程式副本。模擬端取 `--pilot-seed 9322 --indices 68 69 70 71`，稽核端使用相同種子，整批讀取、不指定子集。各自通過 [audit.batch](../../scripts/diagnostics/house_righting/audit.py) 後，以 [recovery_compare.details](../../scripts/diagnostics/house_righting/recovery_compare.py) 核對影像、承重、接觸與命令。
+- 第 62 題的接近路線在本次輸入仍可用。原對照因距橋不足未抓取，試驗版選 −18 mm、預收起點 191、維持 2 步，並於 1,178 步完成。此時首圖、起步狀態和軌跡與先前單跑不同。查核發現第 643 步夾指對紅頂有 0.056 N 正力，早於第 654 步開始持續閉合。沒有觸發力警報。不能因此推論所有預收夾持都安全。第 63 題兩組也都通過，但起步狀態不同。
+- 第 61 題兩版都承重，紅頂峰速分別為 17.090、15.443 mm/s，在終點前 30 步分別有 8、7 步超過門檻。原判定均逾時。同一個四題批次沒有額外的承重失敗。
+- 以本頁的 Bash 指令使用完整的兩個程式副本。模擬端取 `--pilot-seed 9322 --indices 68 69 70 71` 或 `--pilot-seed 9323 --indices 60 61 62 63`，稽核端使用相同種子，整批讀取、不指定子集。各自通過 [audit.batch](../../scripts/diagnostics/house_righting/audit.py) 後，以 [recovery_compare.details](../../scripts/diagnostics/house_righting/recovery_compare.py) 核對影像、承重、接觸與命令。
 - 表中 `role` 分為對照 `control` 和試驗 `trial`，一題各一列。`same_prefix_state` 核對從重設至第 440 步的關節角度與速度、物件位姿與線速度、接觸紀錄及逐對受力。`same_prefix_command` 比對前 440 步實際命令。共同執行範圍內的第一個相異動作記在 `first_changed_shared_action`，超出共同範圍的步數另列，缺測欄留空。
