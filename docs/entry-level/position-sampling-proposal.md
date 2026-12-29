@@ -60,7 +60,7 @@
 
 ## 收納盒的初始位置與途中位移
 
-**本組小批方案，尚未驗收。** [官方錄製](../../packages/simulator/src/simulator/tasks/toy_blocks_collection/toy_blocks_collection_env_cfg.py#L87-L96)和[公開評測](../../eval/toy_blocks_collection_eval.py#L87-L98)的收納盒起點均為環境局部 XY (3.00, 0.80) m。固定起點的盒子仍能被推動。[既有 V3 回合](rmpflow-box-contact.md#碰盒後的位移與抓放)開始搬運紅積木時，盒位相對首次碰盒前偏移的中位數為 6.67 cm。這個量級用來安排開發測點，沒有證明可操作範圍或最佳訓練分布。
+**本組小批方案，尚未驗收。** [官方錄製](../../packages/simulator/src/simulator/tasks/toy_blocks_collection/toy_blocks_collection_env_cfg.py#L96-L106)和[公開評測](../../eval/toy_blocks_collection_eval.py#L87-L98)的收納盒起點均為環境局部 XY (3.00, 0.80) m。固定起點的盒子仍能被推動。[既有 V3 回合](rmpflow-box-contact.md#碰盒後的位移與抓放)開始搬運紅積木時，盒位相對首次碰盒前偏移的中位數為 6.67 cm。這個量級用來安排開發測點，沒有證明可操作範圍或最佳訓練分布。
 
 ### 先看相同積木排列下，放置會不會跟著盒位改變
 
