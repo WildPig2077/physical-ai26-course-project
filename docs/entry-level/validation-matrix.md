@@ -209,7 +209,7 @@ T033–T035 依[位置驗證流程](../object_pose.md)保留完整矩形結果�
 US4、US5 分列四件事，避免把入盒次數當成可用示範數。
 
 1. **首次達標**　在 60 s 內三顆同時符合公開幾何判定記 `S`。[同一步達標與逾時](../../scripts/rollout.py#L685-L688)採成功優先，之後滑出或中斷仍保留首次成功。
-2. **結尾判定**　[錄製端](../../scripts/datagen/generate.py#L125-L141)關閉自動逾時與成功終止，另讀 `success_mask`，依 US1 區分達標、未達標、未執行與判定異常。
+2. **結尾判定**　[錄製端](https://github.com/WildPig2077/physical-ai26-course-project/blob/289cbfcf1aad006ff44b18d75b80812480017dbf/scripts/datagen/generate.py#L140-L149)關閉自動逾時與成功終止，另讀 `success_mask`，依 US1 區分達標、未達標、未執行與判定異常。
 3. **實際寫入**　依 US1 核對索引。學生 Rollout 不適用第 2、3 項。
 4. **放手後品質**　依固定觀察窗查放手、完整入盒與穩定性。無後段記未觀測，不改官方分數。品質不合格或缺必要證據的示範先隔離。
 
