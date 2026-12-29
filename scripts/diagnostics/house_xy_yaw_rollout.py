@@ -26,6 +26,8 @@ from scripts.diagnostics import house_xy_yaw_contour as contour, house_xy_yaw_ik
 
 paired = reset.paired
 SEED = 9317
+D_SEEDS = (9318, 9319, 9320)
+D_INDICES = tuple(range(3, 48, 4))
 LIMIT = 1200
 
 
@@ -203,22 +205,34 @@ def save(out, header, records):
     replay.write_json(out/"summary.json", native(result))
 
 
+def pilot_indices(seed, indices=None):
+    """Keep all original upright cases. Extra seeds are D-only development trials."""
+    if type(seed) is not int or seed not in (SEED, *D_SEEDS):
+        raise ValueError("Unknown development seed")
+    allowed = range(48) if seed == SEED else D_INDICES
+    selected = list(allowed if indices is None else indices)
+    if (not selected or not all(type(i) is int and i in allowed for i in selected)
+            or len(set(selected)) != len(selected)):
+        raise ValueError("Require distinct upright indices for this seed")
+    return selected
+
+
 def evaluate(env, args, startup, success, plan, model):
     import torch
 
     if env.step_dt != env.physics_dt or not np.isclose(env.step_dt, 1/60):
         raise ValueError("Expected one 60 Hz physics step per command")
-    env.reset(seed=SEED)
+    env.reset(seed=args.pilot_seed)
     contacts = reset.replay.Contacts(env)
     constants = dict(green_block=(success.GREEN_CENTER_IN_ROOT, success.GREEN_SPAN_AXIS_R, 0.),
                      red_block=(success.RED_CENTER_IN_ROOT, success.RED_LONG_BASE_AXIS_R, 0.))
-    cases = list(reset.cases(SEED))[:48]
+    cases = list(reset.cases(args.pilot_seed))[:48]
     modules = [reset, reset.pilot, reset.replay, replay, paired, visual, vision, contour, ik,
                evidence, evidence.t039, student, startup, success]
     files = [__file__, inspect.getfile(plan), inspect.getfile(type(env.cfg)), *(m.__file__ for m in modules)]
     header = dict(scope="Upright XY+yaw diagnostic. Not a student acceptance run.", rankable=False,
                   device_name=torch.cuda.get_device_name(env.device) if str(env.device).startswith("cuda") else "cpu",
-                  mode=args.mode, indices=args.indices, seed=SEED, task=paired.TASK, step_dt_s=env.step_dt,
+                  mode=args.mode, indices=args.indices, seed=args.pilot_seed, task=paired.TASK, step_dt_s=env.step_dt,
                   model_sha256=replay.digest(args.model_dir/"model.npz"), command_count=775, max_steps=LIMIT,
                   settle_steps=30, aa=env.sim.get_setting("/rtx/post/aa/op"), contact_order=replay.CONTACTS,
                   source_sha256={Path(p).name: replay.digest(Path(p)) for p in files})
@@ -254,12 +268,16 @@ def main():
     parser.add_argument("--mode", required=True, choices=("gt", "rgb", "contour"))
     parser.add_argument("--model-dir", required=True, type=Path)
     parser.add_argument("--out-dir", required=True, type=Path)
-    parser.add_argument("--indices", type=int, nargs="+", default=list(range(48)))
+    parser.add_argument("--pilot-seed", type=int, default=SEED, choices=(SEED, *D_SEEDS))
+    parser.add_argument("--indices", type=int, nargs="+", help="Default all 48 at 9317, D only for new seeds")
     AppLauncher.add_app_launcher_args(parser)
     args = parser.parse_args()
-    if (not args.enable_cameras or len(set(args.indices)) != len(args.indices)
-            or not set(args.indices) <= set(range(48))):
-        parser.error("Require --enable_cameras and unique upright indices from 0 to 47")
+    if not args.enable_cameras:
+        parser.error("Require --enable_cameras")
+    try:
+        args.indices = pilot_indices(args.pilot_seed, args.indices)
+    except ValueError as exc:
+        parser.error(str(exc))
     if args.out_dir.exists() and any(args.out_dir.iterdir()):
         parser.error("Specify an empty or new output directory")
     if replay.digest(args.model_dir/"model.npz") != FROZEN[4][0]:
@@ -274,7 +292,7 @@ def main():
         from simulator.tasks.house_assembly import startup, success
 
         cfg = parse_env_cfg(paired.TASK, device=args.device, num_envs=1)
-        cfg.seed = SEED
+        cfg.seed = args.pilot_seed
         cfg.use_joint_position_actions()
         cfg.recorders = None
         cfg.terminations.success = cfg.terminations.time_out = None

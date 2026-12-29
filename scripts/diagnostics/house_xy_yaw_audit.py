@@ -26,7 +26,7 @@ from scripts.diagnostics.house_yaw_commands import plan
 from scripts.advanced.house_stability_probe import probe
 
 ev = run.evidence
-SIM = Path(__file__).resolve().parents[2]/"packages/simulator/src/simulator/tasks/house_assembly"
+SIM = Path(run.reset.__file__).resolve().parents[2]/"packages/simulator/src/simulator/tasks/house_assembly"
 CASES = list(run.reset.cases(run.SEED))[:48]
 
 
@@ -69,13 +69,17 @@ def sources(recorded, mode="gt"):
     The original launchers recorded no IK/T039 file hash. Every predicted
     action and each metric is still recomputed from the supplied inputs.
     """
+    expected = ("5f5e1078fa18ea0ae80396f3451cf8d92d223f3d423c9aa63335c371d9e14de4" if mode == "contour"
+                else "fd2c5ed9ca78333c3002c48d4455cdb72d13ffc9abfec40b267226c799e1cbdd")
+    return _sources(recorded, mode, expected)
+
+
+def _sources(recorded, mode, expected):
     recorded = dict(recorded)
     modules = [run.reset, run.reset.pilot, run.reset.replay, run.replay, run.paired,
                run.visual, run.vision, ev, run.student]
     legacy = recorded.pop("run_yaw.py", None)
     if legacy is not None:
-        expected = ("5f5e1078fa18ea0ae80396f3451cf8d92d223f3d423c9aa63335c371d9e14de4" if mode == "contour"
-                    else "fd2c5ed9ca78333c3002c48d4455cdb72d13ffc9abfec40b267226c799e1cbdd")
         require(legacy == expected, "unknown pilot launcher")
         if mode == "contour":
             require(recorded.pop("visible.py", None) == ev.sha256(Path(run.contour.__file__).read_bytes()),
@@ -208,10 +212,10 @@ def diagnostics(t, geometry, cfg):
                 terminal_marker_diameter_mm=p["diameter_mm"][-1], terminal_marker_path_mm=p["path_mm"][-1])
 
 
-def inspect_case(folder, row, model, geometry, thresholds):
+def inspect_case(folder, row, model, geometry, thresholds, *, cases=CASES):
     i = row["episode"]
     t = verify_trace(folder, row)
-    physical = verify_start(row, t, CASES[i], geometry, thresholds)
+    physical = verify_start(row, t, cases[i], geometry, thresholds)
     gt = run.from_state(row["start"], geometry)
     reject, pose, command_error = replan(model, row, t, gt)
     n, ok = row["steps"], row["succeeded"]
@@ -252,6 +256,12 @@ def inspect_case(folder, row, model, geometry, thresholds):
 def read_run(mode, folder, model, partial):
     data = json.loads((folder/"summary.json").read_bytes())
     core = sources(data["source_sha256"], mode)
+    result = _read_run(mode, folder, model, data, partial, run.SEED, CASES, list(range(48)))
+    return result, core
+
+
+def _read_run(mode, folder, model, data, partial, seed, cases, expected_indices):
+    """Verify a launch after the caller validates its source manifest."""
     raw_mode = mode
     if data.get("estimator") is not None:
         require(data["estimator"] == "visible" and mode == "contour" and
@@ -260,14 +270,14 @@ def read_run(mode, folder, model, partial):
     planned = data["indices"]
     batch = data["episodes"]
     logs = [json.loads(line) for line in (folder/"episodes.jsonl").read_bytes().splitlines()]
-    require(data["mode"] == raw_mode and data["seed"] == run.SEED and data["task"] == run.paired.TASK
+    require(data["mode"] == raw_mode and data["seed"] == seed and data["task"] == run.paired.TASK
             and data["model_sha256"] == run.FROZEN[4][0] and data["step_dt_s"] == 1/60 and data["aa"] == 2
             and data["max_steps"] == run.LIMIT and data["command_count"] == 775 and data["settle_steps"] == 30
             and data["contact_order"] == list(run.replay.CONTACTS) and not data["rankable"], "run protocol")
     keys = [row["episode"] for row in batch]
     require(planned and all(type(i) is int for i in planned+keys)
             and logs == batch and keys == planned[:len(batch)] and len(set(planned)) == len(planned)
-            and set(planned) <= set(range(48)) and (partial or keys == list(range(48))), "incomplete or reordered")
+            and set(planned) <= set(expected_indices) and (partial or keys == expected_indices), "incomplete or reordered")
     successes = sum(r["succeeded"] for r in batch)
     require(data["planned_cases"] == len(planned) and data["attempted"] == len(batch)
             and data["missing"] == len(planned)-len(batch) and data["complete"] == (planned == keys)
@@ -282,11 +292,11 @@ def read_run(mode, folder, model, partial):
         i = row["episode"]
         require(row["mode"] == raw_mode, "foreign policy")
         try:
-            result[i] = inspect_case(folder, dict(row, mode=mode), model, const, thresholds)
+            result[i] = inspect_case(folder, dict(row, mode=mode), model, const, thresholds, cases=cases)
         except Exception as exc:
             raise ValueError(f"{mode} index {i}: {exc}") from exc
-    print(mode, "verified", len(result), "successful", successes, "missing of 48", 48-len(result))
-    return result, core
+    print(mode, "verified", len(result), "successful", successes, "missing", len(expected_indices)-len(result))
+    return result
 
 
 def merge(*batches):
