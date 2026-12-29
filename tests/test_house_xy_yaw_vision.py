@@ -4,6 +4,8 @@ import json
 import numpy as np
 import pytest
 
+from scripts.diagnostics import house_xy_yaw_contour as contour
+from scripts.diagnostics import house_xy_yaw_rollout as rollout
 from scripts.diagnostics.house_xy_yaw_vision import SHAPES, angle_error, estimate, predict
 
 
@@ -33,9 +35,10 @@ def synthetic(yaw):
 
 
 @pytest.mark.parametrize("yaw", [0., 21., 72., 91., 123., 155., 179.])
-def test_projection_on_synthetic_silhouettes(yaw):
+@pytest.mark.parametrize("estimator", [estimate, contour.estimate])
+def test_projection_on_synthetic_silhouettes(yaw, estimator):
     camera, poses, rgb = synthetic(yaw)
-    estimated = estimate(rgb, **camera)
+    estimated = estimator(rgb, **camera)
     for name, truth in poses.items():
         assert np.linalg.norm(np.subtract(estimated[name]["xy_m"], truth)) < .005
         assert angle_error(estimated[name]["yaw_deg"], yaw) < 5.
@@ -55,3 +58,25 @@ def test_missing_detection_and_input_boundary(tmp_path):
     with pytest.raises(FileExistsError):
         predict(source, result)
     assert angle_error(179., 1.) == 2.
+
+
+def test_touching_edges_and_arch_excluded():
+    a = np.zeros((64, 64), bool)
+    a[10:40, 10:30] = True
+    a[30:40, 18:22] = False
+    b = np.zeros_like(a)
+    b[10:40, 30:40] = True
+    edge, _, _, removed = contour._outline(a, b)
+    assert removed >= 30 and np.max(edge[:, 0]) < 30
+    assert not np.any((edge[:, 1] == 30) & (edge[:, 0] > 18) & (edge[:, 0] < 22))
+
+
+@pytest.mark.parametrize("visible", [True, False])
+def test_estimator_gets_only_rgb_and_calibration(monkeypatch, visible):
+    camera, _, rgb = synthetic(22.)
+    def observe(frame, **kwargs):
+        assert rgb is frame
+        assert kwargs == camera
+        return "ok"
+    monkeypatch.setattr(contour if visible else rollout.vision, "estimate", observe)
+    assert rollout.from_image(rgb, dict(camera, mask="no", case_id="no", gt="no"), visible=visible) == "ok"
