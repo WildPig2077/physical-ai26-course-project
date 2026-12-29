@@ -38,6 +38,7 @@
 
 | 日期（臺灣） | 完成的工作 | 證據和版本 |
 |---|---|---|
+| 12/29 | 9322 第 70 題降低夾爪實測失敗。最高只抬升 1.27 mm，兩指互碰 402 步，不能選入成功示範。 | [失敗過程](docs/advanced-level/house-bridge-search.md#沿脊外移再把夾爪放低) · [接觸讀值](docs/advanced-level/evidence/ridge-lower-9322-70.csv) |
 | 12/29 | 9321 完整重跑，原版與修正版承重 18/24、23/24，原判定 16/24、22/24。 | [24 題和事件](https://github.com/WildPig2077/physical-ai26-course-project/commit/4b3fcede9a4eec1c82bd3c22513046e01dee391e) |
 | 12/29 | 同一擺位兩個倒向都承重的組數由 31/48 增至 41/48。兩題被拒後另查 128 組候選。 | [逐組重算](https://github.com/WildPig2077/physical-ai26-course-project/commit/8b199b6fd0ae912bea1c690be926cb8bea5e0621) · [離線枚舉](https://github.com/WildPig2077/physical-ai26-course-project/commit/e69032be6443c72d943b80fe6724df9eeb268bec) |
 | 12/29 | 觀測翻轉角度，另驗證已扶正後的抓取拒絕。 | [前視讀值](https://github.com/WildPig2077/physical-ai26-course-project/commit/de0ac9f60fbd6c3f199bbacb4d076126392a88b3) · [兩對實測](https://github.com/WildPig2077/physical-ai26-course-project/commit/e7e511e3c554591b553018c9e7bda9c0001b22f8) |
