@@ -14,7 +14,8 @@
 該筆 775 列原命令重播的末段成功與物理支撐均通過。
 八次嘗試小批已完成：教師末段成功 7/8，保存七筆並通過完整影片與動作回讀、切分檢查；
 失敗第 4 次只有日誌，尚無物理歸因。七筆物理重播均通過，新 v4 已凍結（雜湊開頭 `8437a65b151e`）；
-固定 20 題自主開發評測進行中，控制器配對仍待驗收。
+固定 20 題自主開發評測已完成：成功與末段物理支撐均 20/20，完整核對 14,760 張 RGB。
+這批是直立、固定朝向的既有開發案例；側倒控制器配對仍待驗收。
 扶正執行與稽核已支援明確指定新權重雜湊及任務時序檢查，預設仍要求歷史權重；相關 114 項測試通過，
 使用方式見同一份[本機重建說明](docs/advanced-level/house-local-rebuild.md#新模型如何接到扶正實驗)。
 本機逐段進度與原始產物見 `outputs/advanced/local-rebuild/PROGRESS.md`。
@@ -62,7 +63,7 @@ python -I -B -S scripts/analysis/house_tip_screen.py --check docs/advanced-level
 
 | 日期（臺灣） | 完成的工作 | 證據和版本 |
 |---|---|---|
-| 12/30 | 本機重建：198 項離線測試、幾何正反例、一筆 pilot 通過；另八次嘗試保存七筆，完整回讀與物理重播皆通過，擬合新 v4。與歷史 96 題分開。 | [本機重建與限制](docs/advanced-level/house-local-rebuild.md) · [七筆回讀](docs/advanced-level/evidence/local-rebuild-batch08.json) · [重播](docs/advanced-level/evidence/local-rebuild-batch08-replay.json) · [擬合](docs/advanced-level/evidence/local-rebuild-v4-training.json) |
+| 12/30 | 本機重建：八次嘗試保存七筆，回讀與物理重播均通過；新 v4 完成直立開發 20/20，完整 RGB 稽核通過。與歷史側倒 96 題分開。 | [本機重建與限制](docs/advanced-level/house-local-rebuild.md) · [七筆回讀](docs/advanced-level/evidence/local-rebuild-batch08.json) · [重播](docs/advanced-level/evidence/local-rebuild-batch08-replay.json) · [擬合](docs/advanced-level/evidence/local-rebuild-v4-training.json) · [20 題逐題表](docs/advanced-level/evidence/local-rebuild-v4-dev20.csv) |
 | 12/29 | 9321 新一批承重 24/24，原判定 22/24。第 75 題在第 269 步已翻正，整批未觸發補推。 | [完整批次](docs/advanced-level/house-tip-assist.md#完整批次實測) · [第 75 題紀錄](docs/advanced-level/evidence/tip-case-75.csv) |
 | 12/29 | 9323 第 60～63 題承重 3/4 → 4/4，原判定 2/4 → 3/4。第 62 題在另一次起步也完成，第 61 題仍超速。 | [雙向複測](docs/advanced-level/house-bridge-search.md#換成同批四題會怎樣) · [八份執行紀錄](docs/advanced-level/evidence/bridge-paired-9323.csv) |
 | 12/29 | 401 筆歷史回查只有兩筆符合短推條件，對應同一個擺位和同一份物理軌跡。另有 41 筆不適用、11 筆無法判斷。 | [觸發條件與重現](docs/advanced-level/house-tip-assist.md) · [逐筆回查](docs/advanced-level/evidence/tip-assist-screen.csv) |
