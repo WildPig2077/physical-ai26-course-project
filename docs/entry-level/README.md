@@ -25,7 +25,7 @@ HTML 請在本機用瀏覽器開啟。試勾只在當頁有效，重新整理會
 | [B 資料蒐集系統](tasks.md#b-資料蒐集系統) | [批次紀錄範本](experiment-log-template.md) · [每次嘗試的紀錄規則](attempt-record-contract.md) | [示範錄製](../data_collection.md) |
 | [C 教師最佳化](tasks.md#c-教師最佳化) | [教師驗收與對照](https://github.com/WildPig2077/physical-ai26-course-project/issues/4) · [控制方式](../robot-arm-control.md) | [官方狀態機](../../packages/simulator/src/simulator/datagen/state_machine/toy_blocks_collection.py) |
 | [D 學生模型開發](tasks.md#d-學生模型開發) | [T027–T028 合成前測](il-smoke-run.md) · [學生架構與 S0–S4 實驗](https://github.com/WildPig2077/physical-ai26-course-project/issues/23) | [策略輸入與執行](../rollout.md) |
-| [E 小批資料交接](tasks.md#e-小批資料交接) | [資料集最小保存與交接清單](dataset-handoff.md) · [八維動作重播與試訓](validation-matrix.md#4-us3-官方八維介面交接t023-至-t029) | [資料檢視](../lerobot_dataset_visualizer.md) |
+| [E 小批資料交接](tasks.md#e-小批資料交接) | [資料集最小保存與交接清單](dataset-handoff.md) · [八維動作重播與試訓](validation-matrix.md#4-us3-官方八維介面交接t023-至-t029) · [T041 量測前測與選模提案](metrics-validation.md) | [資料檢視](../lerobot_dataset_visualizer.md) |
 | [F 正式資料蒐集](tasks.md#f-正式資料蒐集) | [位置泛化範圍](https://github.com/WildPig2077/physical-ai26-course-project/issues/5) · [取樣、切分與覆蓋](experiment-protocol.md) | [位置驗證](../object_pose.md) · [驗證流程](../data_verification.md) |
 | [G 學生訓練與最佳化](tasks.md#g-學生訓練與最佳化) | [固定資料比較](validation-matrix.md#6-us5-固定資料比較與配對評測t037-至-t043) | [LeRobot 訓練](../lerobot_training.md) |
 | [H 正式評測與交付](tasks.md#h-正式評測與交付) | [配對評測與報告](experiment-protocol.md) · [量測自測](validation-matrix.md#7-共用四事件指標配對與量測自測t039-至-t041) | [公開入盒判定](../../eval/toy_blocks_collection_eval.py) |
