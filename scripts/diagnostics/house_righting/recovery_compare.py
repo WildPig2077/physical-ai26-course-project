@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import audit, early_contacts, gate_compare as gate, recover_events, rollout, strict_contacts, verify_saved
+from . import audit, completion, early_contacts, gate_compare as gate, recover_events, rollout, strict_contacts, verify_saved
 from .audit import require
 
 SEEDS = (9318, 9321, 9322, 9323)
@@ -139,12 +139,13 @@ def details(record, model):
         switches = v4_switches(data["action"])
         contact_audit = strict_contacts.classify(row, data)
         timing = early_contacts.audit(row, data)
+        placed = completion.measure(data, stacked=row["stacked"])
         frame_count = verify_saved.verify(folder, row, data, model)
     require(len(force) == checked["steps"]+1 and bool(checked["executed"]) == (len(force)>gate.END+1),
             "phase boundary")
     extra = dict(verified_images=frame_count, trace_sha256=row["trace_sha256"], command_sha256=row["command_sha256"],
                  verified_end=int(row["support"]["verified_physical_end"]),
-                 v4_action_switches=switches, **interventions(row), **timing)
+                 v4_action_switches=switches, **interventions(row), **timing, **placed)
     for k in ("first_righted_step", "righted_at_440", "phase1_roof_bridge_N", "executed",
               "first_stack_step", "final_support_steps", "final_peak_green_mm_s"):
         extra[k] = checked[k]
@@ -233,6 +234,7 @@ def compare(before, after, seed, weight, *, reverse_eight=False, forward_eight=F
                   pilot_seed=seed, raise_mm=3, gate_trim=True, kind="vision",
                   source_sha256=dict(before=base_source, after=recovery_source),
                   recovery_extra_sources=extras, prefix_strata=prefix_strata(pairs),
+                  supported_placement=completion.summarize(pairs),
                   contact_cases={k:safety(pairs,k) for k in ("before","after")},
                   checked_contact_cases={k:checked_contacts(pairs,k) for k in ("before","after")},
                   early_contact_cases={k:early_forces(pairs,k) for k in ("before","after")},
