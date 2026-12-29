@@ -29,6 +29,26 @@ reset, visual, paired, digest = yaw.reset, yaw.visual, yaw.paired, yaw.replay.di
 PREFIX, WINDOW, CAP = 440, 30, 1200
 SAVE = {0, 174, 204, 236, 270, 440, 662, 1081}
 
+
+def model_sha256_arg(value):
+    if not isinstance(value, str) or len(value) != 64 or any(c not in "0123456789abcdef" for c in value):
+        raise ValueError("Expected a lowercase 64-character SHA-256 checkpoint pin")
+    return value
+
+
+def add_checkpoint_argument(parser):
+    parser.add_argument("--model-sha256", type=model_sha256_arg,
+                        help="Explicit pin for a rebuilt v4; omit to require the historical frozen checkpoint")
+
+
+def check_checkpoint(weight, model_sha256=None, *, legacy=False):
+    historical = yaw.FROZEN[4][0]
+    expected = historical if model_sha256 is None else model_sha256_arg(model_sha256)
+    check(not legacy or expected == historical, "legacy archives require the historical checkpoint")
+    check(weight.name == "model.npz" and digest(weight) == expected, "Wrong checkpoint")
+    return expected
+
+
 def predict(rgb, cam):
     return yaw.native(fallen_vision.estimate(rgb, **{k:cam[k] for k in ("pos_m","quat_wxyz","intrinsics")}))
 
@@ -421,6 +441,7 @@ def case_specs(indices, *, pilot_seed=yaw.SEED):
 def build_parser():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-dir",type=Path,required=True,help="Folder containing the frozen v4 model.npz")
+    add_checkpoint_argument(parser)
     parser.add_argument("--out-dir",type=Path,required=True,help="New directory for this run")
     parser.add_argument("--indices",type=int,nargs="+",default=list(range(56,80)),
                         help="E indices 56 to 79 by default. 54 and 55 are separate calibration cases.")
@@ -439,7 +460,7 @@ def main():
     check(args.headless and args.enable_cameras and not out.exists(), "Fresh headless run with cameras required")
     cases=case_specs(args.indices,pilot_seed=args.pilot_seed)
     model_file=args.model_dir/"model.npz"
-    check(digest(model_file)==yaw.FROZEN[4][0],"Wrong checkpoint")
+    check_checkpoint(model_file, args.model_sha256)
     model=yaw.student.VisualIL(model_file,expected_version=4).model
     mm=height_mm(args.raise_push, args.raise_mm)
     check(not args.gate_trim or (args.kind=="vision" and mm==3), "Gate trim requires vision and +3 mm")
@@ -449,11 +470,14 @@ def main():
     check(len({p.name for p in sources})==len(sources), "Ambiguous source filenames")
     hashes={p.name:digest(p) for p in sources}
     out.mkdir(parents=True)
-    save(out/"trial.json",dict(scope="Development E. Pose estimates for the handoff use fresh front RGB.",
+    trial_manifest=dict(scope="Development E. Pose estimates for the handoff use fresh front RGB.",
         kind=args.kind,indices=args.indices,seed=args.pilot_seed,dt_s=1/60,camera_hz=30,
         raise_push=bool(mm),raise_mm=mm,gate_trim=args.gate_trim,recovery=args.recovery,
         refined_handoff=args.refined_handoff,task=paired.TASK,warmup_steps=5,
-        prefix=PREFIX,cap=CAP,window=[PREFIX-WINDOW+1,PREFIX],source_sha256=hashes))
+        prefix=PREFIX,cap=CAP,window=[PREFIX-WINDOW+1,PREFIX],source_sha256=hashes)
+    if args.model_sha256 is not None:
+        trial_manifest["expected_model_sha256"] = args.model_sha256
+    save(out/"trial.json", trial_manifest)
     launcher=AppLauncher(vars(args))
     try:
         import gymnasium as gym

@@ -116,3 +116,29 @@ popd
 
 接著以凍結模型執行原 `dev_cases.json` 的完整 20 題自主開發評測，
 保留 RGB、逐步狀態、實際命令與接觸。正式保留集未執行，歷史 96 題主表保持原紀錄。
+
+## 新模型如何接到扶正實驗
+
+原 `scripts.diagnostics.house_righting.rollout` 與 `audit` 僅接受歷史 v4 的固定雜湊。
+本分支新增 `--model-sha256`，供新資料擬合出的 v4 明確指定預期雜湊。
+執行與稽核兩端都必須指定同一完整值；未指定仍要求歷史凍結模型。
+新執行在 `trial.json` 記錄 `expected_model_sha256`，與實際權重及呼叫者的預期值核對。
+不能把新權重當作 legacy 歷史模型通過，來源清單及逐步命令稽核仍須吻合。
+
+新權重值取自上方 `training.json`。下列為後續定向實驗的命令範例，尚非已完成的實測：
+
+```bash
+python -m scripts.diagnostics.house_righting.rollout \
+  --model-dir outputs/advanced/local-rebuild/vision/v4 \
+  --model-sha256 8437a65b151e9adfd69d22da01d4994c4d0d5e87a1602eb85c7c054f07c528fc \
+  --kind vision --raise-mm 3 --gate-trim --recovery --refined-handoff \
+  --pilot-seed 9322 --indices 68 69 70 71 \
+  --out-dir outputs/advanced/local-rebuild/new-side-pilot --headless --enable_cameras --device cuda:0
+```
+
+Windows 使用前述原生環境與 D3D12 參數。稽核用 `python -m scripts.diagnostics.house_righting.audit`，
+同樣明確指定 `--model-sha256`，不會從執行資料自動信任一份新模型。
+歷史結果仍依原交接使用對應的固定程式副本。
+
+`tests/test_house_model_pin.py` 新增 12 項檢查：實作前 6 項失敗，完成後與既有稽核／配對測試共
+64 項通過；另五個扶正流程測試檔共 45 項通過，兩組檔案不重複，共 109 項。
