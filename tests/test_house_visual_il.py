@@ -133,7 +133,7 @@ def test_malformed_data_rejected(dataset):
         student.fit(uv,a)
 
 
-@pytest.mark.parametrize("version", [1, 2, 3])
+@pytest.mark.parametrize("version", [1, 2, 3, 4])
 def test_cli_reproduction_and_version_guard(dataset, tmp_path, monkeypatch, version):
     uv, a = dataset
     monkeypatch.setattr(student, "read_demonstrations", lambda path: (uv, a, {"fixture": "test"}))
@@ -148,12 +148,17 @@ def test_cli_reproduction_and_version_guard(dataset, tmp_path, monkeypatch, vers
     loaded = student.VisualIL(directory, expected_version=version)
     assert loaded.version == version
     assert ("sigma" in loaded.model) == (version >= 2)
-    assert ("approach" in report) == (version == 3)
+    assert ("approach" in report) == (version >= 3)
+    if version == 4:
+        assert report["approach"]["added_raise_m"] == .005
+        assert report["approach"]["maintain_through_row"] == 72
+        assert report["approach"]["return_row"] == 99
+        assert "closed_suffix" not in report["approach"]
     expected = student.fit(uv, a, version=version)
     for key, val in expected.items():
         np.testing.assert_array_equal(loaded.model[key], val)
     with pytest.raises(ValueError):
-        student.VisualIL(path, expected_version=version % 3 + 1)
+        student.VisualIL(path, expected_version=version % 4 + 1)
     with pytest.raises(FileExistsError):
         student.main()
 
@@ -196,7 +201,7 @@ def test_malformed_versions_rejected(dataset, tmp_path):
         with pytest.raises(ValueError):
             student.VisualIL(tmp_path)
     with pytest.raises(ValueError):
-        student.fit(uv, a, version=4)
+        student.fit(uv, a, version=5)
 
 
 def test_version_one_remains_the_default(dataset, tmp_path, monkeypatch):
@@ -295,3 +300,73 @@ def test_contact_probe_separates_table_and_known_fingertip_contacts():
     assert result["table_points_disagreement_N"] == 0.
     trace["contacts"][225, 3] = 0.
     assert not contact.inspect_approach(trace, trace, meta)["contact_control_verified"]
+
+
+def test_v4_only_changes_hand_z_with_quintic_entry_and_return(dataset):
+    uv, a = dataset
+    v3, v4 = (student.fit(uv, a, version=i) for i in (3, 4))
+    for name in set(v3) - {"version"}:
+        np.testing.assert_array_equal(v3[name], v4[name])
+    old, new = [student.trajectory(uv[0], HOME, model) for model in (v3, v4)]
+    n, close, release = 15, 30, 72
+    np.testing.assert_array_equal(old[:n+1], new[:n+1])
+    np.testing.assert_array_equal(old[-1], new[-1])
+    np.testing.assert_array_equal(old[:, 7], new[:, 7])
+
+    def ramp(length):
+        t = np.linspace(0., 1., length+1)
+        return 10*t**3 - 15*t**4 + 6*t**5
+
+    expected = np.full(len(new), .005)
+    expected[:n] = 0.
+    expected[n:close+1] = .005*ramp(close-n)
+    expected[release:] = .005*ramp(len(new)-release-1)[::-1]
+    np.testing.assert_allclose(student.height_offset(v4), expected, atol=1e-14, rtol=0)
+    p, R = student.forward(old[:, :7])
+    q, S = student.forward(new[:, :7])
+    np.testing.assert_allclose(q[:, 2]-p[:, 2], expected, atol=2e-6, rtol=0)
+    np.testing.assert_allclose(q[:, :2], p[:, :2], atol=2e-6, rtol=0)
+    np.testing.assert_allclose(S, R, atol=2e-6, rtol=0)
+
+
+@pytest.mark.parametrize("bad", [np.array(.010), np.array([.005]), np.array(0), np.array(np.nan)])
+def test_v4_only_accepts_the_declared_raise(dataset, bad):
+    uv, a = dataset
+    w = student.fit(uv, a, version=4)
+    with pytest.raises(ValueError, match="grasp height"):
+        student.model_version(dict(w, grasp_raise_m=bad))
+    with pytest.raises(ValueError):
+        student.model_version(dict(w, version=np.array(3)))
+
+
+def test_v4_rejects_no_room_for_retreat(dataset):
+    uv, a = dataset
+    a[:, 72:-1, 7] = -1.
+    with pytest.raises(ValueError, match="retreat"):
+        student.fit(uv, a, version=4)
+    prior = student.fit(uv, a, version=3)
+    with pytest.raises(ValueError, match="schedule"):
+        student.model_version(dict(prior, version=np.array(4), grasp_raise_m=np.array(.005)))
+
+
+def test_v4_package_is_flat_and_still_requires_known_bytes(tmp_path):
+    package = tmp_path/"portable.zip"
+    data = {"model.npz": b"weights", "house_visual_il.py": b"raise AssertionError", "README.md": b"doc"}
+    with ZipFile(package, "w") as z:
+        for name, raw in data.items():
+            z.writestr(name, raw)
+        z.writestr("SHA256SUMS", "".join(f"{sha256(d).hexdigest()}  {k}\n" for k, d in data.items()))
+    with pytest.raises(ValueError, match="Unknown frozen"):
+        verifier.unpack_frozen(package, tmp_path, 4)
+    assert not (tmp_path/"house_visual_il.py").exists()
+    with pytest.raises(ValueError, match="Wrong ZIP"):
+        verifier.unpack_frozen(package, tmp_path, 3)
+
+
+def test_pre_v4_source_cannot_validate_v4():
+    digest = verifier.FROZEN[3][0]
+    record = dict(model_sha256=digest, model_files_sha256={"model.npz": digest},
+                  policy_source_sha256={"house_visual_il.py": verifier.PRE_V4_COMMON})
+    assert verifier.verify_reference(record, 3, digest) == "common_v1_v3"
+    with pytest.raises(ValueError, match="Unknown evaluation source"):
+        verifier.verify_reference(record, 4, digest)

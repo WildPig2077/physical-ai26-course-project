@@ -6,7 +6,7 @@ in hand space and decode it on one continuous branch of the 7-DoF arm. Neither
 the simulator nor object pose labels are used for prediction. Inference needs
 only NumPy. Training also needs PyArrow and PyAV to read the demonstrations.
 Use --version 1 for direct decoding (default), 2 for smoothing between events,
-or 3 for the same smoothing with a gentler approach in hand height.
+3 for a gentler approach, or 4 to also raise the grasp by 5 mm.
 Loading a model selects the matching decoder from the archive, regardless of name.
 """
 from __future__ import annotations
@@ -128,7 +128,7 @@ def map_pixels(uv, beta):
 
 def fit(uv, actions, *, version=1):
     """Learn per-step position dependence, arm reference and gripper votes."""
-    if type(version) is not int or version not in (1, 2, 3):
+    if type(version) is not int or version not in (1, 2, 3, 4):
         raise ValueError("Unsupported model version")
     if (actions.ndim != 3 or actions.shape[2] != 8 or uv.shape != (len(actions), 2, 2)
             or not np.isfinite(uv).all() or not np.isfinite(actions).all()):
@@ -138,8 +138,10 @@ def fit(uv, actions, *, version=1):
     if len(switch) != 2 or switch[0] < 1 or not np.all(grip[switch+1] == [-1, 1]) or np.any(grip == 0):
         raise ValueError("Expected one unambiguous close and release per trajectory")
     events = switch + 1
-    if version == 3 and events[0] < 3:
-        raise ValueError("Version 3 needs an interior sample on the approach")
+    if version >= 3 and events[0] < 3:
+        raise ValueError("Versions 3 and 4 need an interior sample on the approach")
+    if version == 4 and events[1] >= len(grip)-1:
+        raise ValueError("Version 4 needs a retreat after release")
     arm = actions[:, :, :7]
     p, R = forward(arm)
     # Features are ordered green, red. The corresponding labels are release, close.
@@ -158,9 +160,12 @@ def fit(uv, actions, *, version=1):
     mode = dict(version=np.array(version))
     if version >= 2:
         mode["sigma"] = np.array(4)
-    return dict(**mode, beta=beta, xy0=xy0, mean_p=mean_p,
+    model = dict(**mode, beta=beta, xy0=xy0, mean_p=mean_p,
                 mean_R=mean_R, reference=arm.mean(axis=0), gains=gains,
                 grip=grip, events=events, startup_end=np.array(events[0]//2))
+    if version == 4:
+        model["grasp_raise_m"] = np.array(.005)
+    return model
 
 
 def _smooth_commands(q, events, sigma):
@@ -182,6 +187,15 @@ def _smooth_commands(q, events, sigma):
     return q + weight*(filtered-q)
 
 
+def height_offset(model):
+    """Fixed shift during grasp. Quintic ramps, zero endpoint velocity/acceleration."""
+    n = int(model["startup_end"])
+    close, release = model["events"]
+    index = np.arange(len(model["grip"]), dtype=float)
+    t = np.clip(np.minimum((index-n)/(close-n), (index[-1]-index)/(index[-1]-release)), 0., 1.)
+    return float(model["grasp_raise_m"])*t**3*(10 - 15*t + 6*t**2)
+
+
 def trajectory(uv, q0, model):
     """Decode a prediction once. Do not reuse the historical start poses."""
     version = model_version(model)
@@ -198,9 +212,9 @@ def trajectory(uv, q0, model):
     q[:n] = q0[:7] + blend*(q[n]-q0[:7])
     if version == 2:
         q = _smooth_commands(q, model["events"], int(model["sigma"]))
-    elif version == 3:
+    elif version >= 3:
         # The approach is a quintic interpolation of demonstrated hand Z.
-        # Only this interval is re-solved. Keep the v2 suffix exactly, including
+        # Build the v3 reference with the exact v2 suffix, including
         # the effect of smoothing across the original close transition.
         h = int(model["events"][0])
         sigma = int(model["sigma"])
@@ -211,6 +225,15 @@ def trajectory(uv, q0, model):
         q[n+1:h] = decode(model["reference"][n+1:h], target[n+1:h], model["mean_R"][n+1:h])
         q = _smooth_commands(q, model["events"], sigma)
         q[h:] = original[h:]
+    if version == 4:
+        # A higher grasp places the held roof lower relative to the hand. Keep
+        # the shift until release so as not to intentionally lower the roof
+        # onto the bridge while clamped. No scene data or per-case correction.
+        dz = height_offset(model)
+        ref = q[n+1:-1]
+        p, R = forward(ref)
+        p[:, 2] += dz[n+1:-1]
+        q[n+1:-1] = decode(ref, p, R)
     result = np.column_stack([q, model["grip"]]).astype(np.float32)
     if not np.isfinite(result).all():
         raise ValueError("Non-finite action prediction")
@@ -226,7 +249,7 @@ def model_version(weights):
         return int(x)
 
     version = scalar("version")
-    if version not in (1, 2, 3):
+    if version not in (1, 2, 3, 4):
         raise ValueError(f"Unsupported version {version}")
     if (version == 1 and "sigma" in weights) or (version >= 2 and scalar("sigma") != 4):
         raise ValueError("Unexpected smoothing settings")
@@ -239,6 +262,12 @@ def model_version(weights):
                   xy0=(2, 2), beta=(2, 5), grip=(n,), events=(2,), version=(), startup_end=())
     if version >= 2:
         shapes["sigma"] = ()
+    if version == 4:
+        shapes["grasp_raise_m"] = ()
+        raise_m = weights.get("grasp_raise_m")
+        if (not isinstance(raise_m, np.ndarray) or raise_m.shape != () or raise_m.dtype.kind != "f"
+                or float(raise_m) != .005):
+            raise ValueError("Unexpected grasp height setting")
     if set(weights) != set(shapes) or any(weights[k].shape != shape for k, shape in shapes.items()):
         raise ValueError("Unexpected weight keys or shapes")
     events = weights["events"]
@@ -246,7 +275,7 @@ def model_version(weights):
     if (n < 3 or events.dtype.kind not in "iu" or not np.isin(grip, [-1., 1.]).all() or grip[0] != 1.
             or not np.array_equal(np.flatnonzero(np.diff(grip)) + 1, events)
             or not 0 < scalar("startup_end") == events[0]//2
-            or (version == 3 and events[0] < 3)):
+            or (version >= 3 and events[0] < 3) or (version == 4 and events[1] >= n-1)):
         raise ValueError("Inconsistent opening and closing schedule")
     return version
 
@@ -349,8 +378,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--version", type=int, choices=(1, 2, 3), default=1,
-                        help="1 original (default), 2 smoothed, 3 smoothed with quintic approach height")
+    parser.add_argument("--version", type=int, choices=(1, 2, 3, 4), default=1,
+                        help="1 original (default), 2 smoothed, 3 quintic approach, 4 raised grasp")
     args = parser.parse_args()
     if args.out.exists():
         raise FileExistsError("Use a new output directory to preserve earlier models")
@@ -361,10 +390,15 @@ def main():
                   source_sha256=sources, policy_sha256=_digest(Path(__file__)),
                   train=losses(uv, a, model), events=model["events"].tolist(),
                   input="First front RGB and measured initial arm joints only")
-    if args.version == 3:
+    if args.version >= 3:
         report["approach"] = dict(start_row=int(model["startup_end"]), stop_row=int(model["events"][0]),
                                   coordinate="hand Z in robot base", polynomial="10t^3 - 15t^4 + 6t^5",
-                                  sigma_steps=int(model["sigma"]), closed_suffix="v2 exactly")
+                                  sigma_steps=int(model["sigma"]))
+        if args.version == 3:
+            report["approach"]["closed_suffix"] = "v2 exactly"
+        else:
+            report["approach"].update(added_raise_m=float(model["grasp_raise_m"]),
+                                      maintain_through_row=int(model["events"][1]), return_row=len(model["grip"])-1)
     args.out.mkdir(parents=True)
     np.savez_compressed(args.out/"model.npz", **model)
     report["model_sha256"] = _digest(args.out/"model.npz")

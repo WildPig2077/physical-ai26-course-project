@@ -25,6 +25,7 @@ from scripts.advanced import house_assembly_evidence as evidence
 from scripts.diagnostics import house_replay_data as replay
 
 N = 230
+PRE_V4_PROBE = "e9c3f032c5a87ea7497c86859a5b5d41d33a9a352ce18e576fd577e045bb6619"
 ANCHORS = ["in_dist_right", "gap_closure_left", "diagonal_combo", "out_of_bounds"]
 SCOPE = "house-approach-contact-230"
 ORIGINAL_PROBE = "53c8b85d2d562d94dedee5066d007af34ac25b5c25c333957bddb4110a7fc20e"
@@ -417,7 +418,10 @@ def audit(args, bundle):
     actor, ref, split, items = bundle
     root = args.audit_dir
     s = json.loads((root / "contact_summary.json").read_bytes())
-    check(s["diagnostic_sha256"] in (replay.digest(Path(__file__)), ORIGINAL_PROBE), "Unrecognized probe")
+    known = {replay.digest(Path(__file__)), ORIGINAL_PROBE}
+    if actor.version <= 3:
+        known.add(PRE_V4_PROBE)
+    check(s["diagnostic_sha256"] in known, "Unrecognized probe")
     check(
         s["reference_summary_sha256"] == replay.digest(args.reference_dir / "summary.json")
         and s["reference_protocol_sha256"] == ref["protocol_sha256"]
@@ -536,7 +540,7 @@ def main():
     p.add_argument("--mode", choices=["replay", "live"], default="replay")
     p.add_argument("--model-dir", type=Path, required=True)
     p.add_argument("--reference-dir", type=Path, required=True)
-    p.add_argument("--version", type=int, choices=(1, 2, 3), required=True)
+    p.add_argument("--version", type=int, choices=tuple(verification.FROZEN), required=True)
     p.add_argument("--audit-dir", type=Path, help="CPU verification of prior contact diagnostics")
     p.add_argument("--report", type=Path, help="Write a new audit JSON file")
     p.add_argument("--case-set", choices=["first", "anchors", "all"], default="first")
