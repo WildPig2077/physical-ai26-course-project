@@ -76,6 +76,7 @@ app_launcher_args = vars(args_cli)
 app_launcher = AppLauncher(app_launcher_args)
 simulation_app = app_launcher.app
 
+# ruff: noqa: E402 -- these simulator imports require a running Kit application.
 import gymnasium as gym
 import simulator.tasks  # noqa: F401
 import torch
@@ -86,6 +87,7 @@ from leisaac.enhance.managers import EnhanceDatasetExportMode, StreamingRecorder
 
 from simulator.datagen.state_machine.cup_stacking import CupStackingStateMachine
 from simulator.datagen.state_machine.cutlery_arrangement import CutleryArrangementStateMachine
+from simulator.datagen.state_machine.house_assembly import HouseAssemblyStateMachine
 from simulator.datagen.state_machine.toy_blocks_collection import ToyBlocksCollectionStateMachine
 from simulator.utils.attempt_log import AttemptLog
 from simulator.utils.rollout_log import asset_pose, start_factors
@@ -96,6 +98,8 @@ TASK_REGISTRY = {
     "HCIS-ToyBlocksCollection-SingleArm-v0": (ToyBlocksCollectionStateMachine, "keyboard"),
     "HCIS-ToyBlocksCollection-BridgeCompound-SingleArm-v0": (ToyBlocksCollectionStateMachine, "keyboard"),
     "HCIS-CutleryArrangement-SingleArm-v0": (CutleryArrangementStateMachine, "keyboard"),
+    "HCIS-HouseAssembly-SingleArm-v0": (HouseAssemblyStateMachine, "keyboard"),
+    "HCIS-HouseAssembly-LeftRefill-v0": (HouseAssemblyStateMachine, "keyboard"),
 }
 
 class RateLimiter:
