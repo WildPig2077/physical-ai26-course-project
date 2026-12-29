@@ -114,8 +114,29 @@ popd
 分母是七回合，計算在解 IK 前。5,425 筆夾爪命令中不符列數為 0。
 這些量只描述擬合，不是學生自主成功率。
 
-接著以凍結模型執行原 `dev_cases.json` 的完整 20 題自主開發評測，
-保留 RGB、逐步狀態、實際命令與接觸。正式保留集未執行，歷史 96 題主表保持原紀錄。
+凍結模型執行原 `dev_cases.json` 的完整 20 題自主開發評測，已完成並通過全影像稽核。
+[逐題表](evidence/local-rebuild-v4-dev20.csv)與[稽核摘要](evidence/local-rebuild-v4-dev20-summary.json)
+記錄 **20/20 成功、20/20 末段物理支撐通過**，無無效或缺漏回合，未量到後牆接觸。
+完成時間中位數 12.2833 秒，各題時間以實際命令步數除以 60 Hz 計算。
+共核對 14,760 張獨立 RGB 影像及 14,739 個有效命令步，模型與來源雜湊、相機時鐘均吻合。
+
+| 本組固定開發擺位分類（來源：凍結 dev_cases.json） | 成功數／有效回合數（回合，不可回填歷史主表） |
+|---|---:|
+| 紅頂在綠橋右側 | 6/6 |
+| 紅頂在綠橋左側 | 6/6 |
+| 斜向組合 | 4/4 |
+| 原取樣界線外 | 4/4 |
+
+```bash
+.venv/bin/python -B scripts/advanced/audit_house_visual_il.py \
+  --model-dir outputs/advanced/local-rebuild/vision/v4 \
+  --run-dir outputs/advanced/local-rebuild/dev-v4-20 \
+  --out outputs/advanced/local-rebuild/dev-v4-20-audit.json
+```
+
+這批只有固定朝向的直立起步，屬既有固定開發案例，`rankable=False`。
+不能從七筆與歷史 55 筆模型都完成這批案例，就推論兩者在其他情境等效。
+正式保留集未執行，歷史 96 題側倒主表保持原紀錄。
 
 ## 新模型如何接到扶正實驗
 
