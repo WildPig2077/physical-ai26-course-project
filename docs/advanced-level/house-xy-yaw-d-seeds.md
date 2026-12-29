@@ -1,6 +1,6 @@
 # 紅頂與綠橋都轉向，換到新擺位還能放穩嗎？
 
-[首輪 12 題](house-xy-yaw-rollouts.md) · [新增 108 次嘗試](evidence/xy-yaw-d-seeds.csv) · [逐案回讀程式](../../scripts/diagnostics/house_yaw_seed_audit.py) · [任務設計](house-assembly-xy-yaw.md)
+[首輪 12 題](house-xy-yaw-rollouts.md) · [新增 108 次嘗試](evidence/xy-yaw-d-seeds.csv) · [逐案回讀程式](../../scripts/diagnostics/house_yaw_seed_audit.py) · [位置與轉角分布](house-xy-yaw-coverage.md) · [任務設計](house-assembly-xy-yaw.md)
 
 **前視 RGB 原版新增 36 題全數成屋，連同首輪共完成 47/48。** 新題中，真值與可見輪廓版各完成 33 題。三者共用凍結的 v4 軌跡和解析轉角規劃，只更換位置與方向的輸入。每個新家族只測紅頂、綠橋都旋轉的 D 題，與先前 12 個家族分開統計。這批開發驗證未使用保留集，不能當作正式泛化成績。
 
