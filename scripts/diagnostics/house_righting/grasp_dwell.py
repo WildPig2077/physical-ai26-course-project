@@ -144,8 +144,17 @@ def _below(part, box, test, half):
     return np.maximum(lo-half,-hi-half).max(1).min()
 
 
-def plan(model, q0, front, calibration, initial_red_deg, *, refine=False):
+def validate_extra_drop(value, refine):
+    if type(value) is not float or value not in (0., 2.):
+        raise ValueError("Unknown extra ridge descent")
+    if value and not refine:
+        raise ValueError("Extra ridge descent requires refine")
+    return value
+
+
+def plan(model, q0, front, calibration, initial_red_deg, *, refine=False, extra_drop_mm=0.):
     """Prefer a short shift with fully open jaws, then fewer pre-close switches."""
+    validate_extra_drop(extra_drop_mm, refine)
     baseline = _original(model, q0, front, calibration, initial_red_deg)
     pose, cmd, meta, info = baseline
     if not refine:
@@ -209,6 +218,25 @@ def plan(model, q0, front, calibration, initial_red_deg, *, refine=False):
             bridge, roof, floor = sweep(q0, trial, pose, gr)
             if (np.isfinite([bridge, roof, floor]).all() and bridge >= 5.5
                     and min(roof, floor) >= base.PAD*1000):
+                if extra_drop_mm:
+                    # Keep the first valid V1 shift and its closing clock.
+                    # This opt-in probe changes only the material-offset height.
+                    deeper = float(drop + extra_drop_mm)
+                    try:
+                        trial, check = base.planner.plan(model, q0, red["xy_m"]+.001*shift*dr,
+                                green["xy_m"]+.001*shift*dg, red["yaw_deg"], green["yaw_deg"],
+                                ridge_drop_mm=deeper)
+                    except (ValueError, np.linalg.LinAlgError):
+                        return baseline
+                    if (trial is None or not check["ok"] or check["violations"]
+                            or check["selected_yaw_deg"] != [gr, gg]
+                            or not np.array_equal(trial[:, 7], model["grip"])):
+                        return baseline
+                    bridge, roof, floor = sweep(q0, trial, pose, gr)
+                    if (not np.isfinite([bridge, roof, floor]).all() or bridge < 5.5
+                            or min(roof, floor) < base.PAD*1000):
+                        return baseline
+                    drop = deeper
                 # One timing-only probe on the already selected lowered grasp.
                 # No open pulse after the first close. The zero-cycle waveform
                 # leaves all seven arm targets and the release clock untouched.
@@ -221,5 +249,6 @@ def plan(model, q0, front, calibration, initial_red_deg, *, refine=False):
                 return pose, trial, check, dict(info, narrow=True, ridge_shift_mm=shift,
                     ridge_drop_mm=drop, begin=begin, dwell=1, preclose_ticks=base.PRE,
                     nominal_gap_mm=bridge, roof_gap_mm=roof, table_gap_mm=floor,
-                    switches=int(np.count_nonzero(np.diff(trial[:, 7]))))
+                    switches=int(np.count_nonzero(np.diff(trial[:, 7]))),
+                    **({"extra_drop_mm": extra_drop_mm} if extra_drop_mm else {}))
     return baseline

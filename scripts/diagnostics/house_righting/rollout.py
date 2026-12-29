@@ -41,6 +41,11 @@ def add_checkpoint_argument(parser):
                         help="Explicit pin for a rebuilt v4; omit to require the historical frozen checkpoint")
 
 
+def add_grasp_height_argument(parser):
+    parser.add_argument("--ridge-extra-drop-mm", type=float, choices=(0., 2.), default=0.,
+                        help="Opt-in lowered-grasp height probe after the original candidate wins; requires refined handoff")
+
+
 def check_checkpoint(weight, model_sha256=None, *, legacy=False):
     historical = yaw.FROZEN[4][0]
     expected = historical if model_sha256 is None else model_sha256_arg(model_sha256)
@@ -169,10 +174,12 @@ class WarmContacts:
 
 
 def trial(env, folder, kind, startup, success, instruments, model, spec, index, *,
-          raise_push=False, raise_mm=None, gate_trim=False, recovery=False, refined_handoff=False):
+          raise_push=False, raise_mm=None, gate_trim=False, recovery=False, refined_handoff=False,
+          ridge_extra_drop_mm=0.):
     import torch
     from PIL import Image
     mm = height_mm(raise_push, raise_mm)
+    grasp_dwell.validate_extra_drop(ridge_extra_drop_mm, refined_handoff)
     check(not recovery or gate_trim, "Recovery requires --gate-trim")
     check(not refined_handoff or recovery, "Refined handoff requires --recovery")
     check(not gate_trim or (kind=="vision" and mm==3), "Gate trim requires vision and +3 mm")
@@ -192,7 +199,7 @@ def trial(env, folder, kind, startup, success, instruments, model, spec, index, 
                                  raise_mm=mm, recovery=recovery)
     hold=np.repeat(startup.home_action(env).cpu().numpy(),PREFIX,axis=0)
     row=dict(kind=kind,index=index,seed=start["seed"],input=pose,plan=details,gate={},frame_sha256={},
-             raise_push=bool(mm),raise_mm=mm,
+             raise_push=bool(mm),raise_mm=mm,ridge_extra_drop_mm=ridge_extra_drop_mm,
              reset_sha256=digest(folder/"reset.json"),initial_state_sha256=yaw.evidence.fingerprint(start),
              planned_followup=False,executed_followup=False,stacked=False)
     if recovery:
@@ -341,7 +348,8 @@ def trial(env, folder, kind, startup, success, instruments, model, spec, index, 
             if recovery:
                 pose,commands,meta,row["grasp_guard"] = grasp_dwell.plan(
                     model, early["joint_pos"][-1], image, cameras["front"], grasp_dwell.reference(row),
-                    refine=refined_handoff)
+                    refine=refined_handoff,
+                    **({"extra_drop_mm": ridge_extra_drop_mm} if ridge_extra_drop_mm else {}))
             else:
                 pose=yaw.from_image(image,cameras["front"],visible=False)
                 commands,meta=yaw.make_plan(house_yaw_commands.plan,model,early["joint_pos"][-1],pose)
@@ -449,6 +457,7 @@ def build_parser():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-dir",type=Path,required=True,help="Folder containing the frozen v4 model.npz")
     add_checkpoint_argument(parser)
+    add_grasp_height_argument(parser)
     parser.add_argument("--out-dir",type=Path,required=True,help="New directory for this run")
     parser.add_argument("--indices",type=int,nargs="+",default=list(range(56,80)),
                         help="E indices 56 to 79 by default. 54 and 55 are separate calibration cases.")
@@ -473,6 +482,7 @@ def main():
     check(not args.gate_trim or (args.kind=="vision" and mm==3), "Gate trim requires vision and +3 mm")
     check(not args.recovery or args.gate_trim, "Recovery requires --gate-trim")
     check(not args.refined_handoff or args.recovery, "Refined handoff requires --recovery")
+    grasp_dwell.validate_extra_drop(args.ridge_extra_drop_mm, args.refined_handoff)
     sources=source_files(model_file, raise_mm=mm, gate_trim=args.gate_trim, recovery=args.recovery)
     check(len({p.name for p in sources})==len(sources), "Ambiguous source filenames")
     hashes={p.name:digest(p) for p in sources}
@@ -480,7 +490,8 @@ def main():
     trial_manifest=dict(scope="Development E. Pose estimates for the handoff use fresh front RGB.",
         kind=args.kind,indices=args.indices,seed=args.pilot_seed,dt_s=1/60,camera_hz=30,
         raise_push=bool(mm),raise_mm=mm,gate_trim=args.gate_trim,recovery=args.recovery,
-        refined_handoff=args.refined_handoff,task=paired.TASK,warmup_steps=5,
+        refined_handoff=args.refined_handoff,ridge_extra_drop_mm=args.ridge_extra_drop_mm,
+        task=paired.TASK,warmup_steps=5,
         prefix=PREFIX,cap=CAP,window=[PREFIX-WINDOW+1,PREFIX],source_sha256=hashes)
     if args.model_sha256 is not None:
         trial_manifest["expected_model_sha256"] = args.model_sha256
@@ -515,7 +526,8 @@ def main():
                 for index in args.indices:
                     result=trial(env,out/f"ep{index:03d}",args.kind,startup,success,instruments,model,
                                  cases[index],index,raise_mm=mm,gate_trim=args.gate_trim,recovery=args.recovery,
-                                 refined_handoff=args.refined_handoff)
+                                 refined_handoff=args.refined_handoff,
+                                 ridge_extra_drop_mm=args.ridge_extra_drop_mm)
                     rows.append(result)
                     print("EROW",args.kind,index,result["plan"]["ok"],result["push_started"],
                           result["righting"]["passed"],result["termination"],result["steps"],flush=True)
@@ -523,7 +535,8 @@ def main():
                         print(json.dumps(yaw.native(result),allow_nan=False),file=log)
             save(out/"summary.json",dict(episodes=rows,seed=args.pilot_seed,kind=args.kind,indices=args.indices,physics_dt_s=env.physics_dt,
                 raise_push=bool(mm),raise_mm=mm,gate_trim=args.gate_trim,recovery=args.recovery,
-                refined_handoff=args.refined_handoff,aa=env.sim.get_setting("/rtx/post/aa/op"),success_source_sha256=digest(Path(success.__file__)),
+                refined_handoff=args.refined_handoff,ridge_extra_drop_mm=args.ridge_extra_drop_mm,
+                aa=env.sim.get_setting("/rtx/post/aa/op"),success_source_sha256=digest(Path(success.__file__)),
                 startup_source_sha256=digest(Path(startup.__file__)),protocol_sha256=digest(out/"trial.json")))
         finally:
             env.close()

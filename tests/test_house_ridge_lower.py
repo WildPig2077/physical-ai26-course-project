@@ -114,7 +114,7 @@ def test_unapproved_descent_rejected_before_ik(monkeypatch, bad):
         planner.plan(model, np.zeros(9), [0.,0.], [1.,0.], 0., 90., ridge_drop_mm=bad)
 
 
-@pytest.mark.parametrize("drop", [0., .5, 1., 1.5])
+@pytest.mark.parametrize("drop", [0., .5, 1., 1.5, 2.5, 3., 3.5])
 def test_cartesian_height_envelope_preserves_anchors_and_weights(monkeypatch, drop):
     planner = gd.base.planner
     arm = planner.arm

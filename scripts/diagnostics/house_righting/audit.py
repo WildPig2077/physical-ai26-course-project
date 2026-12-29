@@ -21,7 +21,7 @@ from scripts.diagnostics import house_xy_yaw_audit as shared
 from scripts.diagnostics import house_xy_yaw_rollout as yaw, house_yaw_commands
 from . import controller, gate_adjust as trim, gate_lead, place_trim, push, raised_push, side_plan, vision
 from . import audit_reposition, grasp_dwell, release_guard
-from .rollout import (add_checkpoint_argument, add_height_arguments, add_pilot_argument,
+from .rollout import (add_checkpoint_argument, add_grasp_height_argument, add_height_arguments, add_pilot_argument,
                       case_specs, check_checkpoint, height_mm, load_side_model, pilot_indices)
 
 K = push.PREFIX
@@ -357,7 +357,8 @@ def handoff(row, t, image, model, meta, issued, *, recovery=False, refined_hando
             if recovery:
                 pose, cmd, plan, guard = grasp_dwell.plan(
                     model,t["joint_pos"][K],image,cal,grasp_dwell.reference(row),
-                    **({"refine":True} if refined_handoff else {}))
+                    **({"refine":True} if refined_handoff else {}),
+                    **({"extra_drop_mm": row["ridge_extra_drop_mm"]} if row.get("ridge_extra_drop_mm") else {}))
             else:
                 pose = yaw.from_image(image,cal,visible=False)
                 cmd, plan = yaw.make_plan(house_yaw_commands.plan,model,t["joint_pos"][K],pose)
@@ -487,10 +488,11 @@ def check_height(record, mm):
             and record.get("raise_push") is bool(mm),"height intervention")
 
 
-def audit(folder,index,kind,model,planner=push,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False):
+def audit(folder,index,kind,model,planner=push,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,ridge_extra_drop_mm=0.):
     mm = height_mm(planner is raised_push and raise_mm is None, raise_mm)
     row,scene = load(folder/"summary.json"),load(folder/"reset.json")
     require(row.get("refined_handoff",False) is refined_handoff and (not refined_handoff or recovery), "episode release flag")
+    require(row.get("ridge_extra_drop_mm",0.) == ridge_extra_drop_mm, "episode ridge height")
     if not legacy:
         check_height(row,mm)
     for name in ("reset.json","trace.npz"):
@@ -625,9 +627,11 @@ def select(ids,subset,*,pilot_seed=yaw.SEED):
     return subset
 
 
-def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,model_sha256=None):
+def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,model_sha256=None,ridge_extra_drop_mm=0.):
     """Verify a whole launch, or an explicitly requested diagnostic subset."""
     mm = height_mm(raised,raise_mm)
+    grasp_dwell.validate_extra_drop(ridge_extra_drop_mm, refined_handoff)
+    require(not legacy or not ridge_extra_drop_mm, "legacy ridge height")
     trial = load(root/"trial.json")
     require(type(trial["seed"]) is int and trial["seed"]==pilot_seed and trial["kind"]==kind and trial["dt_s"]==1/60 and trial["camera_hz"]==30
             and trial["prefix"]==K and trial["cap"]==1200 and trial["window"]==[K-29,K],"trial protocol")
@@ -637,6 +641,7 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
     expected_pin = check_checkpoint(weight, model_sha256, legacy=legacy)
     require(trial.get("expected_model_sha256", yaw.FROZEN[4][0]) == expected_pin,
             "trial checkpoint pin")
+    require(trial.get("ridge_extra_drop_mm",0.) == ridge_extra_drop_mm, "trial ridge height")
     manifest = trial["source_sha256"]
     pin_options = {"model_sha256": model_sha256} if model_sha256 is not None else {}
     archived = sources(manifest,weight,legacy=legacy,raise_mm=mm,pilot_seed=pilot_seed,
@@ -657,6 +662,7 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
         summary = load(root/"summary.json")
         require(summary.get("recovery",False) is recovery,"summary recovery flag")
         require(summary.get("refined_handoff",False) is refined_handoff,"summary release flag")
+        require(summary.get("ridge_extra_drop_mm",0.) == ridge_extra_drop_mm, "summary ridge height")
         require(("gate_trim" not in summary) if archived else summary.get("gate_trim") is gate_trim,
                 "summary trim flag")
         if not legacy:
@@ -683,7 +689,8 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
     for i in selected:
         try:
             result = audit(root/f"ep{i:03d}",i,kind,model,legacy=legacy,raise_mm=mm,pilot_seed=pilot_seed,
-                           gate_trim=gate_trim,recovery=recovery,refined_handoff=refined_handoff)
+                           gate_trim=gate_trim,recovery=recovery,refined_handoff=refined_handoff,
+                           **({"ridge_extra_drop_mm": ridge_extra_drop_mm} if ridge_extra_drop_mm else {}))
         except Exception as exc:
             raise ValueError(f"{kind} ep{i:03d}: {exc}") from exc
         result.update(legacy=int(legacy),gate_trim=int(gate_trim),complete_launch=int(complete and len(selected)==len(ids)))
@@ -697,6 +704,7 @@ def build_parser():
     p.add_argument("--kind",choices=("known","vision","hold"),required=True)
     p.add_argument("--model-dir",type=Path,required=True)
     add_checkpoint_argument(p)
+    add_grasp_height_argument(p)
     add_height_arguments(p)
     add_pilot_argument(p)
     p.add_argument("--legacy",action="store_true",help="Require the pinned original launcher and source hashes")
@@ -709,6 +717,8 @@ def main():
     args = build_parser().parse_args()
     require(not args.out.exists(),"fresh output required")
     pin_options = {"model_sha256": args.model_sha256} if args.model_sha256 is not None else {}
+    if args.ridge_extra_drop_mm:
+        pin_options["ridge_extra_drop_mm"] = args.ridge_extra_drop_mm
     rows = batch(args.root,args.kind,args.model_dir/"model.npz",args.raise_push,args.legacy,args.indices,
                  raise_mm=args.raise_mm,pilot_seed=args.pilot_seed,gate_trim=args.gate_trim,recovery=args.recovery,
                  refined_handoff=args.refined_handoff,**pin_options)
