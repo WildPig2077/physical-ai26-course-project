@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="260" viewBox="0 0 960 260" role="img">
-<title>Paired test of image position</title>
-<desc>Columns are the twelve matched layouts in seed 443. Nine coupled outcomes changed when position features were removed.</desc>
+<title>使用積木位置資訊對抓取成功率的影響</title>
+<desc>每欄代表一組擺位。比較第一列與第三列，同一個 v1 模型使用積木位置資訊時成功 12 次，不使用時成功 3 次。第二列為使用 24 筆示範訓練的 v2。</desc>
 <rect width="960" height="260" rx="12" fill="#F3F7F9"/>
-<g font-family="Arial, Helvetica, sans-serif">
-<text x="26" y="33" font-size="22" fill="#142F42" font-weight="700" text-anchor="start">Paired layouts</text>
-<text x="934" y="32" font-size="14" fill="#445F73" font-weight="700" text-anchor="end">SEED 443    /    SAME LIGHT AND STARTS</text>
+<g font-family="Arial, Microsoft JhengHei, PingFang TC, Noto Sans CJK TC, sans-serif">
+<text x="26" y="33" font-size="22" fill="#142F42" font-weight="700" text-anchor="start">12 組擺位的抓取結果</text>
+<text x="934" y="32" font-size="15" fill="#445F73" font-weight="700" text-anchor="end">每欄為同一組擺位 · seed 443</text>
 <text x="280" y="70" font-size="15" fill="#445F73" font-weight="700" text-anchor="middle">00</text>
 <text x="327" y="70" font-size="15" fill="#445F73" font-weight="700" text-anchor="middle">01</text>
 <text x="374" y="70" font-size="15" fill="#445F73" font-weight="700" text-anchor="middle">02</text>
@@ -17,7 +17,7 @@
 <text x="703" y="70" font-size="15" fill="#445F73" font-weight="700" text-anchor="middle">09</text>
 <text x="750" y="70" font-size="15" fill="#445F73" font-weight="700" text-anchor="middle">10</text>
 <text x="797" y="70" font-size="15" fill="#445F73" font-weight="700" text-anchor="middle">11</text>
-<text x="26" y="108" font-size="18" fill="#142F42" font-weight="700" text-anchor="start">v1    /    10 demos</text>
+<text x="26" y="108" font-size="18" fill="#142F42" font-weight="700" text-anchor="start">v1 · 使用積木位置資訊</text>
 <rect x="261" y="84" width="38" height="36" rx="6" fill="#007869"/>
 <polyline points="273.00,102.00 278.00,107.00 288.00,96.00" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="308" y="84" width="38" height="36" rx="6" fill="#007869"/>
@@ -43,7 +43,7 @@
 <rect x="778" y="84" width="38" height="36" rx="6" fill="#007869"/>
 <polyline points="790.00,102.00 795.00,107.00 805.00,96.00" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="934" y="109" font-size="21" fill="#007869" font-weight="700" text-anchor="end">12 / 12</text>
-<text x="26" y="154" font-size="18" fill="#142F42" font-weight="700" text-anchor="start">v2    /    24 demos</text>
+<text x="26" y="154" font-size="18" fill="#142F42" font-weight="700" text-anchor="start">v2 · 使用積木位置資訊</text>
 <rect x="261" y="130" width="38" height="36" rx="6" fill="#007869"/>
 <polyline points="273.00,148.00 278.00,153.00 288.00,142.00" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="308" y="130" width="38" height="36" rx="6" fill="#007869"/>
@@ -69,7 +69,7 @@
 <rect x="778" y="130" width="38" height="36" rx="6" fill="#007869"/>
 <polyline points="790.00,148.00 795.00,153.00 805.00,142.00" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="934" y="155" font-size="21" fill="#007869" font-weight="700" text-anchor="end">12 / 12</text>
-<text x="26" y="200" font-size="18" fill="#142F42" font-weight="700" text-anchor="start">v1    /    image XY off</text>
+<text x="26" y="200" font-size="18" fill="#142F42" font-weight="700" text-anchor="start">v1 · 不使用積木位置資訊</text>
 <rect x="261" y="176" width="38" height="36" rx="6" fill="#FFE4D3"/>
 <polyline points="275.00,199.00 285.00,189.00" stroke="#AF451B" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="275.00,189.00 285.00,199.00" stroke="#AF451B" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -104,6 +104,6 @@
 <rect x="778" y="176" width="38" height="36" rx="6" fill="#007869"/>
 <polyline points="790.00,194.00 795.00,199.00 805.00,188.00" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="934" y="201" font-size="21" fill="#AF451B" font-weight="700" text-anchor="end">3 / 12</text>
-<text x="26" y="242" font-size="17" fill="#445F73" font-weight="400" text-anchor="start">Each column uses the same scene for all three policies. A cross marks a 60 s timeout.</text>
+<text x="26" y="242" font-size="17" fill="#445F73" font-weight="400" text-anchor="start">勾號表示三顆積木都入盒，叉號表示 60 秒內未完成。比較第一列和第三列即可看出位置資訊的影響。</text>
 </g>
 </svg>
