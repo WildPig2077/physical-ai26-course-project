@@ -42,3 +42,7 @@ stores/*
 # Private external task files
 private_tasks/*
 !private_tasks/.gitkeep
+
+# Personal Windows data-collection environment (kept locally only)
+/windows-sim/
+/tests/test_windows_sim_requirements.py
