@@ -1,5 +1,8 @@
 # Physical AI · Robot Learning from Evaluation Feedback
 
+> **[專案交接](HANDOFF.md)**　目前進行 Advanced 側倒扶正。96 題中有 **89 題**撤手後持續承重，**85 題**也通過原線速判定。<br>
+> [下一步與待確認事項](HANDOFF.md#接續工作) · [逐階段紀錄](HANDOFF.md#實驗紀錄) · [全部更新](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md)
+
 | 階段與研究問題 | 從這裡開始 |
 |---|---|
 | **[Entry Level · 三顆積木入盒](#entry-level)**<br>積木換了位置，機械手臂還能把三顆都放進盒子嗎？ | [雙相機實測](#entry-level) · [視覺對照](#視覺對照) · [54 回合互動表](#收納盒位置實驗) |
