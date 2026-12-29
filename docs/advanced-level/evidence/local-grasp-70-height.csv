@@ -1,0 +1,4 @@
+role,seed,case,extra_drop_mm,total_drop_mm,ridge_shift_mm,sustained_close_step,stacked,placed,steps,peak_roof_lift_mm,last_left_roof_step,last_right_roof_step,finger_self_ticks,v4_hazard_ticks,preclose_roof_ticks,lift_bridge_ticks,turn_bridge_ticks,first_changed_shared_action,same_physics_before_first_change,same_gripper_commands,source_commit,trace_sha256
+v1,9322,70,0.0,1.5,-19.5,652,0,0,1200,6.2721967697143555,698,702,368,368,0,0,0,,1,1,9059cf1,16ea93920edb2df52e33449b3ecbcbb985dff3084c597eb2353013cc56768310
+extra_2mm,9322,70,2.0,3.5,-19.5,652,0,0,1200,176.98013305664062,1082,1080,0,0,0,0,0,549,1,1,6e6bb25,b9c718cea4422a9f6ea7926a501c048e9b41c8fcdc267b77fca9f6872e22da21
+extra_4mm,9322,70,4.0,5.5,-19.5,652,1,1,1177,177.11740112304688,1081,1081,0,0,0,0,0,549,1,1,0d841db,bff50c76dcc6233fd5c12f698e308cf5c503a7621d93746521c6d56a39fa203d
