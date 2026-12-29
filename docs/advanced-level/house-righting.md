@@ -1,6 +1,6 @@
 # 側倒的紅頂能先扶正，再放到綠橋上嗎？
 
-[逐題成敗](evidence/roof-righting.csv) · [接觸後的滑移](evidence/roof-push-motion.csv) · [倒放起步](house-fallen-start.md) · [直立雙旋轉](house-xy-yaw-rollouts.md) · [設計與 RL 取捨](house-assembly-xy-yaw.md)
+[逐題成敗](evidence/roof-righting.csv) · [接觸後的滑移](evidence/roof-push-motion.csv) · [倒放起步](house-fallen-start.md) · [直立雙旋轉](house-xy-yaw-rollouts.md) · [設計與 RL 取捨](house-assembly-xy-yaw.md) · [滑移與關節追蹤的文獻依據](house-manipulation-literature.md)
 
 **可以，換到新擺位後仍有落差。** 在同一台 L40S 的 24 個開發起步，把推動時的手指目標提高 3 mm，成屋從 8 次增至 20 次。凍結這個設定後，換成另一批 24 題完成 15 次。這批最常見的失敗是手掌未對準，保護條件阻止了推動。
 
