@@ -1,0 +1,19 @@
+# Relative-pose cells that have fewer dataset episodes than required, and how many more each needs.
+
+SELECT ?spec ?source ?target ?i ?j ?dx0 ?dx1 ?dy0 ?dy1 ?episodes ?min (?min - ?episodes AS ?needed)
+WHERE {
+    ?sp a cp:Spec ; cp:name ?spec ; cp:declaresAxis ?axis .
+    ?axis a cp:RelativePoseAxis ; cp:hasRequirement ?req .
+    ?req cp:hasSourceObject ?srcObj ; cp:hasTargetObject ?tgtObj ;
+         cp:minEpisodesPerCell ?min ; cp:hasRelativeArea ?area .
+    ?srcObj cp:name ?source .
+    ?tgtObj cp:name ?target .
+    ?area cp:hasRelativeGrid ?grid .
+    ?grid cp:hasRelativeCell ?cell .
+    ?cell cp:cellI ?i ; cp:cellJ ?j ;
+          cp:cellDeltaXMin ?dx0 ; cp:cellDeltaXMax ?dx1 ;
+          cp:cellDeltaYMin ?dy0 ; cp:cellDeltaYMax ?dy1 ;
+          cp:episodeCount ?episodes .
+    FILTER (?episodes < ?min)
+}
+ORDER BY ?spec ?source ?target ?j ?i

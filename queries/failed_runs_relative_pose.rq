@@ -1,0 +1,15 @@
+# Failed rollout runs that started in an uncovered relative-pose cell.
+
+SELECT ?rollout ?runIndex ?source ?target ?i ?j
+WHERE {
+    ?cmp a cp:Comparison ; cp:ofRollout ?ro ; cp:hasPlacement ?pl .
+    ?ro cp:name ?rollout .
+    ?pl a cp:RelativeRunPlacement ;
+        cp:ofRun ?run ; cp:ofRequirement ?req ;
+        cp:cellI ?i ; cp:cellJ ?j ; cp:covered false .
+    ?run cp:index ?runIndex ; cp:status "failed" .
+    ?req cp:hasSourceObject ?srcObj ; cp:hasTargetObject ?tgtObj .
+    ?srcObj cp:name ?source .
+    ?tgtObj cp:name ?target .
+}
+ORDER BY ?rollout ?runIndex ?source ?target

@@ -1,0 +1,25 @@
+# Relative Poses axis (STAR-Gen VB-POSE extension) for Cup Stacking.
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/mine#> .
+
+spec:relative_pose_axis a cp:RelativePoseAxis .
+
+spec:relative_pose_axis cp:hasRequirement spec:blue_to_pink_requirement .
+
+spec:blue_to_pink_requirement a cp:RelativePositionRequirement ;
+    cp:hasSourceObject spec:blue_cup_src ;
+    cp:hasTargetObject spec:pink_cup_tgt ;
+    cp:hasRelativeArea spec:blue_to_pink_area ;
+    cp:minEpisodesPerCell "TODO" .
+
+spec:blue_cup_src a cp:TaskObject ; cp:name "blue_cup" .
+spec:pink_cup_tgt a cp:TaskObject ; cp:name "pink_cup" .
+
+spec:blue_to_pink_area a cp:RelativeAreaConfiguration ;
+    cp:hasRelativeGrid spec:blue_to_pink_grid ;
+    cp:deltaXMin "TODO" ; cp:deltaXMax "TODO" ;
+    cp:deltaYMin "TODO" ; cp:deltaYMax "TODO" .
+
+spec:blue_to_pink_grid a cp:RelativeCoverageGrid ;
+    cp:numCellW "TODO" ; cp:numCellH "TODO" .

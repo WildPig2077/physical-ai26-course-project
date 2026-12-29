@@ -1,0 +1,46 @@
+# Object Poses axis (STAR-Gen VB-POSE) for House Assembly.
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/mine#> .
+
+spec:object_pose_axis a cp:ObjectPoseAxis .
+
+# --- BEGIN OBJECT ---
+spec:object_pose_axis cp:hasRequirement spec:green_block_requirement .
+
+spec:green_block_requirement a cp:ObjectPositionRequirement ;
+    cp:hasTaskObject spec:green_block ;
+    cp:hasAreaConfiguration spec:green_block_area ;
+    cp:minEpisodesPerCell "TODO" .
+
+spec:green_block a cp:TaskObject ;
+    cp:name "green_block" .
+
+spec:green_block_area a cp:AreaConfiguration ;
+    cp:hasCoverageGrid spec:green_block_grid ;
+    cp:areaXMin "TODO" ; cp:areaXMax "TODO" ;
+    cp:areaYMin "TODO" ; cp:areaYMax "TODO" .
+
+spec:green_block_grid a cp:CoverageGrid ;
+    cp:numCellW "TODO" ; cp:numCellH "TODO" .
+# --- END OBJECT ---
+
+# --- BEGIN OBJECT ---
+spec:object_pose_axis cp:hasRequirement spec:red_block_requirement .
+
+spec:red_block_requirement a cp:ObjectPositionRequirement ;
+    cp:hasTaskObject spec:red_block ;
+    cp:hasAreaConfiguration spec:red_block_area ;
+    cp:minEpisodesPerCell "TODO" .
+
+spec:red_block a cp:TaskObject ;
+    cp:name "red_block" .
+
+spec:red_block_area a cp:AreaConfiguration ;
+    cp:hasCoverageGrid spec:red_block_grid ;
+    cp:areaXMin "TODO" ; cp:areaXMax "TODO" ;
+    cp:areaYMin "TODO" ; cp:areaYMax "TODO" .
+
+spec:red_block_grid a cp:CoverageGrid ;
+    cp:numCellW "TODO" ; cp:numCellH "TODO" .
+# --- END OBJECT ---

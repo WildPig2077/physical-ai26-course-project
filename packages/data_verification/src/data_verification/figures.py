@@ -14,6 +14,8 @@ from pathlib import Path
 from .axes.image_augmentation.coverage import LightingCheck, LightingComparison
 from .axes.object_pose.compare import ObjectPositionComparison
 from .axes.object_pose.coverage import ObjectPositionCheck
+from .axes.relative_pose.compare import RelativePositionComparison
+from .axes.relative_pose.coverage import RelativePositionCheck
 
 ANNOTATE_MAX = 0  # no numbers inside cells (too crowded); counts are read from the colorbar
 BELOW, COVERED, UNSAMPLED = "#e8a0a0", "#6bb26b", "#dddddd"
@@ -180,6 +182,16 @@ def save_figures(store_root: Path, result, checks: bool = True, comparisons: boo
                         f"{t.light}: episodes per cell ({t.cells_covered}/{t.cells_total} covered)", annotate,
                         out / f"{check.spec}__{t.light}.png",
                     ))
+            elif isinstance(axis, RelativePositionCheck):
+                for t in axis.coverage:
+                    cells = _grid_rects(t.dx_range, t.dy_range, t.counts)
+                    annotate = len(t.counts) <= ANNOTATE_MAX and len(t.counts[0]) <= ANNOTATE_MAX
+                    inside = (*t.dx_range, *t.dy_range)
+                    paths.append(_dataset_figure(
+                        cells, t.min_episodes_per_cell, inside, ("dx = source - target (m)", "dy = source - target (m)"),
+                        f"{t.pair_label}: episodes per relative cell ({t.cells_covered}/{t.cells_total} covered)", annotate,
+                        out / f"{check.spec}__{t.file_stem}.png",
+                    ))
     for comparison in result.comparisons if comparisons else []:
         for axis in comparison.axes:
             stem = f"{comparison.spec}__{comparison.rollout}"
@@ -208,5 +220,16 @@ def save_figures(store_root: Path, result, checks: bool = True, comparisons: boo
                         [(rect, e) for rect, e, _, _ in rows], [(rect, n, s) for rect, _, n, s in rows],
                         r.min_episodes, (float(r.i0), float(r.i1), float(r.t0), float(r.t1)), ("intensity", "color temperature (K)"), light.light, annotate,
                         compare_out / f"{stem}__{light.light}.png",
+                    ))
+            elif isinstance(axis, RelativePositionComparison):
+                for p in axis.pairs:
+                    rows = [c for row in p.cells for c in row] + list(p.outside)
+                    rect = lambda c: (*c.dx_range, *c.dy_range)  # noqa: E731
+                    annotate = len(p.cells) <= ANNOTATE_MAX and len(p.cells[0]) <= ANNOTATE_MAX and not p.outside
+                    x0, x1, y0, y1 = p.requirement_area
+                    paths.append(_comparison_figure(
+                        [(rect(c), c.episodes) for c in rows], [(rect(c), c.runs, c.successes) for c in rows],
+                        p.min_episodes, (x0, x1, y0, y1), ("dx = source - target (m)", "dy = source - target (m)"), p.pair_label, annotate,
+                        compare_out / f"{stem}__{p.file_stem}.png",
                     ))
     return paths
