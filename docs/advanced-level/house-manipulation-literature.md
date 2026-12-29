@@ -101,7 +101,7 @@ python -B -m pytest -q tests/test_house_passive_stack_audit.py
 
 先在完全相同的首圖上核對 02-A、02-C、00-D，再以相同起步重跑全部家族。[原 12 個家族](house-xy-yaw-rollouts.md)合併 A 到 D 時，輪廓版 45/48 高於原版 43/48。只看雙旋轉時卻是 10/12 對 11/12。[增至 48 個 D 家族](house-xy-yaw-d-seeds.md)後，輪廓版 43/48，原版 47/48。應分別回讀抓空、放置逾時和規劃拒絕。
 
-**物件方向等價，手腕的運動限制仍不同。** 第 9320-47 題揭露了[目前的選角限制](../../scripts/diagnostics/house_yaw_commands.py)。抓取與放置先依端點選定一對角度，之後只能讓兩端一起加減半圈，無法改變搬運時的相對轉角。應在第一個候選違反限制時，再比對其他等價抓放方向的整段關節角與角速度。
+**物件方向等價，手腕的運動限制仍不同。** 第 9320-47 題揭露了[目前的選角限制](../../scripts/diagnostics/house_yaw_commands.py)。抓取與放置先依端點選定一對角度，之後只能讓兩端一起加減半圈，無法改變搬運時的相對轉角。[獨立補測](house-yaw-fallback.md)在第一個候選違反限制時比對其他等價抓放方向的整段關節角與角速度。兩個原本被拒的輸入都找到一組替代方案，本機重新取得影像後也能放穩。
 
 Costanzo 等在 [Motion Planning and Reactive Control Algorithms for Object Manipulation in Uncertain Conditions，Robotics 2018，§3.2–3.3、圖 14 與 §5](https://www.mdpi.com/2218-6581/7/4/76)用理貨任務說明對稱物件的等價對齊仍要考慮工作空間、碰桌及關節限制。Wang 等的 [IKLink，ICRA 2024，演算法 1 與 §V.E](https://arxiv.org/pdf/2402.16154#page=4)以時間間隔和關節速限判斷相鄰解能否銜接。本組只借用逐步檢查可行性的原則，固定 v4 下 5 × 5 組手腕方向未涵蓋七軸的全部逆運動學解。
 
