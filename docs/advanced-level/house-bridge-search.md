@@ -24,6 +24,10 @@
 - **第 70 題。** 所有候選中最大的名義橋距只有 4.191 mm。未發出後段命令，沒有實際碰橋的證據。負間隙表示名義幾何沒有足夠的分離距離。
 - **回讀欄位。** `ctrl` 為 #74 修正版，`gap` 為同程式套用實驗差異檔。`planned` 表示嘗試規劃，`executed` 才表示執行抓放。兩組中三次未執行，後段觀察欄位留空。末速有值時取該次執行末 30 步，未抓取者的低速不代表已放置。`controller_sha256` 指本次唯一修改的控制檔 `grasp_dwell.py`，兩版完整來源清單另依各自的 `trial.json` 驗證。
 
+### 4/64 和 0/64 怎麼算
+
+線上執行在首個可行候選就停止。表格另用[完整枚舉程式](../../scripts/analysis/house_bridge_candidates.py)，從兩次未擴大搜尋的原始封包取出第 440 步關節狀態、視覺估計和原本選定的腕姿，對同一份輸入離線檢查每組候選。[128 筆資料](evidence/approach-candidates.csv)中，第 62 題首次合格是第 57 組，另 3 組只有在離線時核算。第 70 題的 4.191 mm 也是這次枚舉的最大值。這些數字不能當成另外 128 回合實測。
+
 ## 重現這項獨立實驗
 
 在專案根目錄以 Bash 執行。保留原工作目錄，建立兩份獨立程式副本。下例取 [#74 合併版本](https://github.com/WildPig2077/physical-ai26-course-project/commit/550aaf4c9a745050f4368373f79a3f7e6aeb4061)作為兩版共同基底。環境和模型見[重現清單](reproducibility-checklist.md)。將原凍結模型放在根目錄下的 `model/model.npz`，使用尚未存在的輸出路徑。
@@ -53,6 +57,13 @@ for variant in ctrl gap; do
     done
   )
 done
+
+# 回到含離線程式的專案根目錄，保留原版控制器
+python -B -m scripts.analysis.house_bridge_candidates \
+  --weights "$root/model/model.npz" \
+  --out "$root/outputs/advanced/bridge-search/approach-candidates.csv" \
+  "$root/outputs/advanced/bridge-search/ctrl-9323-62" \
+  "$root/outputs/advanced/bridge-search/ctrl-9322-70"
 ```
 
 兩版在各自的程式目錄回讀，避免用新搜尋重建原來拒絕的命令。差異檔附 14 項測試，含不合條件時維持拒絕、三種淨空不足、腕姿變更、候選被拒與只採首個合格解。套用後連同既有相關回歸共 52 項通過。
