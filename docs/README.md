@@ -1,6 +1,6 @@
 # Physical AI 文件總覽
 
-[專案首頁](../README.md) · [環境安裝](getting_started.md) · [協作規則](../AGENTS.md)
+[專案首頁](../README.md) · [專案交接](../HANDOFF.md) · [環境安裝](getting_started.md) · [協作規則](../AGENTS.md)
 
 ## 本組專案
 
