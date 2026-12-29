@@ -1,0 +1,51 @@
+{
+  "dataset": "house_assembly_pilot02_20261230",
+  "start_mode": "common",
+  "task": "HCIS-HouseAssembly-SingleArm-v0",
+  "device": "NVIDIA GeForce RTX 5070 Ti",
+  "torch_version": "2.7.0+cu128",
+  "physics_dt_s": 0.016666666666666666,
+  "step_dt_s": 0.016666666666666666,
+  "seed": 101,
+  "num_envs": 1,
+  "cameras": true,
+  "complete": true,
+  "valid_episodes": 1,
+  "passed_episodes": 1,
+  "physical_passes": 1,
+  "elapsed_s": 29.46014149999246,
+  "episode": {
+    "episode_index": 0,
+    "num_frames": 775,
+    "valid": true,
+    "first_sustained_step": 737,
+    "first_sustained_s": 12.283333333333333,
+    "final_sustained_ok": true,
+    "last_terminal_support_steps": 30,
+    "verified_physical_end": true,
+    "action_wall_steps": 0,
+    "peak_wall_N": 0.0,
+    "max_start_error_rad": 0.0,
+    "q_mae_rad": 5.125374173076125e-06,
+    "max_q_error_rad": 0.0001640617847442627,
+    "trace_sha256": "113ba4059bbe156e0825467883671d20e3f2cde4f958a1c56678b5efb29d72a5"
+  },
+  "sources": {
+    "replay_house_assembly.py": "3e9a95485e49b51b88f682c996194880a36240cdf5b4f07c38fd3f534214d96d",
+    "house_replay_data.py": "265e9161e7d1b15e65941aa53375a86a8521c51ce71e72e2665bedf6f10656e6",
+    "house_recording_order.py": "b4e6620d52b4ec8e9c246ef223c9dfdd2e8c88c9524a18ef8bbd931c1a96f7d9",
+    "startup.py": "75c977ef9e059ad1d7f75449444895027689cb6dfbc4e65c8f683da53f811244",
+    "success.py": "db5d0e2a6fbc13efa8271bcd9f2fb16ab19b0e8dd4fe2b8de10a821744e7e14d",
+    "house_assembly_env_cfg.py": "ed853e58768d62d549d15523aefeebaae26ae4612cb2523227ea660833e5974c",
+    "house_assembly.py": "7e970fe1b169aa5a96d1e4a135749a47262a9a123d4d64e05f5ddf3f31710854"
+  },
+  "assets": {
+    "green_block": "447d11636898424911f081eab36ae7f12844ebc5ca6679cf2e6983a7adfc2c2e",
+    "red_block": "ea0755103ca4d3c6f6f714ce3ffaa07fe6a0033836149f73d93abf8755cc0592"
+  },
+  "dataset_hashes": {
+    "data/chunk-000/file-000.parquet": "e913a0762890494a46fcbe86a5cfef59373e64efc491331a6fc31b5c0d726b9c",
+    "meta/info.json": "1c7ef80ddac8f2f4e555ce09bc9836abd6b891d679ed98f8a7e9dd2e7aa3a904",
+    "meta/tasks.parquet": "f2341bdb9779196570dec707d36402e43a2f79f19bad23c2a42df3cc15213b6c"
+  }
+}
