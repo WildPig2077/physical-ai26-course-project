@@ -21,7 +21,7 @@
 
 ### 2.1　受測 Python 環境關鍵版本（2026-12-22 實測）
 
-受測路徑：`C:\physical-ai26-course-project\sim51`（257 套件）、`C:\physical-ai26-course-project\.venv-blocks-checks`（19 套件）、系統 `C:\Users\tingt\AppData\Local\Programs\Python\Python311`（30 套件，無 `torch`/`lerobot`/`isaacsim`/`data-verification`）。
+受測路徑：`C:\physical-ai26-course-project\sim51`（257 套件）、`C:\physical-ai26-course-project\.venv-blocks-checks`（19 套件）、系統 `%LOCALAPPDATA%\Programs\Python\Python311`（30 套件，無 `torch`/`lerobot`/`isaacsim`/`data-verification`）。
 
 | 套件／項目 | 一般目標（[pyproject.toml](../../pyproject.toml)／[uv.lock](../../uv.lock)） | 模擬目標（[requirements-sim.txt](../../requirements-sim.txt)） | `sim51` 實測 | `.venv-blocks-checks` 實測 |
 |---|---|---|---|---|
