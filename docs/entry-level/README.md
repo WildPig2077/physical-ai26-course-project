@@ -4,6 +4,8 @@
 
 [第一階段英文報告](report.pdf) · [收納盒 54 回合互動表](../../README.md#收納盒位置實驗) · [BlockIL 重現指南](../../scripts/blockil/README.md)
 
+[2026-12-28 GitHub PR／Issue 與本機工作快照](progress/github-status-2026-12-28.md)
+
 要確認**現在能做什麼**，先看雙人進度圖。要確認**做完怎麼驗收**，查 [T001–T046 驗收細項](tasks.md)與 [US1–US5 共用驗收矩陣](validation-matrix.md)。
 
 | 查閱內容 | GitHub 閱讀版 | 本機互動版 |

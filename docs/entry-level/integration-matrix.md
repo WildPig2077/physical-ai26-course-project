@@ -13,7 +13,7 @@
 | 細項與已合併 PR | 本組驗收結果 | 重跑入口與界線 |
 |---|---|---|
 | T015 · [PR #12](https://github.com/WildPig2077/physical-ai26-course-project/pull/12)、[PR #44](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)、[PR #48](https://github.com/WildPig2077/physical-ai26-course-project/pull/48) | 通過。6 項測試無跳過，兩批 0/360 筆分歧，4 段寫入可追溯 | [幾何與實錄對帳](toy-blocks-success.md)。受控擺位不計教師成功率 |
-| T016 · [PR #16](https://github.com/WildPig2077/physical-ai26-course-project/pull/16)、[PR #48](https://github.com/WildPig2077/physical-ai26-course-project/pull/48) | 待驗。測台 64/64 一致，固定命令空載與帶物重播的共用參數和軌跡一致 | [控制對照](engineering-diagnostics.md)。待採用版本複測 #19 跨回合首步分歧 |
+| T016 · [PR #16](https://github.com/WildPig2077/physical-ai26-course-project/pull/16)、[PR #48](https://github.com/WildPig2077/physical-ai26-course-project/pull/48) | 控制對齊通過。測台 64/64 一致，固定命令空載與帶物重播的共用參數和軌跡一致 | [跨回合複測](engineering-diagnostics.md#t016-cross-reset)確認七組 162 對的控制參數一致。官方初角保留實牆時，首步角度有 9/18 對分歧，後牆接觸與起步穩定性由 T018 續驗 |
 | T039 · [PR #43](https://github.com/WildPig2077/physical-ai26-course-project/pull/43) | 通過。`python -m pytest -q tests/test_toy_blocks_metrics.py` 共 44 項通過 | [共用評估](toy-blocks-metrics.md)涵蓋成功分母、計時、兩種 Jerk、配對與缺測。T040 接入正式紀錄，T041 決定流暢度算法 |
 
 ## 1　五個 PR 採用 Commit、完整變更檔案與現分支差異
