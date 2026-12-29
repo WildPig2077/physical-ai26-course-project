@@ -9,6 +9,7 @@
 | 哪種學生完成任務？碰桌和逾時怎麼判讀？ | [固定方向實測](house-assembly-baseline.md) · [逐案紀錄](evidence/development.csv) · [閉爪前接觸](evidence/approach-contact.csv) · [離爪與支撐](evidence/release-summary.csv) |
 | 模型真的會根據橋位移動嗎？ | [綠橋平移 55 mm 的對照](house-visual-bridge.md) |
 | 兩件都換位置和方向，手臂如何轉正或扶正？ | [聯合泛化與 RL 決策](house-assembly-xy-yaw.md) · [80 場起步實測](house-xy-yaw-reset.md) · [逐案紀錄](evidence/xy-yaw-resets.csv) |
+| 同時旋轉仍能放穩嗎？哪些倒放能維持？ | [144 回合抓放](house-xy-yaw-rollouts.md) · [逐題成敗](evidence/xy-yaw-rollouts.csv) · [倒放 27 場](house-fallen-start.md) |
 | 首圖看得準嗎？手腕轉得過去嗎？ | [前視盲估](house-xy-yaw-vision.md) · [抓放端點](house-xy-yaw-ik.md) · [48 場對照](evidence/xy-yaw-summary.csv) |
 
 ## 任務設計
@@ -16,8 +17,8 @@
 課程 §2.2 要求在完成 Entry 後，於模擬中實作原創任務、調整學習流程、擴充資料驗證、提供重現方法。以下位置、判分與時限為本組設計。
 
 1. **已實作的固定方向基準**使用雙物件起始 XY。首個學生命令前有 5 個預備步。接著 20 秒內，屋頂須同時滿足橋面局部位置、方向、貼合、撤爪與速度條件，連續 30 個物理步達標。另驗接觸支撐。詳見[協定](house-assembly-protocol.md)與[判分程式](../../packages/simulator/src/simulator/tasks/house_assembly/success.py)。
-2. **起步已實測的旋轉方案**改以兩物件幾何中心和水平角取樣。前視 48/48 次都有兩件可見且遮罩未碰邊，腕部只有 6/48 次符合相同條件。前視估計有 42/48 場的兩物位置和水平角均符合本組 5 mm、5° 觀察線。以真值聯合選抓放方向，48/48 場都有符合關節限位的端點。兩種側倒方向另查接桌穩定性。尚未執行隨機角度下的自主抓放或扶正。
-3. **接下來的實驗**先分開測依屋頂朝向抓取、依綠橋朝向放置，再測雙端獨立旋轉。側倒扶正另立成功事件，保留模仿學習與有界回授對照。
+2. **直立雙旋轉**使用 12 個位置家族和四種方向條件。三組各跑 48 題，真值 44、前視原版 43、可見輪廓版 45 題完成。只比較兩件都轉的 D 組，三者分別為 11、11、10 題完成。方法是示範學得的軌跡結合幾何轉角，詳見[配對分析](house-xy-yaw-rollouts.md)。
+3. **倒放與扶正**另列。紅頂可躺在三角端面或斜面，綠橋可側躺或翻面。屋脊朝下會自行倒向斜面。用[原位張爪對照](house-fallen-start.md)辨別自行翻轉，手臂完成扶正和全程成屋分別計分。
 
 ## 資料驗證
 
