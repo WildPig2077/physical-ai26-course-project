@@ -1,6 +1,6 @@
 # 扶正後為何沒有抓起屋頂
 
-[四批完整實測](house-side-recovery.md)中有兩題已扶正，控制器卻沒嘗試夾取。兩題的第一次接近規劃都因手指離橋太近而被拒絕。本組用同一套幾何限制擴大搜尋，**9323 第 62 題成功成屋，9322 第 70 題仍然拒絕。** 兩題均在看過原結果後選出，原本 96 題的分數保持不變。
+[四批完整實測](house-side-recovery.md)中有兩題已扶正，控制器卻沒嘗試夾取。兩題的第一次接近規劃都因手指離橋太近而被拒絕。**兩題都在後續定向實測完成，但需要不同改動。** 沿用原有 64 組候選，9323 第 62 題成功成屋，9322 第 70 題仍被拒絕。第 70 題另試降低夾爪，先是抓空，後來[提前四步閉爪](#同一個降爪抓姿閉爪提早四步)才成功。兩題均在看過原結果後選出，原本 96 題的分數保持不變。
 
 ## 哪裡提早停止了
 
@@ -78,7 +78,7 @@ python -B -m scripts.analysis.house_bridge_candidates \
 
 ### 重現降爪診斷
 
-在上述 Bash 範例的 `gap` 副本上另存工作目錄，或對乾淨的 #74 副本依序套用 `bridge-search.patch`、`ridge-lower.patch`。執行 `python -B -m pytest -q -p no:cacheprovider tests/test_house_ridge_lower.py` 可檢查新增的 43 項測試。沿用前述模擬與稽核指令，固定 `--pilot-seed 9322` 與模擬端 `--indices 70`，用新的輸出目錄。兩份差異檔都未啟用為預設控制器。
+在乾淨的 #74 副本依序套用 `bridge-search.patch`、`ridge-lower.patch`。若接續上方的 `gap` 副本，請只再套用第二份。執行 `python -B -m pytest -q -p no:cacheprovider tests/test_house_ridge_lower.py` 可檢查新增的 43 項測試。沿用前述模擬與稽核指令，固定 `--pilot-seed 9322` 與模擬端 `--indices 70`，用新的輸出目錄。兩份差異檔都未啟用為預設控制器。
 
 ## 同一個降爪抓姿，閉爪提早四步
 
@@ -93,6 +93,6 @@ python -B -m scripts.analysis.house_bridge_candidates \
 | 第 656～1,080 步紅頂相對交接時的最大升高，mm | 1.27 | 177.89 |
 | 原判定與承重完成 | 兩者均失敗 | 兩者均於第 1,178 步完成 |
 
-- **相同條件。** 原始權重、起步、預備步、物體估計及前 651 步的命令與所記錄的關節、物件姿態和接觸一致。共同保存的 16 張影像全有像素差異。放置回授啟動前，七軸目標相同，只有第 652～655 步的夾爪命令不同。後段仍依各自的實際回授執行。
+- **相同條件。** 原始權重、起步、預備步、物體估計及前 651 步的命令與所記錄的關節、物件姿態和接觸一致。共同保存的 16 張影像全有像素差異。七軸目標首次不同在第 1,069 步。此前只有第 652～655 步的夾爪命令不同，後段依各自的實際回授執行。
 - **成功時的接觸。** 重新計算的名義橋、屋、桌間隙分別為 5.746、8.820、14.371 mm。第 658～1,081 步兩指皆持續對紅頂有正力，第 1,083 步紅頂開始接觸綠橋。終點前 30 步紅頂和綠橋線速峰值分別 1.909、1.029 mm/s。沒有觸發力警報，另有 52 步桌面接觸清單非空、量到正向力為零。單次成功無法證明不同初始觀測都能成功。
 - **重現方式。** 在 #74 獨立副本依序套用 `bridge-search.patch`、`ridge-lower.patch`、`ridge-preclose.patch`。用同一份模型與第 70 題設定重跑並稽核。第三個差異檔附 12 個新測試，且同步更新降爪時機的 6 組雙向搜尋預期。用 `python -B -m pytest -q -p no:cacheprovider tests/test_house_ridge_lower.py tests/test_house_ridge_preclose.py tests/test_house_bridge_search.py tests/test_house_grasp_dwell.py tests/test_house_grasp_guard.py tests/test_house_refined_handoff.py tests/test_house_early_contacts.py` 可重跑 109 個相關測試。
