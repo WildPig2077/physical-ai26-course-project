@@ -1,0 +1,35 @@
+{
+  "scope": "Exposed targeted development cases, rebuilt seven-demo model; not held-out or historical-score reproduction",
+  "model_sha256": "8437a65b151e9adfd69d22da01d4994c4d0d5e87a1602eb85c7c054f07c528fc",
+  "seed": 9322,
+  "cases": [
+    68,
+    69,
+    70,
+    71
+  ],
+  "control": {
+    "stacked": 3,
+    "placed": 3,
+    "n": 4
+  },
+  "candidate_extra4": {
+    "stacked": 4,
+    "placed": 4,
+    "n": 4
+  },
+  "same_prefix_command_cases": [
+    68,
+    69,
+    70
+  ],
+  "same_prefix_state_cases": [
+    68,
+    69,
+    70
+  ],
+  "interrupted_first_batch_retained": true,
+  "control_source": "54cf223",
+  "candidate_source": "0d841db",
+  "candidate_default_extra_mm": 0
+}
