@@ -1,0 +1,154 @@
+{
+  "scope": "selected development cases",
+  "all_pairs": {
+    "n": 8,
+    "outcomes": {
+      "neither": [
+        56
+      ],
+      "adjusted_only": [
+        71,
+        76,
+        66,
+        67,
+        70,
+        77
+      ],
+      "control_only": [],
+      "both": [
+        57
+      ]
+    },
+    "delta_success_pp": 75.0,
+    "common_success_median_delta": {
+      "completion_time_s": 0.0,
+      "cum_jerk_rad_s2": 0.8914598536503604,
+      "rms_jerk_rad_s3": -2.505349465902743
+    },
+    "control_then_adjusted": {
+      "plan_ok": [
+        8,
+        8
+      ],
+      "trim_active": [
+        0,
+        8
+      ],
+      "pushed": [
+        1,
+        8
+      ],
+      "clean_push_righted": [
+        1,
+        7
+      ],
+      "stacked": [
+        1,
+        7
+      ],
+      "supported_30": [
+        1,
+        7
+      ],
+      "alarms": [
+        0,
+        0
+      ],
+      "phase1_unsafe": [
+        0,
+        0
+      ],
+      "wall_N": [
+        0,
+        0
+      ],
+      "arm_table_N": [
+        0,
+        0
+      ],
+      "arm_bridge_N": [
+        0,
+        0
+      ],
+      "self_N": [
+        0,
+        0
+      ]
+    }
+  },
+  "strict_prefix": {
+    "n": 4,
+    "outcomes": {
+      "neither": [
+        56
+      ],
+      "adjusted_only": [
+        71,
+        66
+      ],
+      "control_only": [],
+      "both": [
+        57
+      ]
+    },
+    "delta_success_pp": 50.0,
+    "common_success_median_delta": {
+      "completion_time_s": 0.0,
+      "cum_jerk_rad_s2": 0.8914598536503604,
+      "rms_jerk_rad_s3": -2.505349465902743
+    },
+    "control_then_adjusted": {
+      "plan_ok": [
+        4,
+        4
+      ],
+      "trim_active": [
+        0,
+        4
+      ],
+      "pushed": [
+        1,
+        4
+      ],
+      "clean_push_righted": [
+        1,
+        3
+      ],
+      "stacked": [
+        1,
+        3
+      ],
+      "supported_30": [
+        1,
+        3
+      ],
+      "alarms": [
+        0,
+        0
+      ],
+      "phase1_unsafe": [
+        0,
+        0
+      ],
+      "wall_N": [
+        0,
+        0
+      ],
+      "arm_table_N": [
+        0,
+        0
+      ],
+      "arm_bridge_N": [
+        0,
+        0
+      ],
+      "self_N": [
+        0,
+        0
+      ]
+    }
+  },
+  "pilot_seed": 9318,
+  "raise_mm": 3,
+  "kind": "vision"
+}

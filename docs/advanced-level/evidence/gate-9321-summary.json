@@ -1,0 +1,181 @@
+{
+  "scope": "complete development set",
+  "all_pairs": {
+    "n": 24,
+    "outcomes": {
+      "neither": [
+        57,
+        66,
+        69,
+        71,
+        72,
+        74,
+        76,
+        79
+      ],
+      "adjusted_only": [
+        75,
+        78
+      ],
+      "control_only": [],
+      "both": [
+        56,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        67,
+        68,
+        70,
+        73,
+        77
+      ]
+    },
+    "delta_success_pp": 8.333333333333334,
+    "common_success_median_delta": {
+      "completion_time_s": 0.0,
+      "cum_jerk_rad_s2": 0.0,
+      "rms_jerk_rad_s3": 0.0
+    },
+    "control_then_adjusted": {
+      "plan_ok": [
+        20,
+        20
+      ],
+      "trim_active": [
+        0,
+        8
+      ],
+      "pushed": [
+        16,
+        18
+      ],
+      "clean_push_righted": [
+        16,
+        18
+      ],
+      "stacked": [
+        14,
+        16
+      ],
+      "supported_30": [
+        16,
+        18
+      ],
+      "alarms": [
+        0,
+        0
+      ],
+      "phase1_unsafe": [
+        0,
+        0
+      ],
+      "wall_N": [
+        0,
+        0
+      ],
+      "arm_table_N": [
+        0,
+        0
+      ],
+      "arm_bridge_N": [
+        0,
+        0
+      ],
+      "self_N": [
+        0,
+        0
+      ]
+    }
+  },
+  "strict_prefix": {
+    "n": 15,
+    "outcomes": {
+      "neither": [
+        57,
+        66,
+        69,
+        71,
+        72,
+        76
+      ],
+      "adjusted_only": [
+        75,
+        78
+      ],
+      "control_only": [],
+      "both": [
+        56,
+        61,
+        63,
+        65,
+        67,
+        70,
+        73
+      ]
+    },
+    "delta_success_pp": 13.333333333333334,
+    "common_success_median_delta": {
+      "completion_time_s": 0.0,
+      "cum_jerk_rad_s2": 0.0,
+      "rms_jerk_rad_s3": 0.0
+    },
+    "control_then_adjusted": {
+      "plan_ok": [
+        11,
+        11
+      ],
+      "trim_active": [
+        0,
+        4
+      ],
+      "pushed": [
+        9,
+        11
+      ],
+      "clean_push_righted": [
+        9,
+        11
+      ],
+      "stacked": [
+        7,
+        9
+      ],
+      "supported_30": [
+        9,
+        11
+      ],
+      "alarms": [
+        0,
+        0
+      ],
+      "phase1_unsafe": [
+        0,
+        0
+      ],
+      "wall_N": [
+        0,
+        0
+      ],
+      "arm_table_N": [
+        0,
+        0
+      ],
+      "arm_bridge_N": [
+        0,
+        0
+      ],
+      "self_N": [
+        0,
+        0
+      ]
+    }
+  },
+  "pilot_seed": 9321,
+  "raise_mm": 3,
+  "kind": "vision"
+}

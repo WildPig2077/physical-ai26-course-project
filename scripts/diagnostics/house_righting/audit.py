@@ -19,7 +19,7 @@ from PIL import Image
 from scripts.advanced.house_stability_probe import probe
 from scripts.diagnostics import house_xy_yaw_audit as shared
 from scripts.diagnostics import house_xy_yaw_rollout as yaw, house_yaw_commands
-from . import controller, push, raised_push, vision
+from . import controller, gate_adjust as trim, push, raised_push, vision
 from .rollout import add_height_arguments, add_pilot_argument, case_specs, height_mm, pilot_indices
 
 K = push.PREFIX
@@ -231,9 +231,11 @@ def estimate(img,cal):
     return vision.estimate(img,cal["pos_m"],cal["quat_wxyz"],cal["intrinsics"])
 
 
-def check_prefix(t,row,scene,known,image,force,planner=push,*,raise_mm=None):
+def check_prefix(t,row,scene,known,image,force,planner=push,*,raise_mm=None,gate_trim=False):
     mm = height_mm(planner is raised_push and raise_mm is None, raise_mm)
     kind, state = row["kind"], scene["state"]
+    require(("gate_trim" in row)==gate_trim and (not gate_trim or
+            (kind=="vision" and mm==3 and isinstance(row["gate_trim"],dict))), "gate trim protocol")
     q, v = t["joint_pos"], t["joint_vel"]
     meta, paths = dict(ok=False,violations=["stationary_control"]), None
     if kind=="hold":
@@ -263,7 +265,7 @@ def check_prefix(t,row,scene,known,image,force,planner=push,*,raise_mm=None):
         require(row["plan"]["active"]==meta["active"],"pushing finger")
         for key in ("hand_yaw_deg","tool_table_mm","prepush_roof_mm","tool_bridge_mm","roof_bridge_mm"):
             same(row["plan"][key],meta[key],key,.002)
-        for key in ("ridge_dir_xy","palm_start_m","palm_end_m"):
+        for key in ("ridge_dir_xy","push_dir_xy","palm_start_m","palm_end_m"):
             same(row["plan"][key],meta[key],key,1e-7)
         m = push.geometry(q[:K+1],meta)
         same(m,t["measured_finger_mm"],"measured finger locations",1e-5)
@@ -288,12 +290,24 @@ def check_prefix(t,row,scene,known,image,force,planner=push,*,raise_mm=None):
         same(refs,t["nominal_arm"],"reference trajectory",3e-6)
         ctl = controller.Controller(q[0])
         prefix = np.array([ctl.update(ref,q[j],v[j]) for j,ref in enumerate(t["nominal_arm"])])
+        if gate_trim and i>trim.START:
+            require(len(a)==trim.START, "gate trim start")
+            expected_trim = trim.pulse(q[trim.START], a[-1], row["input"])
+            recorded = row["gate_trim"]
+            require(recorded.keys()==expected_trim.keys() and
+                    recorded["safe"] is expected_trim["safe"], "trim clearance")
+            for key in ("residual_rad","delta_rad","clearance_mm"):
+                same(recorded[key],expected_trim[key],"gate trim "+key,1e-6)
+            for j in range(trim.START,i):
+                prefix[j] = trim.adjust(prefix[j],expected_trim,j)
         require(ctl.clips==row["rate_limited_steps"],"rate limiter")
         require((abs(np.diff(np.vstack((q[0,:7],prefix[:,:7])),axis=0))*60<=push.p.LIMIT).all(),"command rate")
     else:
         require(not gate and not row.get("plan",{}).get("ok",False),"unexpected gate or accepted plan")
         prefix = np.tile(np.float32(state["warmup_action"]),(K,1))
         same(prefix[:,:7],t["nominal_arm"],"stationary reference")
+    if gate_trim and (not gate or gate["step"]<=trim.START):
+        require(row["gate_trim"]=={}, "trim without a wait")
     same(prefix,t["commands"],"recorded push/hold",1e-6)
     require(row["push_started"]==issued,"push decision")
     alerts = np.flatnonzero(hazard|premature)
@@ -423,7 +437,7 @@ def check_height(record, mm):
             and record.get("raise_push") is bool(mm),"height intervention")
 
 
-def audit(folder,index,kind,model,planner=push,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED):
+def audit(folder,index,kind,model,planner=push,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False):
     mm = height_mm(planner is raised_push and raise_mm is None, raise_mm)
     row,scene = load(folder/"summary.json"),load(folder/"reset.json")
     if not legacy:
@@ -435,7 +449,7 @@ def audit(folder,index,kind,model,planner=push,legacy=False,*,raise_mm=None,pilo
     known = start(scene,row,t,index,kind,pilot_seed=pilot_seed)
     images = frames(folder,row,scene)
     force,err = check_samples(t,row,scene)
-    meta,issued = check_prefix(t,row,scene,known,images[0],force,raise_mm=mm)
+    meta,issued = check_prefix(t,row,scene,known,images[0],force,raise_mm=mm,gate_trim=gate_trim)
     handoff(row,t,images[K],model,meta,issued)
     result = outcome(row,t,force,err,meta,issued)
     result["pilot_seed"] = pilot_seed
@@ -452,11 +466,26 @@ def check_source(path, recorded):
     require(recorded in {hashlib.sha256(b).hexdigest() for b in variants},"source mismatch "+path.name)
 
 
-def sources(manifest,weight,raised=False,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED):
+# The recorded entry points share the d954ae5 scene and motion libraries.
+# Check these files as complete versions. Never import code from an archive.
+ARCHIVED = {
+    "rollout.py": ("c1baa9a8c3403b4c52e7a8f78b69631681e291e4f75f5011e01bf8e164daf40f", (9317,9318), False),
+    "run_gate.py": ("77223cb8176d740bd03c99e61dfbbe1f3cc144e239f0409f1e183a31a2eebb78", (9318,), True),
+    "rollout9321.py": ("c8292c7343edb90eb13aa0f36fd5f24289cd248a698f375f56c16814f9a7afe5", (9321,), False),
+    "run_gate9321.py": ("131b27a8963e81af854efdf83cb2657095879ac14880eeb96cd5d9def627c285", (9321,), True),
+}
+BASE_YAW = "3a63db707da7b802a34df85e730a6fd60731cb2b43e387e5996334be2900c949"
+TRIM_POLICY = "84a5ed86c62a96a7642546c73ca2a4d82fe6f15c24f0256b31b3815df7b274ad"
+
+
+def sources(manifest,weight,raised=False,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False):
+    """Require a complete inventory. Return True only for pre-flag archives."""
     pilot_indices(pilot_seed)
     mm = height_mm(raised,raise_mm)
     require(weight.name=="model.npz" and yaw.replay.digest(weight)==yaw.FROZEN[4][0],"wrong v4 weights")
+    require(type(gate_trim) is bool and (not gate_trim or (not legacy and mm==3)),"invalid gate trim protocol")
     if legacy:
+        require(pilot_seed in (9317,9318), "no legacy recording for this seed")
         expected = LEGACY.copy()
         if pilot_seed==9318:
             require(mm==3,"only the 3 mm launch was frozen for pilot 9318")
@@ -465,12 +494,27 @@ def sources(manifest,weight,raised=False,legacy=False,*,raise_mm=None,pilot_seed
             expected.pop("run_e.py")
             expected.update(LEGACY_HEIGHTS[mm])
         require(manifest==expected,"unrecognized original pilot manifest")
+        return True
     else:
         from .rollout import source_files
-        files = source_files(weight,raise_mm=mm)
-        require(len(files)==len(manifest) and {p.name for p in files}==set(manifest),"source inventory")
-        for path in files:
-            check_source(path,manifest[path.name])
+        files = source_files(weight,raise_mm=mm,gate_trim=gate_trim)
+        expected = {p.name:p for p in files}
+        pins = {}
+        for name,(digest,seeds,adjusted) in ARCHIVED.items():
+            if manifest.get(name)==digest:
+                require(pilot_seed in seeds and gate_trim==adjusted, "wrong archived seed or trim")
+                expected[name] = expected.pop("rollout.py")
+                pins = {name:digest, "house_xy_yaw_rollout.py":BASE_YAW}
+                if adjusted:
+                    pins["gate_adjust.py"] = TRIM_POLICY
+                break
+        require(len(files)==len(manifest) and expected.keys()==manifest.keys(),"source inventory")
+        for name,path in expected.items():
+            if name in pins:
+                require(manifest[name]==pins[name],"archived source mismatch "+name)
+            else:
+                check_source(path,manifest[name])
+        return bool(pins)
 
 
 def select(ids,subset,*,pilot_seed=yaw.SEED):
@@ -483,7 +527,7 @@ def select(ids,subset,*,pilot_seed=yaw.SEED):
     return subset
 
 
-def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=None,pilot_seed=yaw.SEED):
+def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False):
     """Verify a whole launch, or an explicitly requested diagnostic subset."""
     mm = height_mm(raised,raise_mm)
     trial = load(root/"trial.json")
@@ -492,7 +536,10 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
     if not legacy:
         check_height(trial,mm)
         require(trial["task"]==yaw.paired.TASK and trial["warmup_steps"]==5,"task or warmup")
-    sources(trial["source_sha256"],weight,legacy=legacy,raise_mm=mm,pilot_seed=pilot_seed)
+    manifest = trial["source_sha256"]
+    archived = sources(manifest,weight,legacy=legacy,raise_mm=mm,pilot_seed=pilot_seed,gate_trim=gate_trim)
+    require(not gate_trim or kind=="vision", "trim requires vision")
+    require(("gate_trim" not in trial) if archived else trial.get("gate_trim") is gate_trim, "trial trim flag")
     ids = trial["indices"]
     selected = select(ids,indices,pilot_seed=pilot_seed)
     sensor = load(root/"probe.json")
@@ -503,6 +550,8 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
     complete = (root/"summary.json").exists()
     if complete:
         summary = load(root/"summary.json")
+        require(("gate_trim" not in summary) if archived else summary.get("gate_trim") is gate_trim,
+                "summary trim flag")
         if not legacy:
             check_height(summary,mm)
         require(summary["indices"]==ids and summary["kind"]==kind and summary["aa"]==2
@@ -526,10 +575,11 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
     rows = []
     for i in selected:
         try:
-            result = audit(root/f"ep{i:03d}",i,kind,model,legacy=legacy,raise_mm=mm,pilot_seed=pilot_seed)
+            result = audit(root/f"ep{i:03d}",i,kind,model,legacy=legacy,raise_mm=mm,pilot_seed=pilot_seed,
+                           gate_trim=gate_trim)
         except Exception as exc:
             raise ValueError(f"{kind} ep{i:03d}: {exc}") from exc
-        result.update(legacy=int(legacy),complete_launch=int(complete and len(selected)==len(ids)))
+        result.update(legacy=int(legacy),gate_trim=int(gate_trim),complete_launch=int(complete and len(selected)==len(ids)))
         rows.append(result)
     return rows
 
@@ -551,7 +601,7 @@ def main():
     args = build_parser().parse_args()
     require(not args.out.exists(),"fresh output required")
     rows = batch(args.root,args.kind,args.model_dir/"model.npz",args.raise_push,args.legacy,args.indices,
-                 raise_mm=args.raise_mm,pilot_seed=args.pilot_seed)
+                 raise_mm=args.raise_mm,pilot_seed=args.pilot_seed,gate_trim=args.gate_trim)
     with args.out.open("x",encoding="utf-8",newline="") as f:
         writer = csv.DictWriter(f,fieldnames=list(rows[0]))
         writer.writeheader()

@@ -20,6 +20,7 @@ if __name__ == "__main__" and not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from scripts.diagnostics import house_xy_yaw_rollout as yaw, house_yaw_commands
+from scripts.diagnostics.house_righting import gate_adjust as trim
 from scripts.diagnostics.house_righting import controller as tracking, geometry, push as up, raised_push
 from scripts.diagnostics.house_righting import vision as fallen_vision
 from scripts.diagnostics import house_visual_contact as probe
@@ -35,6 +36,8 @@ def add_height_arguments(parser):
     options.add_argument("--raise-push", action="store_true", help="Alias for --raise-mm 2")
     options.add_argument("--raise-mm", type=int, choices=(0, 2, 3, 4),
                          help="Vertical target offset during the nudge, in mm (default 0)")
+    parser.add_argument("--gate-trim", action="store_true",
+                        help="One bounded J1/J3 correction while waiting for the gate (vision, +3 mm)")
 
 
 def height_mm(raise_push=False, raise_mm=None):
@@ -132,10 +135,12 @@ class WarmContacts:
         return data["contacts"][None]
 
 
-def trial(env, folder, kind, startup, success, instruments, model, spec, index, *, raise_push=False, raise_mm=None):
+def trial(env, folder, kind, startup, success, instruments, model, spec, index, *,
+          raise_push=False, raise_mm=None, gate_trim=False):
     import torch
     from PIL import Image
     mm = height_mm(raise_push, raise_mm)
+    check(not gate_trim or (kind=="vision" and mm==3), "Gate trim requires vision and +3 mm")
     folder.mkdir()
     constants=dict(green_block=(success.GREEN_CENTER_IN_ROOT,success.GREEN_SPAN_AXIS_R,0.),
                    red_block=(success.RED_CENTER_IN_ROOT,success.RED_LONG_BASE_AXIS_R,
@@ -202,11 +207,16 @@ def trial(env, folder, kind, startup, success, instruments, model, spec, index, 
         heights.append(up.geometry(q0,details)[0])
     moving=bool(kind!="hold" and details["ok"])
     alarm=[]
-    def advance(ref):
+    def advance(ref, correction=None):
         sample=samples[-1]
         q9=sample["joint_pos"].cpu().numpy().copy()
         v9=sample["joint_vel"].cpu().numpy().copy()
         cmd=controller.update(ref,q9,v9) if moving else hold[len(actions)]
+        if correction:
+            cmd = trim.adjust(cmd, correction, len(actions))
+        if gate_trim and moving and trim.START <= len(actions) <= up.GATE_END:
+            previous = actions[-1][:7].cpu().numpy()
+            check((abs(cmd[:7]-previous)*60 <= up.p.LIMIT).all(), "Joint command rate")
         check(not step(torch.as_tensor(cmd,device=env.device)), "Unexpected stack during righting window")
         targets.append(np.array(ref))
         if paths:
@@ -217,11 +227,16 @@ def trial(env, folder, kind, startup, success, instruments, model, spec, index, 
         if f[6]>0 or robot_table>0 or (not row.get("push_started") and max(f[3:6])>0):
             alarm.append([len(actions),float(f[6]),robot_table,float(max(f[3:6]))])
     row["push_started"]=False
+    if gate_trim:
+        row["gate_trim"] = {}
     if moving:
         for target in paths["approach"]:
             advance(target)
+        if gate_trim and not up.gate(heights) and not alarm:
+            check(len(actions)==trim.START, "Unexpected gate start")
+            row["gate_trim"] = trim.pulse(samples[-1]["joint_pos"].cpu().numpy(),paths["approach"][-1],pose)
         while len(actions)<up.GATE_END and not up.gate(heights) and not alarm:
-            advance(paths["approach"][-1])
+            advance(paths["approach"][-1], row.get("gate_trim"))
         row["gate"]=dict(step=len(actions),last_four_mm=heights[-4:],alarm=alarm.copy(),
                          passed=up.gate(heights) and not alarm)
         print("GATE",row["gate"],flush=True)
@@ -295,7 +310,7 @@ def trial(env, folder, kind, startup, success, instruments, model, spec, index, 
     return row
 
 
-def source_files(model_file, raise_push=False, *, raise_mm=None):
+def source_files(model_file, raise_push=False, *, raise_mm=None, gate_trim=False):
     """List the public program, scene, task, and model files used by this run."""
     here = Path(__file__).resolve()
     simulator = Path(yaw.__file__).resolve().parents[2]/"packages"/"simulator"
@@ -307,6 +322,8 @@ def source_files(model_file, raise_push=False, *, raise_mm=None):
                yaw.evidence.t039, house_yaw_commands, paired, visual, probe, yaw.vision]
     if height_mm(raise_push, raise_mm):
         modules.append(raised_push)
+    if gate_trim:
+        modules.append(trim)
     return (here, *(Path(m.__file__) for m in modules), Path(model_file),
             tasks/"house_assembly"/"startup.py", tasks/"house_assembly"/"success.py",
             tasks/"house_assembly"/"house_assembly_env_cfg.py",
@@ -315,14 +332,17 @@ def source_files(model_file, raise_push=False, *, raise_mm=None):
             room/"objects"/"Bridge"/"BridgeCompound.usda", room/"objects"/"Triangle"/"Triangle.usd")
 
 
+PILOT_SEEDS = (9317, 9318, 9321)
+
+
 def add_pilot_argument(parser):
-    parser.add_argument("--pilot-seed", type=int, choices=(9317, 9318), default=yaw.SEED,
+    parser.add_argument("--pilot-seed", type=int, choices=PILOT_SEEDS, default=yaw.SEED,
                         help="Development families (default 9317). Calibration 54/55 requires 9317.")
 
 
 def pilot_indices(pilot_seed):
-    check(type(pilot_seed) is int and pilot_seed in (9317, 9318), "Invalid pilot seed")
-    return range(56 if pilot_seed==9318 else 54, 80)
+    check(type(pilot_seed) is int and pilot_seed in PILOT_SEEDS, "Invalid pilot seed")
+    return range(54 if pilot_seed==9317 else 56, 80)
 
 
 def case_specs(indices, *, pilot_seed=yaw.SEED):
@@ -358,13 +378,14 @@ def main():
     check(digest(model_file)==yaw.FROZEN[4][0],"Wrong checkpoint")
     model=yaw.student.VisualIL(model_file,expected_version=4).model
     mm=height_mm(args.raise_push, args.raise_mm)
-    sources=source_files(model_file, raise_mm=mm)
+    check(not args.gate_trim or (args.kind=="vision" and mm==3), "Gate trim requires vision and +3 mm")
+    sources=source_files(model_file, raise_mm=mm, gate_trim=args.gate_trim)
     check(len({p.name for p in sources})==len(sources), "Ambiguous source filenames")
     hashes={p.name:digest(p) for p in sources}
     out.mkdir(parents=True)
     save(out/"trial.json",dict(scope="Development E. Pose estimates for the handoff use fresh front RGB.",
         kind=args.kind,indices=args.indices,seed=args.pilot_seed,dt_s=1/60,camera_hz=30,
-        raise_push=bool(mm),raise_mm=mm,task=paired.TASK,warmup_steps=5,
+        raise_push=bool(mm),raise_mm=mm,gate_trim=args.gate_trim,task=paired.TASK,warmup_steps=5,
         prefix=PREFIX,cap=CAP,window=[PREFIX-WINDOW+1,PREFIX],source_sha256=hashes))
     launcher=AppLauncher(vars(args))
     try:
@@ -395,14 +416,14 @@ def main():
                 rows=[]
                 for index in args.indices:
                     result=trial(env,out/f"ep{index:03d}",args.kind,startup,success,instruments,model,
-                                 cases[index],index,raise_mm=mm)
+                                 cases[index],index,raise_mm=mm,gate_trim=args.gate_trim)
                     rows.append(result)
                     print("EROW",args.kind,index,result["plan"]["ok"],result["push_started"],
                           result["righting"]["passed"],result["termination"],result["steps"],flush=True)
                     with (out/"episodes.jsonl").open("a",encoding="utf8") as log:
                         print(json.dumps(yaw.native(result),allow_nan=False),file=log)
             save(out/"summary.json",dict(episodes=rows,seed=args.pilot_seed,kind=args.kind,indices=args.indices,physics_dt_s=env.physics_dt,
-                raise_push=bool(mm),raise_mm=mm,
+                raise_push=bool(mm),raise_mm=mm,gate_trim=args.gate_trim,
                 aa=env.sim.get_setting("/rtx/post/aa/op"),success_source_sha256=digest(Path(success.__file__)),
                 startup_source_sha256=digest(Path(startup.__file__)),protocol_sha256=digest(out/"trial.json")))
         finally:
