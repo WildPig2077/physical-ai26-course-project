@@ -1,0 +1,901 @@
+{
+  "scope": "24 development pairs, descriptive only. Devices and rendered inputs may differ.",
+  "all_pairs": {
+    "n": 24,
+    "outcomes": {
+      "neither": [
+        72,
+        74
+      ],
+      "adjusted_only": [
+        57,
+        66,
+        69,
+        71,
+        76,
+        79
+      ],
+      "control_only": [
+        73
+      ],
+      "both": [
+        56,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        67,
+        68,
+        70,
+        75,
+        77,
+        78
+      ]
+    },
+    "delta_success_pp": 20.833333333333332,
+    "common_success_median_delta": {
+      "completion_time_s": 0.0,
+      "cum_jerk_rad_s2": 0.15960638697447393,
+      "rms_jerk_rad_s3": 0.011059378699275868
+    },
+    "control_then_adjusted": {
+      "plan_ok": [
+        20,
+        24
+      ],
+      "trim_active": [
+        8,
+        9
+      ],
+      "pushed": [
+        18,
+        24
+      ],
+      "clean_push_righted": [
+        18,
+        24
+      ],
+      "stacked": [
+        16,
+        21
+      ],
+      "supported_30": [
+        18,
+        24
+      ],
+      "alarms": [
+        0,
+        0
+      ],
+      "phase1_unsafe": [
+        0,
+        0
+      ],
+      "wall_N": [
+        0,
+        0
+      ],
+      "arm_table_N": [
+        0,
+        0
+      ],
+      "arm_bridge_N": [
+        0,
+        0
+      ],
+      "self_N": [
+        0,
+        0
+      ]
+    }
+  },
+  "strict_prefix": {
+    "n": 4,
+    "outcomes": {
+      "neither": [],
+      "adjusted_only": [],
+      "control_only": [],
+      "both": [
+        56,
+        59,
+        65,
+        78
+      ]
+    },
+    "delta_success_pp": 0.0,
+    "common_success_median_delta": {
+      "completion_time_s": 0.0,
+      "cum_jerk_rad_s2": 0.05668592842413034,
+      "rms_jerk_rad_s3": 0.026929067920706373
+    },
+    "control_then_adjusted": {
+      "plan_ok": [
+        4,
+        4
+      ],
+      "trim_active": [
+        1,
+        1
+      ],
+      "pushed": [
+        4,
+        4
+      ],
+      "clean_push_righted": [
+        4,
+        4
+      ],
+      "stacked": [
+        4,
+        4
+      ],
+      "supported_30": [
+        4,
+        4
+      ],
+      "alarms": [
+        0,
+        0
+      ],
+      "phase1_unsafe": [
+        0,
+        0
+      ],
+      "wall_N": [
+        0,
+        0
+      ],
+      "arm_table_N": [
+        0,
+        0
+      ],
+      "arm_bridge_N": [
+        0,
+        0
+      ],
+      "self_N": [
+        0,
+        0
+      ]
+    }
+  },
+  "reverse_eight": false,
+  "forward_eight": false,
+  "refined_handoff": false,
+  "pilot_seed": 9321,
+  "raise_mm": 3,
+  "gate_trim": true,
+  "kind": "vision",
+  "source_sha256": {
+    "before": {
+      "rollout.py": "6ae3954d55adf98903fea29df474eab7f5cf73f125cb15e9c1ec66ee94f04fec",
+      "push.py": "dd41049802c40072513fbca0ee3f588d21aba54b44051125e3d5ad6d18dbfc8d",
+      "controller.py": "be80e0c9e7460f28c476c4f4a322fbdcdeb1e4c2a8311a950bf89a4fe867f152",
+      "geometry.py": "6147d78e78f298865e473e41a4e6bbf74edc66c72533b99a88720fe69a7da45a",
+      "vision.py": "4592976cbcab0f3156fc8da352c721c1248a8cda3d06755c4c27cbae4a0df33e",
+      "house_xy_yaw_contour.py": "287a9d838fccbfdc47c577e32959a319e14a5e47d026fb50079db2c91db4ee68",
+      "house_xy_yaw_rollout.py": "77ed34b8d495bdcfbe8e6ddda35cd44677189381de118984f56223c22dfce668",
+      "house_xy_yaw_reset.py": "abe295278eb4102c28d927df1eeafa8500b9900d918a6f3a0a5d3fdffd96eed0",
+      "house_xy_yaw_pilot.py": "2690a7f6e6f9aef0a019e1d73499930ece6dd06e5412113b135fbfe802671134",
+      "replay_house_assembly.py": "3e9a95485e49b51b88f682c996194880a36240cdf5b4f07c38fd3f534214d96d",
+      "house_replay_data.py": "265e9161e7d1b15e65941aa53375a86a8521c51ce71e72e2665bedf6f10656e6",
+      "house_xy_yaw_ik.py": "2fdf7d94ffe1d487d42c7464789754f46a6133a61c5d1b87ecdd803bf1fd84b4",
+      "house_visual_il.py": "53c615c4e1b0f167bde436a54932c2d2702e4bf6418926e44a8e697babe6c3b7",
+      "house_assembly_evidence.py": "9114fd2c0758927e458775438dcda364ef5d75adce9b0a5614781e1dfa899e7b",
+      "toy_blocks_metrics.py": "57ffcbb95b9ac69b3522650077854e17846ff425892820c05c91b1029cea21b3",
+      "house_yaw_commands.py": "f192ab9a9631916ebd136a2ec2473fa436bb198cd9bb8e6ee493ef8ba806fabf",
+      "eval_house_assembly_paired.py": "d7792164824d0eb6009da71c3ee1a7702983535a49a478f3b2882f13df4a1626",
+      "eval_house_visual_il.py": "d3a3b2c1ed743ef38a49c361d050c38800654bef36ac125ad0d8d8eeb65bf714",
+      "house_visual_contact.py": "563de4965a3e22fa8e8579deb3a474151c09f48c60ca514983af6e23c520c7a0",
+      "house_xy_yaw_vision.py": "84fec501e645770e4bdea68d5dbdf599dc6ca069c8541d07333313c98ceb4a9c",
+      "raised_push.py": "0d97a45bd2a2a9d549ced4103d0388aa6ba13bfc49ea5cbad8ae91cd96f33b31",
+      "gate_adjust.py": "84a5ed86c62a96a7642546c73ca2a4d82fe6f15c24f0256b31b3815df7b274ad",
+      "model.npz": "db42e1aff668968ddee5a1b78780ea186867db9920cefd3dcc3ff388f6b1e1a1",
+      "startup.py": "75c977ef9e059ad1d7f75449444895027689cb6dfbc4e65c8f683da53f811244",
+      "success.py": "db5d0e2a6fbc13efa8271bcd9f2fb16ab19b0e8dd4fe2b8de10a821744e7e14d",
+      "house_assembly_env_cfg.py": "ed853e58768d62d549d15523aefeebaae26ae4612cb2523227ea660833e5974c",
+      "single_arm_franka_cfg.py": "41b4b914f2776ff9068b98f29b3db7937891d665e1bd822cd098ff54a276a2a3",
+      "living_room.py": "1fd8c2c927ab76b083f4372a2c626856e2dc1ea58a74616b5e427500ac692528",
+      "nycu_light_collider_wooden.usd": "5408ba62b496e717365f1c194023c66c07b1376842e79a030b24335e2143c033",
+      "table_0000.usd": "5081d9d02c1d2192cb4400226e6721ca72f9950bba29f1aca03c4cd8301b86cb",
+      "BridgeCompound.usda": "447d11636898424911f081eab36ae7f12844ebc5ca6679cf2e6983a7adfc2c2e",
+      "Triangle.usd": "ea0755103ca4d3c6f6f714ce3ffaa07fe6a0033836149f73d93abf8755cc0592"
+    },
+    "after": {
+      "rollout.py": "f7e5a074b2112fcd83175cdb7412c4f3a1593a69e883354d9bb8f64aaf07d814",
+      "push.py": "dd41049802c40072513fbca0ee3f588d21aba54b44051125e3d5ad6d18dbfc8d",
+      "controller.py": "be80e0c9e7460f28c476c4f4a322fbdcdeb1e4c2a8311a950bf89a4fe867f152",
+      "geometry.py": "6147d78e78f298865e473e41a4e6bbf74edc66c72533b99a88720fe69a7da45a",
+      "vision.py": "4592976cbcab0f3156fc8da352c721c1248a8cda3d06755c4c27cbae4a0df33e",
+      "house_xy_yaw_contour.py": "287a9d838fccbfdc47c577e32959a319e14a5e47d026fb50079db2c91db4ee68",
+      "house_xy_yaw_rollout.py": "77ed34b8d495bdcfbe8e6ddda35cd44677189381de118984f56223c22dfce668",
+      "house_xy_yaw_reset.py": "abe295278eb4102c28d927df1eeafa8500b9900d918a6f3a0a5d3fdffd96eed0",
+      "house_xy_yaw_pilot.py": "2690a7f6e6f9aef0a019e1d73499930ece6dd06e5412113b135fbfe802671134",
+      "replay_house_assembly.py": "3e9a95485e49b51b88f682c996194880a36240cdf5b4f07c38fd3f534214d96d",
+      "house_replay_data.py": "265e9161e7d1b15e65941aa53375a86a8521c51ce71e72e2665bedf6f10656e6",
+      "house_xy_yaw_ik.py": "2fdf7d94ffe1d487d42c7464789754f46a6133a61c5d1b87ecdd803bf1fd84b4",
+      "house_visual_il.py": "53c615c4e1b0f167bde436a54932c2d2702e4bf6418926e44a8e697babe6c3b7",
+      "house_assembly_evidence.py": "9114fd2c0758927e458775438dcda364ef5d75adce9b0a5614781e1dfa899e7b",
+      "toy_blocks_metrics.py": "57ffcbb95b9ac69b3522650077854e17846ff425892820c05c91b1029cea21b3",
+      "house_yaw_commands.py": "f192ab9a9631916ebd136a2ec2473fa436bb198cd9bb8e6ee493ef8ba806fabf",
+      "eval_house_assembly_paired.py": "d7792164824d0eb6009da71c3ee1a7702983535a49a478f3b2882f13df4a1626",
+      "eval_house_visual_il.py": "d3a3b2c1ed743ef38a49c361d050c38800654bef36ac125ad0d8d8eeb65bf714",
+      "house_visual_contact.py": "563de4965a3e22fa8e8579deb3a474151c09f48c60ca514983af6e23c520c7a0",
+      "house_xy_yaw_vision.py": "84fec501e645770e4bdea68d5dbdf599dc6ca069c8541d07333313c98ceb4a9c",
+      "raised_push.py": "0d97a45bd2a2a9d549ced4103d0388aa6ba13bfc49ea5cbad8ae91cd96f33b31",
+      "gate_adjust.py": "84a5ed86c62a96a7642546c73ca2a4d82fe6f15c24f0256b31b3815df7b274ad",
+      "gate_lead.py": "1672294eca5231bd86302afaafad52f351d0159350ac92592666329c25a0e63f",
+      "side_plan.py": "8bd4afc9f2a6586b3f557d9beac4491b2b99ae367b2f97eb72ac35ddd0f9b728",
+      "side_reposition.py": "0201a731f48be375399e71fc9bf8c4fc75ff2189a127ed2d609232f57437ce29",
+      "grasp_guard.py": "674b4844bae9118c69d2f51ed4d998727ffd6fab8c93e26e1fe8a229992b0c44",
+      "grasp_dwell.py": "30c485f8fa9ad07d0e6348f24edd8001029e6ce35fa69e7ae9137b784880da32",
+      "place_trim.py": "93cfbfb2ad301498fcd6e8a57b037c6b8dd5292933c46fb6cd25218d9c7ac3f0",
+      "release_guard.py": "7e94505e78e670093f562e6b53c01fced0e116c73ac2695bfb30675440c63828",
+      "model.npz": "db42e1aff668968ddee5a1b78780ea186867db9920cefd3dcc3ff388f6b1e1a1",
+      "startup.py": "75c977ef9e059ad1d7f75449444895027689cb6dfbc4e65c8f683da53f811244",
+      "success.py": "db5d0e2a6fbc13efa8271bcd9f2fb16ab19b0e8dd4fe2b8de10a821744e7e14d",
+      "house_assembly_env_cfg.py": "ed853e58768d62d549d15523aefeebaae26ae4612cb2523227ea660833e5974c",
+      "single_arm_franka_cfg.py": "41b4b914f2776ff9068b98f29b3db7937891d665e1bd822cd098ff54a276a2a3",
+      "living_room.py": "1fd8c2c927ab76b083f4372a2c626856e2dc1ea58a74616b5e427500ac692528",
+      "nycu_light_collider_wooden.usd": "5408ba62b496e717365f1c194023c66c07b1376842e79a030b24335e2143c033",
+      "table_0000.usd": "5081d9d02c1d2192cb4400226e6721ca72f9950bba29f1aca03c4cd8301b86cb",
+      "BridgeCompound.usda": "447d11636898424911f081eab36ae7f12844ebc5ca6679cf2e6983a7adfc2c2e",
+      "Triangle.usd": "ea0755103ca4d3c6f6f714ce3ffaa07fe6a0033836149f73d93abf8755cc0592"
+    }
+  },
+  "recovery_extra_sources": [
+    "gate_lead.py",
+    "grasp_dwell.py",
+    "grasp_guard.py",
+    "place_trim.py",
+    "release_guard.py",
+    "side_plan.py",
+    "side_reposition.py"
+  ],
+  "prefix_strata": {
+    "strict": {
+      "n": 4,
+      "outcomes": {
+        "neither": [],
+        "adjusted_only": [],
+        "control_only": [],
+        "both": [
+          56,
+          59,
+          65,
+          78
+        ]
+      },
+      "delta_success_pp": 0.0,
+      "common_success_median_delta": {
+        "completion_time_s": 0.0,
+        "cum_jerk_rad_s2": 0.05668592842413034,
+        "rms_jerk_rad_s3": 0.026929067920706373
+      },
+      "control_then_adjusted": {
+        "plan_ok": [
+          4,
+          4
+        ],
+        "trim_active": [
+          1,
+          1
+        ],
+        "pushed": [
+          4,
+          4
+        ],
+        "clean_push_righted": [
+          4,
+          4
+        ],
+        "stacked": [
+          4,
+          4
+        ],
+        "supported_30": [
+          4,
+          4
+        ],
+        "alarms": [
+          0,
+          0
+        ],
+        "phase1_unsafe": [
+          0,
+          0
+        ],
+        "wall_N": [
+          0,
+          0
+        ],
+        "arm_table_N": [
+          0,
+          0
+        ],
+        "arm_bridge_N": [
+          0,
+          0
+        ],
+        "self_N": [
+          0,
+          0
+        ]
+      }
+    },
+    "same_commands_different_state": {
+      "n": 3,
+      "outcomes": {
+        "neither": [],
+        "adjusted_only": [
+          57
+        ],
+        "control_only": [],
+        "both": [
+          67,
+          68
+        ]
+      },
+      "delta_success_pp": 33.333333333333336,
+      "common_success_median_delta": {
+        "completion_time_s": 0.0,
+        "cum_jerk_rad_s2": 1.2449679610735593,
+        "rms_jerk_rad_s3": 0.4316939480345372
+      },
+      "control_then_adjusted": {
+        "plan_ok": [
+          3,
+          3
+        ],
+        "trim_active": [
+          0,
+          0
+        ],
+        "pushed": [
+          3,
+          3
+        ],
+        "clean_push_righted": [
+          3,
+          3
+        ],
+        "stacked": [
+          2,
+          3
+        ],
+        "supported_30": [
+          3,
+          3
+        ],
+        "alarms": [
+          0,
+          0
+        ],
+        "phase1_unsafe": [
+          0,
+          0
+        ],
+        "wall_N": [
+          0,
+          0
+        ],
+        "arm_table_N": [
+          0,
+          0
+        ],
+        "arm_bridge_N": [
+          0,
+          0
+        ],
+        "self_N": [
+          0,
+          0
+        ]
+      }
+    },
+    "different_commands": {
+      "n": 17,
+      "outcomes": {
+        "neither": [
+          72,
+          74
+        ],
+        "adjusted_only": [
+          66,
+          69,
+          71,
+          76,
+          79
+        ],
+        "control_only": [
+          73
+        ],
+        "both": [
+          58,
+          60,
+          61,
+          62,
+          63,
+          64,
+          70,
+          75,
+          77
+        ]
+      },
+      "delta_success_pp": 23.529411764705884,
+      "common_success_median_delta": {
+        "completion_time_s": 0.0,
+        "cum_jerk_rad_s2": 0.30169226547218386,
+        "rms_jerk_rad_s3": -0.2065747429248006
+      },
+      "control_then_adjusted": {
+        "plan_ok": [
+          13,
+          17
+        ],
+        "trim_active": [
+          7,
+          8
+        ],
+        "pushed": [
+          11,
+          17
+        ],
+        "clean_push_righted": [
+          11,
+          17
+        ],
+        "stacked": [
+          10,
+          14
+        ],
+        "supported_30": [
+          11,
+          17
+        ],
+        "alarms": [
+          0,
+          0
+        ],
+        "phase1_unsafe": [
+          0,
+          0
+        ],
+        "wall_N": [
+          0,
+          0
+        ],
+        "arm_table_N": [
+          0,
+          0
+        ],
+        "arm_bridge_N": [
+          0,
+          0
+        ],
+        "self_N": [
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "supported_placement": {
+    "before": {
+      "placed": [
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        67,
+        68,
+        70,
+        72,
+        73,
+        75,
+        77,
+        78
+      ],
+      "speed_only": [
+        57,
+        72
+      ],
+      "pose_check": [
+        56,
+        58,
+        61,
+        64,
+        65,
+        67,
+        68,
+        70,
+        77,
+        78
+      ],
+      "stacked": [
+        56,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        67,
+        68,
+        70,
+        73,
+        75,
+        77,
+        78
+      ]
+    },
+    "after": {
+      "placed": [
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "speed_only": [
+        72,
+        73,
+        74
+      ],
+      "pose_check": [
+        56,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        73,
+        75,
+        76,
+        77,
+        78,
+        79
+      ],
+      "stacked": [
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        75,
+        76,
+        77,
+        78,
+        79
+      ]
+    },
+    "gained": [
+      66,
+      69,
+      71,
+      74,
+      76,
+      79
+    ],
+    "lost": [],
+    "neither": [],
+    "both": [
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      67,
+      68,
+      70,
+      72,
+      73,
+      75,
+      77,
+      78
+    ]
+  },
+  "contact_cases": {
+    "before": {
+      "prefix": {
+        "observed": 24,
+        "any_contact": 0,
+        "bridge_cases": [],
+        "stacked_with_bridge_contact": [],
+        "by_type": {
+          "arm_table": 0,
+          "arm_bridge": 0,
+          "wall": 0,
+          "self": 0,
+          "nonfinger_roof": 0
+        }
+      },
+      "v4": {
+        "observed": 18,
+        "any_contact": 0,
+        "bridge_cases": [],
+        "stacked_with_bridge_contact": [],
+        "by_type": {
+          "arm_table": 0,
+          "arm_bridge": 0,
+          "wall": 0,
+          "self": 0,
+          "nonfinger_roof": 0
+        }
+      }
+    },
+    "after": {
+      "prefix": {
+        "observed": 24,
+        "any_contact": 0,
+        "bridge_cases": [],
+        "stacked_with_bridge_contact": [],
+        "by_type": {
+          "arm_table": 0,
+          "arm_bridge": 0,
+          "wall": 0,
+          "self": 0,
+          "nonfinger_roof": 0
+        }
+      },
+      "v4": {
+        "observed": 24,
+        "any_contact": 0,
+        "bridge_cases": [],
+        "stacked_with_bridge_contact": [],
+        "by_type": {
+          "arm_table": 0,
+          "arm_bridge": 0,
+          "wall": 0,
+          "self": 0,
+          "nonfinger_roof": 0
+        }
+      }
+    }
+  },
+  "checked_contact_cases": {
+    "before": {
+      "prefix": {
+        "observed": 24,
+        "flagged": []
+      },
+      "post_gate": {
+        "observed": 18,
+        "flagged": []
+      },
+      "v4": {
+        "observed": 18,
+        "flagged": []
+      },
+      "post_gate_unreported": [],
+      "stacked_without_flag": [
+        56,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        67,
+        68,
+        70,
+        73,
+        75,
+        77,
+        78
+      ]
+    },
+    "after": {
+      "prefix": {
+        "observed": 24,
+        "flagged": []
+      },
+      "post_gate": {
+        "observed": 24,
+        "flagged": []
+      },
+      "v4": {
+        "observed": 24,
+        "flagged": []
+      },
+      "post_gate_unreported": [],
+      "stacked_without_flag": [
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        75,
+        76,
+        77,
+        78,
+        79
+      ]
+    }
+  },
+  "early_contact_cases": {
+    "before": {
+      "preclose_roof": {
+        "observed": 18,
+        "cases": [],
+        "stacked": []
+      },
+      "before_sustained_roof": {
+        "observed": 18,
+        "cases": [],
+        "stacked": []
+      },
+      "lift_bridge": {
+        "observed": 18,
+        "cases": [],
+        "stacked": []
+      },
+      "turn_bridge": {
+        "observed": 18,
+        "cases": [],
+        "stacked": []
+      }
+    },
+    "after": {
+      "preclose_roof": {
+        "observed": 24,
+        "cases": [
+          69,
+          71,
+          76
+        ],
+        "stacked": [
+          69,
+          71,
+          76
+        ]
+      },
+      "before_sustained_roof": {
+        "observed": 24,
+        "cases": [
+          69,
+          71,
+          76
+        ],
+        "stacked": [
+          69,
+          71,
+          76
+        ]
+      },
+      "lift_bridge": {
+        "observed": 24,
+        "cases": [],
+        "stacked": []
+      },
+      "turn_bridge": {
+        "observed": 24,
+        "cases": [],
+        "stacked": []
+      }
+    }
+  },
+  "exact_match_counts": {
+    "same_start": 14,
+    "same_command_174": 7,
+    "same_physics_174": 4,
+    "same_front": 0,
+    "same_pose": 4,
+    "same_front_0": 0,
+    "same_wrist_0": 0,
+    "same_front_440": 0,
+    "same_wrist_440": 0
+  },
+  "intervention_cases": {
+    "tilt_deg": [
+      66,
+      69,
+      71,
+      76
+    ],
+    "lead_mrad": [
+      74,
+      79
+    ],
+    "reposition_started": [
+      66
+    ],
+    "reposition_lead_mrad": [],
+    "grasp_contour": [
+      71
+    ],
+    "grasp_narrow": [
+      69,
+      71,
+      76
+    ],
+    "place_applied": [
+      56,
+      57,
+      72,
+      73,
+      76,
+      77
+    ],
+    "delay_applied": [
+      60,
+      61,
+      62,
+      63,
+      66,
+      67,
+      69,
+      74,
+      75,
+      78,
+      79
+    ]
+  }
+}
