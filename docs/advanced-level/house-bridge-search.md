@@ -1,0 +1,58 @@
+# 扶正後為何沒有抓起屋頂
+
+[四批完整實測](house-side-recovery.md)中有兩題已扶正，控制器卻沒嘗試夾取。兩題的第一次接近規劃都因手指離橋太近而被拒絕。本組用同一套幾何限制擴大搜尋，**9323 第 62 題成功成屋，9322 第 70 題仍然拒絕。** 兩題均在看過原結果後選出，原本 96 題的分數保持不變。
+
+## 哪裡提早停止了
+
+課程 §2.2、§6.4 要求實作與評估原創任務。以下搜尋順序、接近間隙和早停規則均為本組設定。這次只改抓取規劃，不動扶正動作、物理參數、v4 權重、八維介面、時間上限或成功判定。
+
+1. 在第 440 步已完成扶正時，[原本的抓取檢查](../../scripts/diagnostics/house_righting/grasp_guard.py)先試張爪接近，再試預收爪。若這輪已無可行解，[後續規劃](../../scripts/diagnostics/house_righting/grasp_dwell.py)會立即回傳失敗，未進一步檢查偏移、預收時機和指距變化的組合。
+2. [實驗差異檔](evidence/bridge-search.patch)只在修正版開關已開、原腕姿分支存在、兩物皆可觀測、唯一拒絕原因為 `approach_bridge_gap` 且初始間隙有限並小於 5 mm 時，允許繼續原有搜尋。其他拒絕仍有效。中途換腕姿、超出關節限制或檢查不通過時，不執行該候選。
+3. 最多 64 組。全開爪沿脊兩向各試 2、4、…、16 mm，共 16 組。預收爪兩向各試 8、10、…、18 mm，配合四種開合時序，共 48 組。名義掃掠間隙須離橋 ≥5.5 mm，接近時離屋頂與桌面各 ≥5 mm。採第一個滿足條件的候選，全部失敗時保留拒絕。這是幾何預測，實際接觸另查。
+4. 用[原 96 題的畫面和關節狀態離線重算](evidence/bridge-search-plans.csv)。5 題沒有交接，91 題曾嘗試規劃。原可執行的 89 筆名義計畫均與先前一致，套回原回合放置與放手決策後，89 份 775 × 8 計畫也逐值一致。舊輸入僅 62 號出現新候選。這是計畫對照，不能當成 89 筆模擬重跑。
+
+## Isaac Sim 獨立重跑
+
+每個擺位各啟動兩次，使用 GlowsAI RTX 4090、Isaac Sim 5.1.0、60 Hz 物理與 30 Hz 雙相機。每對都核對了預備步、初始狀態、前 440 步動作和物理紀錄、起步及交接估計，對應值一致。各對共同留存的 12 張影像都沒有逐像素相同。新輸入與原 96 題的首圖可能不同，勿混用兩次的名義間隙。
+
+| 本組定向重驗與逐題紀錄 | 未擴大搜尋，初始名義間隙 mm | 本次重驗符合的候選 | 未擴大搜尋 | 擴大搜尋 |
+|---|---:|---:|---|---|
+| [9323 第 62 題](evidence/bridge-search-9323-62.csv) | −5.197 | 4/64 | 第 440 步拒絕 | 第 1,178 步完成，原判定通過 |
+| [9322 第 70 題](evidence/bridge-search-9322-70.csv) | −12.892 | 0/64 | 第 440 步拒絕 | 第 440 步拒絕 |
+
+- **第 62 題。** 先沿屋脊移 −18 mm，抓放序列從零起算的第 205 列開始預收爪，每段維持 3 步，共 4 次切換。預估離橋、屋頂、桌面各 5.735、8.594、15.872 mm。指尖與紅頂首次、末次正力在第 656、1,081 步，屋頂首次接觸橋面為第 1,083 步。末 30 步持續承重且手臂離開，紅頂與綠橋線速峰值各 6.623、0.943 mm/s。抓放階段未見預定閉爪前碰頂、抬升或轉向時紅頂碰橋，沒有觸發力警報。另有 35 步的桌面接觸清單非空但量到的法向力為零。
+- **第 70 題。** 所有候選中最大的名義橋距只有 4.191 mm。未發出後段命令，沒有實際碰橋的證據。負間隙表示名義幾何沒有足夠的分離距離。
+- **回讀欄位。** `ctrl` 為 #74 修正版，`gap` 為同程式套用實驗差異檔。`planned` 表示嘗試規劃，`executed` 才表示執行抓放。兩組中三次未執行，後段觀察欄位留空。末速有值時取該次執行末 30 步，未抓取者的低速不代表已放置。`controller_sha256` 指本次唯一修改的控制檔 `grasp_dwell.py`，兩版完整來源清單另依各自的 `trial.json` 驗證。
+
+## 重現這項獨立實驗
+
+在專案根目錄以 Bash 執行。保留原工作目錄，建立兩份獨立程式副本。下例取 [#74 合併版本](https://github.com/WildPig2077/physical-ai26-course-project/commit/550aaf4c9a745050f4368373f79a3f7e6aeb4061)作為兩版共同基底。環境和模型見[重現清單](reproducibility-checklist.md)。將原凍結模型放在根目錄下的 `model/model.npz`，使用尚未存在的輸出路徑。
+
+```bash
+set -e
+root="$PWD"
+base=550aaf4c9a745050f4368373f79a3f7e6aeb4061
+patch="$root/docs/advanced-level/evidence/bridge-search.patch"
+for variant in ctrl gap; do
+  folder="$root/../side-search-$variant"
+  git -c core.autocrlf=false worktree add --detach "$folder" "$base"
+  (
+    cd "$folder"
+    if [ "$variant" = gap ]; then
+      git -c core.autocrlf=false apply --check "$patch"
+      git -c core.autocrlf=false apply "$patch"
+      python -B -m pytest -q -p no:cacheprovider tests/test_house_bridge_search.py
+    fi
+    for pair in 9323-62 9322-70; do
+      seed=${pair%-*}
+      index=${pair#*-}
+      out="$root/outputs/advanced/bridge-search/$variant-$pair"
+      args=(--pilot-seed "$seed" --kind vision --raise-mm 3 --gate-trim --recovery --refined-handoff --model-dir "$root/model")
+      python -B -m scripts.diagnostics.house_righting.rollout "${args[@]}" --indices "$index" --out-dir "$out" --headless --enable_cameras --device cuda:0
+      python -B -m scripts.diagnostics.house_righting.audit "$out" "${args[@]}" --out "$out-audit.csv"
+    done
+  )
+done
+```
+
+兩版在各自的程式目錄回讀，避免用新搜尋重建原來拒絕的命令。差異檔附 14 項測試，含不合條件時維持拒絕、三種淨空不足、腕姿變更、候選被拒與只採首個合格解。套用後連同既有相關回歸共 52 項通過。

@@ -3,6 +3,7 @@ docs/entry-level/report.pdf binary
 # Preserve the frozen split bytes on every platform, including their historical CRLF.
 docs/advanced-level/splits/*_cases.json -text whitespace=cr-at-eol
 docs/advanced-level/evidence/*.csv text eol=lf
+docs/advanced-level/evidence/bridge-search.patch text eol=lf
 scripts/advanced/*.py text eol=lf
 scripts/diagnostics/house_*.py text eol=lf
 scripts/diagnostics/replay_house_assembly.py text eol=lf
