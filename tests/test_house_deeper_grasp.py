@@ -79,7 +79,9 @@ def test_both_parsers_default_to_original_height():
         assert parser.parse_args([*args, '--ridge-extra-drop-mm', '4']).ridge_extra_drop_mm == 4.
 
 
-@pytest.mark.parametrize('expected,declared', [(0., 2.), (2., 0.)])
+@pytest.mark.parametrize('expected,declared', [
+    (0., 2.), (2., 0.), (0., False), (0., 0), (4., 4), (0., None), (0., np.nan),
+])
 def test_batch_cannot_silently_change_the_recorded_height(tmp_path, expected, declared):
     weight = tmp_path / 'model.npz'
     weight.write_bytes(b'weight')
@@ -88,8 +90,66 @@ def test_batch_cannot_silently_change_the_recorded_height(tmp_path, expected, de
                  window=[411, 440], task=rollout.paired.TASK, warmup_steps=5,
                  raise_push=True, raise_mm=3, expected_model_sha256=pin,
                  ridge_extra_drop_mm=declared)
+    if declared is None:
+        del trial['ridge_extra_drop_mm']
     (tmp_path / 'trial.json').write_text(json.dumps(trial))
     with pytest.raises(ValueError, match='trial ridge height'):
         audit.batch(tmp_path, 'vision', weight, raise_mm=3, pilot_seed=9322,
                     gate_trim=True, recovery=True, refined_handoff=True,
                     model_sha256=pin, ridge_extra_drop_mm=expected)
+
+
+@pytest.mark.parametrize('scope', ['summary', 'batch episode', 'episode', 'partial episode'])
+def test_zero_height_cannot_be_omitted_or_replaced_with_false(tmp_path, monkeypatch, scope):
+    # JSON false equals 0.0 in a dict comparison. Check both copies independently.
+    weight = tmp_path / 'model.npz'
+    weight.write_bytes(b'weight')
+    pin = rollout.digest(weight)
+    monkeypatch.setattr(rollout, 'source_files', lambda *a, **k: (weight,))
+    monkeypatch.setattr(audit, 'load_side_model', lambda _: None)
+    flags = dict(seed=9322, kind='vision', indices=[56], raise_push=True, raise_mm=3,
+                 gate_trim=True, recovery=True, refined_handoff=True, ridge_extra_drop_mm=0.)
+    rollout.save(tmp_path/'trial.json', dict(
+        **flags, dt_s=1/60, camera_hz=30, prefix=440, cap=1200, window=[411, 440],
+        task=rollout.paired.TASK, warmup_steps=5, expected_model_sha256=pin,
+        source_sha256={'model.npz': pin}))
+    rollout.save(tmp_path/'probe.json', dict(
+        sensor_names=audit.LINKS, target_names=audit.TARGETS,
+        pair_column_mapping=[[j for j in range(len(audit.TARGETS)) if j != 6+i]
+                             for i in range(len(audit.LINKS))]))
+    episode = dict(index=56, recovery=True, refined_handoff=True, ridge_extra_drop_mm=0.)
+    folder = tmp_path/'ep056'
+    folder.mkdir()
+    rollout.save(folder/'reset.json', {})
+    if scope == 'partial episode':
+        del episode['ridge_extra_drop_mm']
+    else:
+        summary = dict(**flags, aa=2, physics_dt_s=1/60, episodes=[episode.copy()],
+                       protocol_sha256=rollout.digest(tmp_path/'trial.json'),
+                       success_source_sha256=rollout.digest(audit.shared.SIM/'success.py'),
+                       startup_source_sha256=rollout.digest(audit.shared.SIM/'startup.py'))
+        if scope == 'summary':
+            del summary['ridge_extra_drop_mm']
+        elif scope == 'batch episode':
+            summary['episodes'][0]['ridge_extra_drop_mm'] = False
+        else:
+            episode['ridge_extra_drop_mm'] = False
+        rollout.save(tmp_path/'summary.json', summary)
+    rollout.save(folder/'summary.json', episode)
+    with pytest.raises(ValueError, match=scope.removeprefix('partial ')+' ridge height'):
+        audit.batch(tmp_path, 'vision', weight, raise_mm=3, pilot_seed=9322,
+                    gate_trim=True, recovery=True, refined_handoff=True,
+                    model_sha256=pin, indices=[56])
+
+
+def test_older_runner_cannot_claim_new_checkpoint_or_height(tmp_path, monkeypatch):
+    weight = tmp_path/'model.npz'
+    weight.write_bytes(b'rebuilt')
+    pin = rollout.digest(weight)
+    manifest = {'rollout.py': next(iter(audit.PRE_RECOVERY)), 'model.npz': pin}
+    monkeypatch.setattr(rollout, 'source_files', lambda *a, **k: (tmp_path/'rollout.py', weight))
+    with pytest.raises(ValueError, match='historical checkpoint'):
+        audit.sources(manifest, weight, pilot_seed=9323, model_sha256=pin)
+    audit.check_ridge_height({}, 0., 'trial', pre_ridge=True)
+    with pytest.raises(ValueError, match='ridge height'):
+        audit.check_ridge_height({'ridge_extra_drop_mm': 0.}, 0., 'trial', pre_ridge=True)

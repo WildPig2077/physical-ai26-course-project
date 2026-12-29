@@ -10,10 +10,32 @@ Usage: <sim-python.exe> scripts\diagnostics\run_windows_sim.py <script> [args...
 from __future__ import annotations
 
 import importlib.metadata
+import importlib.util
 import os
 from pathlib import Path
 import runpy
 import sys
+
+
+def dependency_version(name: str) -> str:
+    """Report source-tree Isaac extensions without importing them before Kit starts."""
+    if name in ("isaaclab", "leisaac"):
+        spec = importlib.util.find_spec(name)
+        if spec is not None and spec.origin:
+            parent = Path(spec.origin).parent.parent
+            manifest, section = (("config/extension.toml", "package") if name == "isaaclab"
+                                 else ("pyproject.toml", "project"))
+            path = parent / manifest
+            if path.is_file():
+                if sys.version_info >= (3, 11):
+                    import tomllib as toml
+                else:
+                    import toml
+
+                package = toml.loads(path.read_text(encoding="utf-8"))[section]
+                if section == "package" or package.get("name") == name:
+                    return package["version"]
+    return importlib.metadata.version(name)
 
 
 def main() -> None:
@@ -38,7 +60,7 @@ def main() -> None:
     print("SIMULATOR_SOURCE", simulator.__file__, flush=True)
     print("ASSETS_ROOT", simulator.ASSETS_ROOT, flush=True)
     print("PYTHON", sys.executable, flush=True)
-    print("VERSIONS", {name: importlib.metadata.version(name)
+    print("VERSIONS", {name: dependency_version(name)
                        for name in ("isaacsim", "isaaclab", "leisaac", "lerobot")}, flush=True)
     # Recording callers must explicitly choose a fresh HF_LEROBOT_HOME.
     sys.argv = [str(script), *sys.argv[2:]]

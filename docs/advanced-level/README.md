@@ -6,6 +6,7 @@
 
 | 想知道什麼 | 直接查看 |
 |---|---|
+| 固定抓姿降低 4 mm，兩份模型都能改善嗎？ | [七筆模型重建](house-local-rebuild.md) · [固定抓姿試驗](house-grasp-candidate.md) · [獨立配對](house-grasp-review.md) |
 | 哪種學生完成任務？碰桌和逾時怎麼判讀？ | [固定方向實測](house-assembly-baseline.md) · [逐案紀錄](evidence/development.csv) · [閉爪前接觸](evidence/approach-contact.csv) · [離爪與支撐](evidence/release-summary.csv) |
 | 模型真的會根據橋位移動嗎？ | [綠橋平移 55 mm 的對照](house-visual-bridge.md) |
 | 兩件都換位置和方向，手臂如何轉正或扶正？ | [聯合泛化與 RL 決策](house-assembly-xy-yaw.md) · [80 場起步實測](house-xy-yaw-reset.md) · [逐案紀錄](evidence/xy-yaw-resets.csv) |

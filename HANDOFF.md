@@ -2,11 +2,13 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
-**2026-12-30 本機接續中。** 新批次進度見[接續工作](#接續工作)。
+**2026-12-30 抓取複核。** [兩組獨立配對](docs/advanced-level/house-grasp-review.md)使用 55 筆示範的 v4。9323 第 62 題已成屋，9322 第 70 題仍在規劃時被拒。組員以七筆示範重建的 v4 另列，兩個模型的結果不得混計。
 
 **上一輪：2026-12-29 21:50（臺灣）收檔。** [視覺補推實測](docs/advanced-level/house-tip-assist.md#完整批次實測)已回讀，效果未定。 本輪已收檔，沒有排隊中的實驗。**要重現已發表的 96 題，請用 [#74 修正版](https://github.com/WildPig2077/physical-ai26-course-project/commit/550aaf4c9a745050f4368373f79a3f7e6aeb4061)**。若以承重完成為優先，首版仍值得保留。兩版使用相同的 VisualIL v4 權重。後續 [#75](https://github.com/WildPig2077/physical-ai26-course-project/pull/75) 和 [#77](https://github.com/WildPig2077/physical-ai26-course-project/pull/77) 的定向試驗均獨立記錄，未套用為預設控制器，也沒有重新訓練。
 
 ## 接續工作
+
+先看[抓取對照與重現方式](docs/advanced-level/house-grasp-review.md)。四題小批顯示同一套降爪參數會因前視估計與模型而得到不同結果。接著測試保留全部淨空限制，第一個降爪點未通過時是否能用下一個候選。舊的 96 題表保持原分母。
 
 **2026-12-30 抓取候選已整理（試驗分支，未合併）。**
 `feat/advanced-grasp-candidate` 從 `77dfe82` 依序套用既有搜尋、降爪與提前閉爪差異檔，
@@ -81,6 +83,7 @@ python -I -B -S scripts/analysis/house_tip_screen.py --check docs/advanced-level
 
 | 日期（臺灣） | 完成的工作 | 證據和版本 |
 |---|---|---|
+| 12/30 | 凍結 #78、#79，原 55 筆 v4 本機複測 8 對。修正原始碼環境啟動、補驗高度與版本紀錄。 | [9322](docs/advanced-level/evidence/target55-9322.csv) · [9323](docs/advanced-level/evidence/target55-9323.csv) · [幾何正反例](docs/advanced-level/evidence/launcher-source-geometry.json) |
 | 12/30 | 本機重建：八次嘗試保存七筆，回讀與物理重播均通過；新 v4 完成直立開發 20/20，完整 RGB 稽核通過。與歷史側倒 96 題分開。 | [本機重建與限制](docs/advanced-level/house-local-rebuild.md) · [七筆回讀](docs/advanced-level/evidence/local-rebuild-batch08.json) · [重播](docs/advanced-level/evidence/local-rebuild-batch08-replay.json) · [擬合](docs/advanced-level/evidence/local-rebuild-v4-training.json) · [20 題逐題表](docs/advanced-level/evidence/local-rebuild-v4-dev20.csv) |
 | 12/29 | 9321 新一批承重 24/24，原判定 22/24。第 75 題在第 269 步已翻正，整批未觸發補推。 | [完整批次](docs/advanced-level/house-tip-assist.md#完整批次實測) · [第 75 題紀錄](docs/advanced-level/evidence/tip-case-75.csv) |
 | 12/29 | 9323 第 60～63 題承重 3/4 → 4/4，原判定 2/4 → 3/4。第 62 題在另一次起步也完成，第 61 題仍超速。 | [雙向複測](docs/advanced-level/house-bridge-search.md#換成同批四題會怎樣) · [八份執行紀錄](docs/advanced-level/evidence/bridge-paired-9323.csv) |
