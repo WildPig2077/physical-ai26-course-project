@@ -1,0 +1,32 @@
+# Filled Object Poses spec for Advanced Level House Assembly (env-local metres).
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/house_abs#> .
+
+spec:object_pose_axis a cp:ObjectPoseAxis .
+
+spec:object_pose_axis cp:hasRequirement spec:green_block_requirement .
+spec:green_block_requirement a cp:ObjectPositionRequirement ;
+    cp:hasTaskObject spec:green_block ;
+    cp:hasAreaConfiguration spec:green_block_area ;
+    cp:minEpisodesPerCell 4 .
+spec:green_block a cp:TaskObject ; cp:name "green_block" .
+spec:green_block_area a cp:AreaConfiguration ;
+    cp:hasCoverageGrid spec:green_block_grid ;
+    cp:areaXMin 3.22 ; cp:areaXMax 3.50 ;
+    cp:areaYMin 0.78 ; cp:areaYMax 0.94 .
+spec:green_block_grid a cp:CoverageGrid ;
+    cp:numCellW 4 ; cp:numCellH 2 .
+
+spec:object_pose_axis cp:hasRequirement spec:red_block_requirement .
+spec:red_block_requirement a cp:ObjectPositionRequirement ;
+    cp:hasTaskObject spec:red_block ;
+    cp:hasAreaConfiguration spec:red_block_area ;
+    cp:minEpisodesPerCell 4 .
+spec:red_block a cp:TaskObject ; cp:name "red_block" .
+spec:red_block_area a cp:AreaConfiguration ;
+    cp:hasCoverageGrid spec:red_block_grid ;
+    cp:areaXMin 3.22 ; cp:areaXMax 3.50 ;
+    cp:areaYMin 0.78 ; cp:areaYMax 0.94 .
+spec:red_block_grid a cp:CoverageGrid ;
+    cp:numCellW 4 ; cp:numCellH 2 .

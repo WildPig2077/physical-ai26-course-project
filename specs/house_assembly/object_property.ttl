@@ -1,0 +1,38 @@
+# Object Properties axis (STAR-Gen S-PROP) for House Assembly.
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/mine#> .
+
+spec:object_property_axis a cp:ObjectPropertyAxis .
+
+spec:object_property_axis cp:hasRequirement spec:green_block_reference_requirement .
+
+spec:green_block_reference_requirement a cp:ColorReferenceRequirement ;
+    cp:hasTaskObject spec:green_block_reference_object ;
+    cp:hasReference spec:green_block_by_name , spec:green_block_by_color ;
+    cp:minEpisodesPerReference "TODO" .
+
+spec:green_block_reference_object a cp:TaskObject ;
+    cp:name "green_block" .
+
+spec:green_block_by_name a cp:NameReference ;
+    cp:phrase "bridge" .
+
+spec:green_block_by_color a cp:ColorReference ;
+    cp:phrase "green object" .
+
+spec:object_property_axis cp:hasRequirement spec:red_block_reference_requirement .
+
+spec:red_block_reference_requirement a cp:ColorReferenceRequirement ;
+    cp:hasTaskObject spec:red_block_reference_object ;
+    cp:hasReference spec:red_block_by_name , spec:red_block_by_color ;
+    cp:minEpisodesPerReference "TODO" .
+
+spec:red_block_reference_object a cp:TaskObject ;
+    cp:name "red_block" .
+
+spec:red_block_by_name a cp:NameReference ;
+    cp:phrase "triangle" .
+
+spec:red_block_by_color a cp:ColorReference ;
+    cp:phrase "red object" .

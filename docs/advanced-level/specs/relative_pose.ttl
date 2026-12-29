@@ -1,0 +1,27 @@
+# Filled Relative Poses spec for Advanced Level House Assembly.
+# Checks (dx, dy) = (x_red_block - x_green_block, y_red_block - y_green_block).
+# 4 x 2 grid over dx in [-0.24, +0.24], dy in [-0.16, +0.16], >= 6 episodes/cell.
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/house_rel#> .
+
+spec:relative_pose_axis a cp:RelativePoseAxis .
+
+spec:relative_pose_axis cp:hasRequirement spec:red_to_green_requirement .
+
+spec:red_to_green_requirement a cp:RelativePositionRequirement ;
+    cp:hasSourceObject spec:red_block_src ;
+    cp:hasTargetObject spec:green_block_tgt ;
+    cp:hasRelativeArea spec:red_to_green_area ;
+    cp:minEpisodesPerCell 6 .
+
+spec:red_block_src a cp:TaskObject ; cp:name "red_block" .
+spec:green_block_tgt a cp:TaskObject ; cp:name "green_block" .
+
+spec:red_to_green_area a cp:RelativeAreaConfiguration ;
+    cp:hasRelativeGrid spec:red_to_green_grid ;
+    cp:deltaXMin -0.24 ; cp:deltaXMax 0.24 ;
+    cp:deltaYMin -0.16 ; cp:deltaYMax 0.16 .
+
+spec:red_to_green_grid a cp:RelativeCoverageGrid ;
+    cp:numCellW 4 ; cp:numCellH 2 .

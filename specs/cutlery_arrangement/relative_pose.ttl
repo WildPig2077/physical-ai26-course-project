@@ -1,0 +1,25 @@
+# Relative Poses axis (STAR-Gen VB-POSE extension) for Cutlery Arrangement.
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix spec: <http://taica.course/cp/spec/mine#> .
+
+spec:relative_pose_axis a cp:RelativePoseAxis .
+
+spec:relative_pose_axis cp:hasRequirement spec:fork_to_knife_requirement .
+
+spec:fork_to_knife_requirement a cp:RelativePositionRequirement ;
+    cp:hasSourceObject spec:fork_src ;
+    cp:hasTargetObject spec:knife_tgt ;
+    cp:hasRelativeArea spec:fork_to_knife_area ;
+    cp:minEpisodesPerCell "TODO" .
+
+spec:fork_src a cp:TaskObject ; cp:name "fork" .
+spec:knife_tgt a cp:TaskObject ; cp:name "knife" .
+
+spec:fork_to_knife_area a cp:RelativeAreaConfiguration ;
+    cp:hasRelativeGrid spec:fork_to_knife_grid ;
+    cp:deltaXMin "TODO" ; cp:deltaXMax "TODO" ;
+    cp:deltaYMin "TODO" ; cp:deltaYMax "TODO" .
+
+spec:fork_to_knife_grid a cp:RelativeCoverageGrid ;
+    cp:numCellW "TODO" ; cp:numCellH "TODO" .

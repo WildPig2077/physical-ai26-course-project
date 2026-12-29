@@ -1,0 +1,638 @@
+{
+  "task_id": "Advanced-HouseAssembly-Eval-v0",
+  "seed": 20261229,
+  "leakage_tolerance_m": 0.01,
+  "count": 30,
+  "cases": [
+    {
+      "case_id": "held_in_dist_right_00",
+      "category": "in_dist_right",
+      "green_xy": [
+        3.2261,
+        0.8464
+      ],
+      "red_xy": [
+        3.4296,
+        0.8348
+      ],
+      "delta_xy": [
+        0.2035,
+        -0.0116
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_in_dist_right_01",
+      "category": "in_dist_right",
+      "green_xy": [
+        3.2921,
+        0.8178
+      ],
+      "red_xy": [
+        3.4352,
+        0.9065
+      ],
+      "delta_xy": [
+        0.1431,
+        0.0887
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_in_dist_right_02",
+      "category": "in_dist_right",
+      "green_xy": [
+        3.3227,
+        0.8553
+      ],
+      "red_xy": [
+        3.4962,
+        0.9111
+      ],
+      "delta_xy": [
+        0.1735,
+        0.0558
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_in_dist_right_03",
+      "category": "in_dist_right",
+      "green_xy": [
+        3.2428,
+        0.9048
+      ],
+      "red_xy": [
+        3.4156,
+        0.8398
+      ],
+      "delta_xy": [
+        0.1728,
+        -0.065
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_in_dist_right_04",
+      "category": "in_dist_right",
+      "green_xy": [
+        3.336,
+        0.8724
+      ],
+      "red_xy": [
+        3.4939,
+        0.891
+      ],
+      "delta_xy": [
+        0.1579,
+        0.0186
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_in_dist_right_05",
+      "category": "in_dist_right",
+      "green_xy": [
+        3.3477,
+        0.9104
+      ],
+      "red_xy": [
+        3.4546,
+        0.8122
+      ],
+      "delta_xy": [
+        0.1069,
+        -0.0982
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_in_dist_right_06",
+      "category": "in_dist_right",
+      "green_xy": [
+        3.33,
+        0.9283
+      ],
+      "red_xy": [
+        3.4877,
+        0.7984
+      ],
+      "delta_xy": [
+        0.1577,
+        -0.1299
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_in_dist_right_07",
+      "category": "in_dist_right",
+      "green_xy": [
+        3.23,
+        0.8369
+      ],
+      "red_xy": [
+        3.3984,
+        0.8538
+      ],
+      "delta_xy": [
+        0.1684,
+        0.0169
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_in_dist_right_08",
+      "category": "in_dist_right",
+      "green_xy": [
+        3.336,
+        0.806
+      ],
+      "red_xy": [
+        3.4522,
+        0.845
+      ],
+      "delta_xy": [
+        0.1162,
+        0.039
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_gap_closure_left_00",
+      "category": "gap_closure_left",
+      "green_xy": [
+        3.4425,
+        0.8452
+      ],
+      "red_xy": [
+        3.3136,
+        0.8333
+      ],
+      "delta_xy": [
+        -0.1289,
+        -0.0119
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_gap_closure_left_01",
+      "category": "gap_closure_left",
+      "green_xy": [
+        3.3922,
+        0.8296
+      ],
+      "red_xy": [
+        3.2138,
+        0.9129
+      ],
+      "delta_xy": [
+        -0.1784,
+        0.0833
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_gap_closure_left_02",
+      "category": "gap_closure_left",
+      "green_xy": [
+        3.3614,
+        0.9013
+      ],
+      "red_xy": [
+        3.2252,
+        0.9208
+      ],
+      "delta_xy": [
+        -0.1362,
+        0.0195
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_gap_closure_left_03",
+      "category": "gap_closure_left",
+      "green_xy": [
+        3.5055,
+        0.8011
+      ],
+      "red_xy": [
+        3.2722,
+        0.9189
+      ],
+      "delta_xy": [
+        -0.2333,
+        0.1178
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_gap_closure_left_04",
+      "category": "gap_closure_left",
+      "green_xy": [
+        3.374,
+        0.8902
+      ],
+      "red_xy": [
+        3.2164,
+        0.8425
+      ],
+      "delta_xy": [
+        -0.1576,
+        -0.0477
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_gap_closure_left_05",
+      "category": "gap_closure_left",
+      "green_xy": [
+        3.4013,
+        0.8222
+      ],
+      "red_xy": [
+        3.2932,
+        0.9082
+      ],
+      "delta_xy": [
+        -0.1081,
+        0.086
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_gap_closure_left_06",
+      "category": "gap_closure_left",
+      "green_xy": [
+        3.4968,
+        0.8519
+      ],
+      "red_xy": [
+        3.3648,
+        0.8281
+      ],
+      "delta_xy": [
+        -0.132,
+        -0.0238
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_gap_closure_left_07",
+      "category": "gap_closure_left",
+      "green_xy": [
+        3.4485,
+        0.9078
+      ],
+      "red_xy": [
+        3.2831,
+        0.9176
+      ],
+      "delta_xy": [
+        -0.1654,
+        0.0098
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_gap_closure_left_08",
+      "category": "gap_closure_left",
+      "green_xy": [
+        3.462,
+        0.7961
+      ],
+      "red_xy": [
+        3.2497,
+        0.8482
+      ],
+      "delta_xy": [
+        -0.2123,
+        0.0521
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_diagonal_combo_00",
+      "category": "diagonal_combo",
+      "green_xy": [
+        3.499,
+        0.7967
+      ],
+      "red_xy": [
+        3.3537,
+        0.8936
+      ],
+      "delta_xy": [
+        -0.1453,
+        0.0969
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_diagonal_combo_01",
+      "category": "diagonal_combo",
+      "green_xy": [
+        3.3446,
+        0.9088
+      ],
+      "red_xy": [
+        3.4453,
+        0.7936
+      ],
+      "delta_xy": [
+        0.1007,
+        -0.1152
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_diagonal_combo_02",
+      "category": "diagonal_combo",
+      "green_xy": [
+        3.4654,
+        0.8246
+      ],
+      "red_xy": [
+        3.3139,
+        0.8942
+      ],
+      "delta_xy": [
+        -0.1515,
+        0.0696
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_diagonal_combo_03",
+      "category": "diagonal_combo",
+      "green_xy": [
+        3.2986,
+        0.8867
+      ],
+      "red_xy": [
+        3.377,
+        0.8065
+      ],
+      "delta_xy": [
+        0.0784,
+        -0.0802
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_diagonal_combo_04",
+      "category": "diagonal_combo",
+      "green_xy": [
+        3.4034,
+        0.8068
+      ],
+      "red_xy": [
+        3.2322,
+        0.8999
+      ],
+      "delta_xy": [
+        -0.1712,
+        0.0931
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_diagonal_combo_05",
+      "category": "diagonal_combo",
+      "green_xy": [
+        3.4086,
+        0.907
+      ],
+      "red_xy": [
+        3.3237,
+        0.8037
+      ],
+      "delta_xy": [
+        -0.0849,
+        -0.1033
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_out_of_bounds_00",
+      "category": "out_of_bounds",
+      "green_xy": [
+        3.1815,
+        0.803
+      ],
+      "red_xy": [
+        3.4431,
+        0.8155
+      ],
+      "delta_xy": [
+        0.2616,
+        0.0125
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_out_of_bounds_01",
+      "category": "out_of_bounds",
+      "green_xy": [
+        3.3177,
+        0.8596
+      ],
+      "red_xy": [
+        3.5323,
+        0.928
+      ],
+      "delta_xy": [
+        0.2146,
+        0.0684
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_out_of_bounds_02",
+      "category": "out_of_bounds",
+      "green_xy": [
+        3.314,
+        0.7661
+      ],
+      "red_xy": [
+        3.4172,
+        0.9092
+      ],
+      "delta_xy": [
+        0.1032,
+        0.1431
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_out_of_bounds_03",
+      "category": "out_of_bounds",
+      "green_xy": [
+        3.3251,
+        0.8171
+      ],
+      "red_xy": [
+        3.432,
+        0.9548
+      ],
+      "delta_xy": [
+        0.1069,
+        0.1377
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_out_of_bounds_04",
+      "category": "out_of_bounds",
+      "green_xy": [
+        3.1702,
+        0.9264
+      ],
+      "red_xy": [
+        3.373,
+        0.8439
+      ],
+      "delta_xy": [
+        0.2028,
+        -0.0825
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    },
+    {
+      "case_id": "held_out_of_bounds_05",
+      "category": "out_of_bounds",
+      "green_xy": [
+        3.3511,
+        0.8316
+      ],
+      "red_xy": [
+        3.5331,
+        0.9286
+      ],
+      "delta_xy": [
+        0.182,
+        0.097
+      ],
+      "lighting": [
+        5000.0,
+        5600.0
+      ],
+      "instruction": "pick up the triangle and stack it on top of the bridge."
+    }
+  ]
+}

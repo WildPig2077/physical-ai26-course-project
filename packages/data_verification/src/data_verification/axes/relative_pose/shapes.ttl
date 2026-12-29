@@ -1,0 +1,196 @@
+# SHACL rules of the Relative Poses axis (dataset side; extends shapes/dataset.ttl).
+
+@prefix cp:   <http://taica.course/cp/ontology#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+
+cp: a owl:Ontology ;
+    sh:declare [ sh:prefix "cp" ; sh:namespace "http://taica.course/cp/ontology#"^^xsd:anyURI ] .
+
+# ---- Dataset: initial positions exist for both source and target ------------
+
+cp:RelativePoseDatasetShape a sh:NodeShape ;
+    sh:targetClass cp:Dataset ;
+    sh:sparql [
+        sh:message "Episode {?index} is missing initial position for source '{?src}' or target '{?tgt}'" ;
+        sh:prefixes cp: ;
+        sh:select """
+            SELECT $this ?index ?src ?tgt WHERE {
+                $this cp:hasEpisode ?episode ; cp:hasGeneralizationAxis ?axis .
+                ?episode cp:index ?index .
+                ?axis cp:hasRequirement ?req .
+                ?req a cp:RelativePositionRequirement ;
+                     cp:hasSourceObject ?srcObj ; cp:hasTargetObject ?tgtObj .
+                ?srcObj cp:name ?src .
+                ?tgtObj cp:name ?tgt .
+                FILTER (
+                    NOT EXISTS { ?episode cp:hasTaskObject ?o1 . ?o1 cp:name ?src ; cp:hasPosition ?p1 . }
+                    ||
+                    NOT EXISTS { ?episode cp:hasTaskObject ?o2 . ?o2 cp:name ?tgt ; cp:hasPosition ?p2 . }
+                )
+            }
+        """ ;
+    ] .
+
+cp:RelativeDatasetAreaShape a sh:NodeShape ;
+    sh:targetClass cp:Dataset ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        sh:message "Episode {?index}: relative offset '{?src} - {?tgt}' = ({?dx}, {?dy}) is outside the required area; it does not count toward coverage" ;
+        sh:prefixes cp: ;
+        sh:select """
+            SELECT $this ?index ?src ?tgt ?dx ?dy WHERE {
+                $this cp:hasGeneralizationAxis ?axis ; cp:hasEpisode ?episode .
+                ?episode cp:index ?index .
+                ?axis cp:hasRequirement ?req .
+                ?req a cp:RelativePositionRequirement ;
+                     cp:hasSourceObject ?srcObj ; cp:hasTargetObject ?tgtObj ;
+                     cp:hasRelativeArea ?area .
+                ?srcObj cp:name ?src .
+                ?tgtObj cp:name ?tgt .
+                ?area cp:deltaXMin ?x0 ; cp:deltaXMax ?x1 ; cp:deltaYMin ?y0 ; cp:deltaYMax ?y1 .
+                ?episode cp:hasTaskObject ?o1, ?o2 .
+                ?o1 cp:name ?src ; cp:hasPosition ?p1 .
+                ?p1 cp:positionX ?xs ; cp:positionY ?ys .
+                ?o2 cp:name ?tgt ; cp:hasPosition ?p2 .
+                ?p2 cp:positionX ?xt ; cp:positionY ?yt .
+                BIND (?xs - ?xt AS ?dx)
+                BIND (?ys - ?yt AS ?dy)
+                FILTER (?dx < ?x0 || ?dx > ?x1 || ?dy < ?y0 || ?dy > ?y1)
+            }
+        """ ;
+    ] .
+
+# ---- Spec well-formedness ---------------------------------------------------
+
+cp:RelativePoseAxisShape a sh:NodeShape ;
+    sh:targetClass cp:RelativePoseAxis ;
+    sh:property [ sh:path cp:hasRequirement ; sh:class cp:RelativePositionRequirement ; sh:minCount 1 ] .
+
+cp:RelativePositionRequirementShape a sh:NodeShape ;
+    sh:targetClass cp:RelativePositionRequirement ;
+    sh:property [ sh:path cp:hasSourceObject ; sh:class cp:TaskObject ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:hasTargetObject ; sh:class cp:TaskObject ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:hasRelativeArea ; sh:class cp:RelativeAreaConfiguration ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:minEpisodesPerCell ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 1 ] ;
+    sh:sparql [
+        sh:message "Relative requirement must name two distinct objects (got '{?name}' for both source and target)" ;
+        sh:prefixes cp: ;
+        sh:select """
+            SELECT $this ?name WHERE {
+                $this cp:hasSourceObject ?s ; cp:hasTargetObject ?t .
+                ?s cp:name ?name .
+                ?t cp:name ?name .
+            }
+        """ ;
+    ] ;
+    sh:sparql [
+        sh:message "RelativePositionRequirement is not linked from a RelativePoseAxis (cp:hasRequirement)" ;
+        sh:prefixes cp: ;
+        sh:select """
+            SELECT $this WHERE {
+                FILTER NOT EXISTS { ?axis a cp:RelativePoseAxis ; cp:hasRequirement $this . }
+            }
+        """ ;
+    ] .
+
+cp:RelativeAreaConfigurationShape a sh:NodeShape ;
+    sh:targetClass cp:RelativeAreaConfiguration ;
+    sh:property [
+        sh:path [ sh:inversePath cp:hasRelativeArea ] ; sh:class cp:RelativePositionRequirement ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "Relative area must belong to exactly one RelativePositionRequirement" ;
+    ] ;
+    sh:property [ sh:path cp:deltaXMin ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:deltaXMax ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:deltaYMin ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:deltaYMax ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path cp:hasRelativeGrid ; sh:class cp:RelativeCoverageGrid ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:sparql [
+        sh:message "Relative area is empty: deltaXMin must be < deltaXMax and deltaYMin < deltaYMax" ;
+        sh:prefixes cp: ;
+        sh:select """
+            SELECT $this WHERE {
+                $this cp:deltaXMin ?x0 ; cp:deltaXMax ?x1 ; cp:deltaYMin ?y0 ; cp:deltaYMax ?y1 .
+                FILTER (?x0 >= ?x1 || ?y0 >= ?y1)
+            }
+        """ ;
+    ] .
+
+cp:RelativeCoverageGridShape a sh:NodeShape ;
+    sh:targetClass cp:RelativeCoverageGrid ;
+    sh:property [
+        sh:path [ sh:inversePath cp:hasRelativeGrid ] ; sh:class cp:RelativeAreaConfiguration ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "Relative grid must belong to exactly one RelativeAreaConfiguration" ;
+    ] ;
+    sh:property [ sh:path cp:numCellW ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 1 ] ;
+    sh:property [ sh:path cp:numCellH ; sh:minCount 1 ; sh:maxCount 1 ; sh:minInclusive 1 ] ;
+    sh:sparql [
+        sh:message "Relative coverage grid has {?n} cell(s); numCellW * numCellH = {?expected}" ;
+        sh:prefixes cp: ;
+        sh:select """
+            SELECT $this ?expected (COUNT(DISTINCT ?cell) AS ?n) WHERE {
+                $this cp:numCellW ?w ; cp:numCellH ?h .
+                BIND (?w * ?h AS ?expected)
+                OPTIONAL { $this cp:hasRelativeCell ?cell . }
+            }
+            GROUP BY $this ?expected
+            HAVING (COUNT(DISTINCT ?cell) != ?expected)
+        """ ;
+    ] .
+
+cp:RelativeCellShape a sh:NodeShape ;
+    sh:targetClass cp:RelativeCell ;
+    sh:property [
+        sh:path [ sh:inversePath cp:hasRelativeCell ] ; sh:class cp:RelativeCoverageGrid ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:message "RelativeCell must belong to exactly one RelativeCoverageGrid" ;
+    ] ;
+    sh:property [ sh:path cp:index ; sh:datatype xsd:nonNegativeInteger ; sh:minCount 1 ; sh:maxCount 1 ] .
+
+# ---- Per-cell relative displacement coverage rule ---------------------------
+
+cp:RelativeCellCoverageShape a sh:NodeShape ;
+    sh:targetClass cp:RelativeCell ;
+    sh:sparql [
+        sh:message "'{?src}->{?tgt}' cell (i={?i}, j={?j}) dx=[{?sx0}, {?sx1}] dy=[{?sy0}, {?sy1}] has {?n} episode(s); needs at least {?min}" ;
+        sh:prefixes cp: ;
+        sh:select """
+            SELECT $this ?src ?tgt ?i ?j ?sx0 ?sx1 ?sy0 ?sy1 ?min (COUNT(DISTINCT ?episode) AS ?n) WHERE {
+                $this cp:index ?k .
+                ?grid cp:hasRelativeCell $this ; cp:numCellW ?nw ; cp:numCellH ?nh .
+                ?area cp:hasRelativeGrid ?grid ;
+                      cp:deltaXMin ?ax0 ; cp:deltaXMax ?ax1 ; cp:deltaYMin ?ay0 ; cp:deltaYMax ?ay1 .
+                ?req cp:hasRelativeArea ?area ; cp:minEpisodesPerCell ?min ;
+                     cp:hasSourceObject ?srcObj ; cp:hasTargetObject ?tgtObj .
+                ?srcObj cp:name ?src .
+                ?tgtObj cp:name ?tgt .
+                ?axis cp:hasRequirement ?req .
+                ?dataset cp:hasGeneralizationAxis ?axis .
+                FILTER (?ax0 < ?ax1 && ?ay0 < ?ay1)
+                BIND (xsd:integer(FLOOR(?k / ?nw)) AS ?j)
+                BIND (?k - ?nw * ?j AS ?i)
+                BIND (?ax0 + ?i * (?ax1 - ?ax0) / ?nw AS ?x0)
+                BIND (IF(?i = ?nw - 1, ?ax1, ?ax0 + (?i + 1) * (?ax1 - ?ax0) / ?nw) AS ?x1)
+                BIND (?ay0 + ?j * (?ay1 - ?ay0) / ?nh AS ?y0)
+                BIND (IF(?j = ?nh - 1, ?ay1, ?ay0 + (?j + 1) * (?ay1 - ?ay0) / ?nh) AS ?y1)
+                BIND (ROUND(?x0 * 1000000) / 1000000 AS ?sx0)
+                BIND (ROUND(?x1 * 1000000) / 1000000 AS ?sx1)
+                BIND (ROUND(?y0 * 1000000) / 1000000 AS ?sy0)
+                BIND (ROUND(?y1 * 1000000) / 1000000 AS ?sy1)
+                OPTIONAL {
+                    ?episode cp:hasTaskObject ?o1, ?o2 .
+                    ?o1 cp:name ?src ; cp:hasPosition ?p1 .
+                    ?p1 cp:positionX ?xs ; cp:positionY ?ys .
+                    ?o2 cp:name ?tgt ; cp:hasPosition ?p2 .
+                    ?p2 cp:positionX ?xt ; cp:positionY ?yt .
+                    BIND (?xs - ?xt AS ?dx)
+                    BIND (?ys - ?yt AS ?dy)
+                    FILTER (?dx >= ?x0 && (?dx < ?x1 || (?i = ?nw - 1 && ?dx = ?x1)) &&
+                            ?dy >= ?y0 && (?dy < ?y1 || (?j = ?nh - 1 && ?dy = ?y1)) &&
+                            EXISTS { ?dataset cp:hasEpisode ?episode . })
+                }
+            }
+            GROUP BY $this ?dataset ?src ?tgt ?i ?j ?sx0 ?sx1 ?sy0 ?sy1 ?min
+            HAVING (COUNT(DISTINCT ?episode) < ?min)
+        """ ;
+    ] .

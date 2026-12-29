@@ -1,0 +1,98 @@
+# OWL vocabulary of the Relative Poses axis (extends ontology/core.ttl).
+#
+# STAR-Gen axis VB-POSE (Visual + Behavioral): extends single-object initial
+# position checks to pairwise relative placement vectors
+# (dx, dy) = (x_source - x_target, y_source - y_target) between a manipulated
+# source object and a reference target object (for example red_block stacked
+# onto green_block in House Assembly).
+#
+# Uses dedicated area/grid/cell/placement classes so specs combining
+# ObjectPoseAxis and RelativePoseAxis in the same store never collide in SHACL.
+
+@prefix cp:      <http://taica.course/cp/ontology#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<http://taica.course/cp/ontology/relative_pose> a owl:Ontology ;
+    dcterms:title "Relative Poses axis (STAR-Gen VB-POSE extension)"@en ;
+    owl:imports <http://taica.course/cp/ontology> ;
+    owl:versionIRI <http://taica.course/cp/ontology/relative_pose/1.0.0> .
+
+# ---- Classes ----------------------------------------------------------------
+
+cp:RelativePoseAxis a owl:Class ;
+    rdfs:subClassOf
+        cp:GeneralizationAxis ,
+        [ a owl:Restriction ; owl:onProperty cp:hasRequirement ; owl:allValuesFrom cp:RelativePositionRequirement ] ;
+    rdfs:label "Relative Poses"@en ;
+    cp:starGenAxis "VB-POSE" ;
+    rdfs:comment "STAR-Gen VB-POSE extension checking pairwise relative XY displacement vectors (source - target) across episodes and rollout runs."@en .
+
+cp:RelativePositionRequirement a owl:Class ;
+    rdfs:subClassOf
+        cp:AxisRequirement ,
+        [ a owl:Restriction ; owl:onProperty cp:hasSourceObject ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass cp:TaskObject ] ,
+        [ a owl:Restriction ; owl:onProperty cp:hasTargetObject ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass cp:TaskObject ] ,
+        [ a owl:Restriction ; owl:onProperty cp:hasRelativeArea ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass cp:RelativeAreaConfiguration ] ,
+        [ a owl:Restriction ; owl:onProperty cp:minEpisodesPerCell ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:positiveInteger ] ;
+    rdfs:label "Relative Position Requirement"@en ;
+    cp:starGenFactor "relative object pose (delta XY)" ;
+    rdfs:comment "Coverage requirement over (x_source - x_target, y_source - y_target) split into a 2D grid of RelativeCells."@en .
+
+cp:RelativeAreaConfiguration a owl:Class ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cp:deltaXMin ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:decimal ] ,
+        [ a owl:Restriction ; owl:onProperty cp:deltaXMax ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:decimal ] ,
+        [ a owl:Restriction ; owl:onProperty cp:deltaYMin ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:decimal ] ,
+        [ a owl:Restriction ; owl:onProperty cp:deltaYMax ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:decimal ] ,
+        [ a owl:Restriction ; owl:onProperty cp:hasRelativeGrid ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass cp:RelativeCoverageGrid ] ;
+    rdfs:label "Relative Area Configuration"@en ;
+    rdfs:comment "Axis-aligned rectangle in relative displacement space (deltaX, deltaY) in metres."@en .
+
+cp:RelativeCoverageGrid a owl:Class ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cp:numCellW ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:positiveInteger ] ,
+        [ a owl:Restriction ; owl:onProperty cp:numCellH ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:positiveInteger ] ,
+        [ a owl:Restriction ; owl:onProperty cp:hasRelativeCell ; owl:allValuesFrom cp:RelativeCell ] ;
+    rdfs:label "Relative Coverage Grid"@en .
+
+cp:RelativeCell a owl:Class ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cp:index ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:nonNegativeInteger ] ;
+    rdfs:label "Relative Coverage Cell"@en ;
+    rdfs:comment "One row-major cell k = j * numCellW + i in relative displacement space (dx, dy)."@en .
+
+cp:RelativeRunPlacement a owl:Class ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty cp:ofRun ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass cp:Run ] ,
+        [ a owl:Restriction ; owl:onProperty cp:ofRequirement ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass cp:RelativePositionRequirement ] ,
+        [ a owl:Restriction ; owl:onProperty cp:inRelativeCell ; owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onClass cp:RelativeCell ] ,
+        [ a owl:Restriction ; owl:onProperty cp:covered ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:boolean ] ;
+    rdfs:label "Relative Run Placement"@en .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( cp:RelativePositionRequirement cp:RelativeAreaConfiguration cp:RelativeCoverageGrid cp:RelativeCell cp:RelativeRunPlacement
+                  cp:Dataset cp:Episode cp:Rollout cp:Run cp:TaskObject cp:Position cp:Finding ) .
+
+# ---- Object properties ------------------------------------------------------
+
+cp:hasSourceObject a owl:ObjectProperty ; rdfs:label "has source object"@en .
+cp:hasTargetObject a owl:ObjectProperty ; rdfs:label "has target object"@en .
+cp:hasRelativeArea a owl:ObjectProperty ; rdfs:label "has relative area"@en .
+cp:hasRelativeGrid a owl:ObjectProperty ; rdfs:label "has relative grid"@en .
+cp:hasRelativeCell a owl:ObjectProperty ; rdfs:label "has relative cell"@en .
+cp:inRelativeCell a owl:ObjectProperty ; rdfs:label "in relative cell"@en .
+
+# ---- Datatype properties ----------------------------------------------------
+
+cp:deltaXMin a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "delta X minimum"@en .
+cp:deltaXMax a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "delta X maximum"@en .
+cp:deltaYMin a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "delta Y minimum"@en .
+cp:deltaYMax a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "delta Y maximum"@en .
+
+cp:cellDeltaXMin a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "cell delta X minimum"@en .
+cp:cellDeltaXMax a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "cell delta X maximum"@en .
+cp:cellDeltaYMin a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "cell delta Y minimum"@en .
+cp:cellDeltaYMax a owl:DatatypeProperty ; rdfs:range xsd:decimal ; rdfs:label "cell delta Y maximum"@en .
