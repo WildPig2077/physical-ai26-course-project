@@ -2,15 +2,16 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
-**2026-12-29，臺灣時間。** 目前主線是 Advanced 紅頂小房子。先完成扶正、夾取、對齊、放穩與撤手，再比較時間和流暢度。**可重現的基準是 [#74 合併版](https://github.com/WildPig2077/physical-ai26-course-project/commit/550aaf4c9a745050f4368373f79a3f7e6aeb4061)**。後續定向試驗和整批複測見 [#75](https://github.com/WildPig2077/physical-ai26-course-project/pull/75)，分開報告。
+**2026-12-29 21:50（臺灣）已停在本輪驗收。** [視覺補推實測](docs/advanced-level/house-tip-assist.md#完整批次實測)已回讀，效果未定。 本輪已收檔，沒有排隊中的實驗。**要重現已發表的 96 題，請用 [#74 修正版](https://github.com/WildPig2077/physical-ai26-course-project/commit/550aaf4c9a745050f4368373f79a3f7e6aeb4061)**。若以承重完成為優先，首版仍值得保留。兩版使用相同的 VisualIL v4 權重。後續 [#75](https://github.com/WildPig2077/physical-ai26-course-project/pull/75) 和 [#77](https://github.com/WildPig2077/physical-ai26-course-project/pull/77) 的定向試驗均獨立記錄，未套用為預設控制器，也沒有重新訓練。
 
 ## 接續工作
 
-| 誰要接手 | 目前知道什麼 | 下一步與驗收方式 |
+| 工作 | 已確認 | 接手時先做什麼 |
 |---|---|---|
-| 扶正與抓放 | 9321 原八題全數承重。第 69 題仍超過原線速門檻，第 75 題則在推動後倒回。 | [第 270 步](docs/advanced-level/house-turn-observer.md#偵測與行動時機)估計翻轉 28.75°，事後量到指尖仍有 0.032 N 接觸力。測試僅用視覺和關節資訊補推，再查完整 24 題與原八題。 |
-| 抓取路線 | 已翻正卻被拒的兩題，9323 第 62 題放行原候選搜尋後成屋。9322 第 70 題原 64 組皆未通過。 | 第 70 題降爪仍抓空，同一抓姿提早 4 步閉合後完成。複測同一家族的兩個倒向及鄰近題，單次成功不回填主表。 |
-| 評估與報告 | 原版、首版、修正版在同樣三批的承重完成分別為 61、69、67 題，分母各 72。首版保留為候選。 | 9321 完整重跑支持先保留首版。先看補推能否改善修正版第 75 題，再決定用途。原線速照常揭露。不得把重跑或定向補測加進 96 題。 |
+| 選擇版本 | [三版共用的 72 題](docs/advanced-level/house-side-recovery.md#優先看承重時該選哪一版)承重分別為原版 61、首版 69、修正版 67。9321 兩次都承重的分別為 18、24、23 題，各 24 題。 | 重現主表用修正版。若要決定下一版控制器，先讓候選在相同批次對跑，確認原先能完成的題目沒有退步。首版尚無 9323 全批結果。 |
+| 扶正 | 9321 新一批承重 24/24，原判定 22/24。第 75 題在第 269 步已翻正，整批未觸發補推。 | 若要驗證補推，先確認未介入時確實會失敗，且兩版第 270 步以前的實際命令與物理紀錄吻合。只看成屋率無法判定補推有效。 |
+| 夾持 | [第 62 題擴大搜尋、第 70 題降爪並提前閉合](docs/advanced-level/house-bridge-search.md#換成同批四題會怎樣)後，各自的四題小批均 4/4 承重。 | 第 62 題有一步在持續閉爪前碰頂，第 70 題重現同一條成功軌跡。若要採用，應檢查起步不同時能否穩定夾持，勿把失敗回合當成成功示範。 |
+| 評估與報告 | 先看撤手後持續承重，另列含線速判定。側倒結果來自模仿學習加視覺與幾何控制，未使用 RL。 | 需分開引用主表、重跑及定向試驗。未測試的組合與正式保留集均留白。 |
 
 ## 可引用的結果
 
@@ -34,10 +35,23 @@
 3. [主實驗](docs/advanced-level/house-side-recovery.md)使用 Isaac Sim 5.1.0、60 Hz 物理、30 Hz 雙相機。原版用 `--gate-trim`，首版再加 `--recovery`，修正版再加 `--refined-handoff`。重跑後以[逐回合稽核](scripts/diagnostics/house_righting/audit.py)與[配對程式](scripts/diagnostics/house_righting/recovery_compare.py)核對。
 4. Git 內有程式、摘要和去識別逐題表。完整重播需組內保管的權重、原始軌跡和影像。請勿將個人資訊、登入資料、原始資料包或權重寫入 GitHub。
 
+**沒有 GPU 也可核對數字。** 從專案根目錄執行下列指令，第一行重算 48 組相反倒向，第二行檢查 401 筆離線回查。兩者只讀取 Git 內的資料。要核對物理量與命令仍需原始封包。
+
+```bash
+python -B -S -m scripts.analysis.house_side_families
+python -I -B -S scripts/analysis/house_tip_screen.py --check docs/advanced-level/evidence/tip-assist-screen.csv
+```
+
+**原始檔交接。** 組內實驗目錄以 `outputs/advanced/improve/` 為根，`vision/v4/model.npz` 是凍結權重，`side8/cloud/<批次>/` 含 `trial.json`、`summary.json` 和每回合的 `epNNN/trace.npz`、影像與結果。用 [9321 重跑表](docs/advanced-level/evidence/side-repeatability-9321.csv)的軌跡雜湊核對封包。主表與後續試驗使用不同控制版本，請依該次紀錄使用對應程式副本。
+
 ## 實驗紀錄
 
 | 日期（臺灣） | 完成的工作 | 證據和版本 |
 |---|---|---|
+| 12/29 | 9321 新一批承重 24/24，原判定 22/24。第 75 題在第 269 步已翻正，整批未觸發補推。 | [完整批次](docs/advanced-level/house-tip-assist.md#完整批次實測) · [第 75 題紀錄](docs/advanced-level/evidence/tip-case-75.csv) |
+| 12/29 | 9323 第 60～63 題承重 3/4 → 4/4，原判定 2/4 → 3/4。第 62 題在另一次起步也完成，第 61 題仍超速。 | [雙向複測](docs/advanced-level/house-bridge-search.md#換成同批四題會怎樣) · [八份執行紀錄](docs/advanced-level/evidence/bridge-paired-9323.csv) |
+| 12/29 | 401 筆歷史回查只有兩筆符合短推條件，對應同一個擺位和同一份物理軌跡。另有 41 筆不適用、11 筆無法判斷。 | [觸發條件與重現](docs/advanced-level/house-tip-assist.md) · [逐筆回查](docs/advanced-level/evidence/tip-assist-screen.csv) |
+| 12/29 | 9322 第 68～71 題由 3/4 增至 4/4。第 70 題與單跑軌跡相同，只計為同一個擺位。 | [兩個倒向](docs/advanced-level/house-bridge-search.md#換成同批四題會怎樣) · [八份執行紀錄](docs/advanced-level/evidence/bridge-paired-9322.csv) |
 | 12/29 | #75 程式在三個環境交叉通過 947 個不同測試。三個獨立控制器試驗另驗 54、97、109 項，各組有重複。 | [重現方式](docs/advanced-level/house-bridge-search.md#重現這項獨立實驗) · [驗證與版本](https://github.com/WildPig2077/physical-ai26-course-project/pull/75) |
 | 12/29 | 9321 全批三版複測。兩次都承重為原版 18/24、首版 24/24、修正版 23/24。 | [逐題核對](docs/advanced-level/evidence/side-repeatability-9321.csv) · [統計方式](docs/advanced-level/house-side-recovery.md#9321-全批重跑) |
 | 12/29 | 9322 第 70 題提前 4 步閉爪後成屋，原判定通過。第 652 步之前的命令和記錄的狀態一致。 | [對照結果](docs/advanced-level/house-bridge-search.md#同一個降爪抓姿閉爪提早四步) · [逐項讀值](docs/advanced-level/evidence/ridge-preclose-9322-70.csv) |

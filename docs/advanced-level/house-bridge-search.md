@@ -96,3 +96,18 @@ python -B -m scripts.analysis.house_bridge_candidates \
 - **相同條件。** 原始權重、起步、預備步、物體估計及前 651 步的命令與所記錄的關節、物件姿態和接觸一致。共同保存的 16 張影像全有像素差異。七軸目標首次不同在第 1,069 步。此前只有第 652～655 步的夾爪命令不同，後段依各自的實際回授執行。
 - **成功時的接觸。** 重新計算的名義橋、屋、桌間隙分別為 5.746、8.820、14.371 mm。第 658～1,081 步兩指皆持續對紅頂有正力，第 1,083 步紅頂開始接觸綠橋。終點前 30 步紅頂和綠橋線速峰值分別 1.909、1.029 mm/s。沒有觸發力警報，另有 52 步桌面接觸清單非空、量到正向力為零。單次成功無法證明不同初始觀測都能成功。
 - **重現方式。** 在 #74 獨立副本依序套用 `bridge-search.patch`、`ridge-lower.patch`、`ridge-preclose.patch`。用同一份模型與第 70 題設定重跑並稽核。第三個差異檔附 12 個新測試，且同步更新降爪時機的 6 組雙向搜尋預期。用 `python -B -m pytest -q -p no:cacheprovider tests/test_house_ridge_lower.py tests/test_house_ridge_preclose.py tests/test_house_bridge_search.py tests/test_house_grasp_dwell.py tests/test_house_grasp_guard.py tests/test_house_refined_handoff.py tests/test_house_early_contacts.py` 可重跑 109 個相關測試。
+
+## 換成同批四題會怎樣
+
+兩版都用 GlowsAI RTX 4090、相同 v4 權重與名義擺位。對照組用 #74 修正版，試驗組依序套用本頁三份差異檔。兩組都另開 Isaac Sim，按題號遞增。每四題取兩個位置與偏航組合，每個組合測 ±90° 兩種倒向。這是看過原始結果後選出的開發題，兩個版本的同一題配對比較，不能當成新的泛化率。
+
+| 本組額外複測與逐題資料 | 承重，對照 → 試驗 | 原判定，對照 → 試驗 | 首 440 步命令和所記錄的物理量都相同 |
+|---|---:|---:|---:|
+| [9322，68～71](evidence/bridge-paired-9322.csv) | 3/4 → 4/4 | 3/4 → 4/4 | 3/4 |
+| [9323，60～63](evidence/bridge-paired-9323.csv) | 3/4 → 4/4 | 2/4 → 3/4 | 3/4 |
+
+- 第 70 題對照在 440 步被拒，試驗組於 1,178 步成屋。兩條完整物理軌跡的雜湊分別與單跑對照和提前四步試驗相同，這是重現同一個成功案例。相反倒向的第 71 題兩版都成功，但第一步命令已不同。不能說四對都只更動了閉爪時機。
+- 第 62 題的接近路線在本次輸入仍可用。原對照因距橋不足未抓取，試驗版選 −18 mm、預收起點 191、維持 2 步，並於 1,178 步完成。此時首圖、起步狀態和軌跡與先前單跑不同。查核發現第 643 步夾指對紅頂有 0.056 N 正力，早於第 654 步開始持續閉合。沒有觸發力警報。不能因此推論所有預收夾持都安全。第 63 題兩組也都通過，但起步狀態不同。
+- 第 61 題兩版都承重，紅頂峰速分別為 17.090、15.443 mm/s，在終點前 30 步分別有 8、7 步超過門檻。原判定均逾時。同一個四題批次沒有額外的承重失敗。
+- 以本頁的 Bash 指令使用完整的兩個程式副本。模擬端取 `--pilot-seed 9322 --indices 68 69 70 71` 或 `--pilot-seed 9323 --indices 60 61 62 63`，稽核端使用相同種子，整批讀取、不指定子集。各自通過 [audit.batch](../../scripts/diagnostics/house_righting/audit.py) 後，以 [recovery_compare.details](../../scripts/diagnostics/house_righting/recovery_compare.py) 核對影像、承重、接觸與命令。
+- 表中 `role` 分為對照 `control` 和試驗 `trial`，一題各一列。`same_prefix_state` 核對從重設至第 440 步的關節角度與速度、物件位姿與線速度、接觸紀錄及逐對受力。`same_prefix_command` 比對前 440 步實際命令。共同執行範圍內的第一個相異動作記在 `first_changed_shared_action`，超出共同範圍的步數另列，缺測欄留空。
