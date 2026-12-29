@@ -10,6 +10,7 @@
 | 模型真的會根據橋位移動嗎？ | [綠橋平移 55 mm 的對照](house-visual-bridge.md) |
 | 兩件都換位置和方向，手臂如何轉正或扶正？ | [聯合泛化與 RL 決策](house-assembly-xy-yaw.md) · [80 場起步實測](house-xy-yaw-reset.md) · [逐案紀錄](evidence/xy-yaw-resets.csv) |
 | 同時旋轉仍能放穩嗎？哪些倒放能維持？ | [144 回合抓放](house-xy-yaw-rollouts.md) · [逐題成敗](evidence/xy-yaw-rollouts.csv) · [倒放 27 場](house-fallen-start.md) |
+| 側倒的紅頂能扶正再抓嗎？ | [四張模擬畫面與 240 次執行](house-righting.md) · [成屋判定](evidence/roof-righting.csv) · [滑移檢查](evidence/roof-push-motion.csv) |
 | 首圖看得準嗎？手腕轉得過去嗎？ | [前視盲估](house-xy-yaw-vision.md) · [抓放端點](house-xy-yaw-ik.md) · [48 場對照](evidence/xy-yaw-summary.csv) |
 
 ## 任務設計
@@ -18,7 +19,7 @@
 
 1. **已實作的固定方向基準**使用雙物件起始 XY。首個學生命令前有 5 個預備步。接著 20 秒內，屋頂須同時滿足橋面局部位置、方向、貼合、撤爪與速度條件，連續 30 個物理步達標。另驗接觸支撐。詳見[協定](house-assembly-protocol.md)與[判分程式](../../packages/simulator/src/simulator/tasks/house_assembly/success.py)。
 2. **直立雙旋轉**使用 12 個位置家族和四種方向條件。三組各跑 48 題，真值 44、前視原版 43、可見輪廓版 45 題完成。只比較兩件都轉的 D 組，三者分別為 11、11、10 題完成。方法是示範學得的軌跡結合幾何轉角，詳見[配對分析](house-xy-yaw-rollouts.md)。
-3. **倒放與扶正**另列。紅頂可躺在三角端面或斜面，綠橋可側躺或翻面。屋脊朝下會自行倒向斜面。用[原位張爪對照](house-fallen-start.md)辨別自行翻轉，手臂完成扶正和全程成屋分別計分。
+3. **倒放與扶正**另列。紅頂可躺在三角端面或斜面，綠橋可側躺或翻面。屋脊朝下會自行倒向斜面。用[原位張爪對照](house-fallen-start.md)辨別自行翻轉，手臂完成扶正和全程成屋分別計分。推動時在目標高度上增加 3 mm，同一台 L40S 原批成屋 20/24，換新批 15/24。七題因手掌尚未對準而撤回。見[完整回合](house-righting.md)。
 
 ## 資料驗證
 
