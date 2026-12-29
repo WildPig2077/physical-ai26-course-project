@@ -148,7 +148,17 @@ def plan(model, q0, front, calibration, initial_red_deg, *, refine=False):
     """Prefer a short shift with fully open jaws, then fewer pre-close switches."""
     baseline = _original(model, q0, front, calibration, initial_red_deg)
     pose, cmd, meta, info = baseline
-    if not refine or cmd is None or not info["narrow"] or not meta["ok"]:
+    if not refine:
+        return baseline
+    # A valid v4 wrist branch can fail the small approach search alone.
+    # Retry that refusal with the existing swept alternatives. If none pass,
+    # return the original refusal. Other planning failures remain terminal.
+    gap_only = (cmd is None and meta.get("ok") is False
+                and meta.get("violations") == ["approach_bridge_gap"]
+                and "selected_yaw_deg" in meta and "open_gap_mm" in info
+                and np.isfinite(info["open_gap_mm"]) and info["open_gap_mm"] < base.PAD*1000
+                and not info["narrow"] and pose["red"] is not None and pose["green"] is not None)
+    if not gap_only and (cmd is None or not info["narrow"] or not meta["ok"]):
         return baseline
     red, green = pose["red"], pose["green"]
     gr, gg = meta["selected_yaw_deg"]
@@ -179,4 +189,37 @@ def plan(model, q0, front, calibration, initial_red_deg, *, refine=False):
                     return pose, trial, check, dict(info, narrow=not opened, ridge_shift_mm=shift,
                         begin=begin, dwell=dwell, nominal_gap_mm=bridge, roof_gap_mm=roof,
                         table_gap_mm=floor, switches=int(np.count_nonzero(np.diff(trial[:,7]))))
+    # A final, open approach is allowed only after the gap-only retry failed.
+    # The triangular end face has a 1:1 slope. Descend as far as the extra
+    # shift beyond 18 mm, at pickup AND release, keeping the material offset.
+    if gap_only and model is not None:
+        for distance in (18.5, 19., 19.5):
+            shift = float(first*distance)
+            drop = distance-18.
+            try:
+                trial, check = base.planner.plan(model, q0, red["xy_m"]+.001*shift*dr,
+                        green["xy_m"]+.001*shift*dg, red["yaw_deg"], green["yaw_deg"],
+                        ridge_drop_mm=drop)
+            except (ValueError, np.linalg.LinAlgError):
+                continue
+            if (trial is None or not check["ok"] or check["violations"]
+                    or check["selected_yaw_deg"] != [gr, gg]
+                    or not np.array_equal(trial[:, 7], model["grip"])):
+                continue
+            bridge, roof, floor = sweep(q0, trial, pose, gr)
+            if (np.isfinite([bridge, roof, floor]).all() and bridge >= 5.5
+                    and min(roof, floor) >= base.PAD*1000):
+                # One timing-only probe on the already selected lowered grasp.
+                # No open pulse after the first close. The zero-cycle waveform
+                # leaves all seven arm targets and the release clock untouched.
+                begin = base.CLOSE-base.PRE
+                trial = _wave(trial, begin, 1)
+                bridge, roof, floor = sweep(q0, trial, pose, gr)
+                if (not np.isfinite([bridge, roof, floor]).all() or bridge < 5.5
+                        or min(roof, floor) < base.PAD*1000):
+                    return baseline
+                return pose, trial, check, dict(info, narrow=True, ridge_shift_mm=shift,
+                    ridge_drop_mm=drop, begin=begin, dwell=1, preclose_ticks=base.PRE,
+                    nominal_gap_mm=bridge, roof_gap_mm=roof, table_gap_mm=floor,
+                    switches=int(np.count_nonzero(np.diff(trial[:, 7]))))
     return baseline
