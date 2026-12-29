@@ -182,6 +182,8 @@ BlockIL 直接求解回歸係數。圖中每一點代表一個正則化強度，
 
 這四張畫面來自同一次校準，未計入[側倒扶正的 240 次執行](docs/advanced-level/house-righting.md)。判分還要核對承重、速度、對齊和持續時間。
 
+**側倒後的完整任務**　[四批開發擺位與逐題證據](docs/advanced-level/house-side-recovery.md)共 96 題。原版到修正版，撤手後能持續承重的由 **79 題增至 89 題**，同時通過原線速判定的由 **75 題增至 85 題**。兩版使用相同的 v4 權重。
+
 </details>
 
 <details>

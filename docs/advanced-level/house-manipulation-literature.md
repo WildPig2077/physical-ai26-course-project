@@ -2,7 +2,7 @@
 
 [任務設計](house-assembly-xy-yaw.md) · [側倒扶正](house-righting.md) · [放手高度對照](house-xy-yaw-release.md) · [開發實測](house-xy-yaw-rollouts.md)
 
-**先找出失敗發生在哪一步。** 新擺位有 7 題在手指接觸以前就停了，應先查關節追蹤。已接觸卻翻不動時要分開看桌面滑移、指尖滑移和翻轉力矩。放上後逾時，則需把質心瞬時速度和同一測點的位移分開檢查。這三件事可以在現有控制器上驗證，暫緩引入 RL。
+**先找出失敗發生在哪一步。** 新擺位有 7 題在手指接觸以前就停了，應先查關節追蹤。已接觸卻翻不動時要分開看桌面滑移、指尖滑移和翻轉力矩。放上後逾時，則需把質心瞬時速度和同一測點的位移分開檢查。這三件事可以在現有控制器上驗證，暫緩引入 RL。見[八題側倒失敗的控制對照與接觸紀錄](house-side-recovery.md)。
 
 課程《Robot Learning from Evaluation Feedback》§2.2、§6.4 要求設計任務並用資料驗證改進。以下採[本組任務設計](house-assembly-xy-yaw.md)與 `packages/simulator/src/simulator/tasks/house_assembly/success.py` 的既有判定。文獻查核至 2026-12-29。本文與[速度及接觸重播](house-speed-followup.md)合計查閱 13 篇研究全文、1 篇摘要與 11 份 NVIDIA 技術文件。下列實測和對照設計屬本組，未使用正式保留集。
 
