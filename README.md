@@ -1,7 +1,7 @@
 # Physical AI · Robot Learning from Evaluation Feedback
 
-> **[專案交接](HANDOFF.md)**　目前進行 Advanced 側倒扶正。96 題中有 **89 題**撤手後持續承重，**85 題**也通過原線速判定。<br>
-> [下一步與待確認事項](HANDOFF.md#接續工作) · [逐階段紀錄](HANDOFF.md#實驗紀錄) · [全部更新](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md)
+> **[專案交接](HANDOFF.md)**　Advanced 側倒扶正的 96 題開發實測中，有 **89 題**撤手後持續承重，**85 題**也通過原線速判定。<br>
+> [下一步與待確認事項](HANDOFF.md#接續工作) · [逐階段紀錄](HANDOFF.md#實驗紀錄) · [免模擬驗算](HANDOFF.md#從哪裡開始重現) · [全部更新](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md)
 
 | 階段與研究問題 | 從這裡開始 |
 |---|---|
