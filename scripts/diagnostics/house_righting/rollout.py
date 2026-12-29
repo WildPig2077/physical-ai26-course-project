@@ -42,7 +42,7 @@ def add_checkpoint_argument(parser):
 
 
 def add_grasp_height_argument(parser):
-    parser.add_argument("--ridge-extra-drop-mm", type=float, choices=(0., 2.), default=0.,
+    parser.add_argument("--ridge-extra-drop-mm", type=float, choices=(0., 2., 4.), default=0.,
                         help="Opt-in lowered-grasp height probe after the original candidate wins; requires refined handoff")
 
 

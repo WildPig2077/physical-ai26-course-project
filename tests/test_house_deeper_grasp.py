@@ -26,7 +26,7 @@ def harness(monkeypatch, *, reject_deeper=False):
 
     def sweep(q, cmd, p, gr):
         drop = float(cmd[0, 0])
-        gap = 6. if drop in (1.5, 3.5) else 4.
+        gap = 6. if drop in (1.5, 3.5, 5.5) else 4.
         if reject_deeper and drop == 3.5:
             gap = 5.499
         return gap, 8., 12.
@@ -38,14 +38,15 @@ def harness(monkeypatch, *, reject_deeper=False):
                                                refine=True, extra_drop_mm=extra)
 
 
-def test_deeper_probe_preserves_selected_shift_and_close_clock(monkeypatch):
+@pytest.mark.parametrize('extra', [2., 4.])
+def test_deeper_probe_preserves_selected_shift_and_close_clock(monkeypatch, extra):
     _, calls, run = harness(monkeypatch)
     original = run()
     calls.clear()
-    deeper = run(2.)
+    deeper = run(extra)
     assert original[3]['ridge_shift_mm'] == deeper[3]['ridge_shift_mm'] == -19.5
-    assert original[3]['ridge_drop_mm'] == 1.5 and deeper[3]['ridge_drop_mm'] == 3.5
-    assert deeper[3]['extra_drop_mm'] == 2.
+    assert original[3]['ridge_drop_mm'] == 1.5 and deeper[3]['ridge_drop_mm'] == 1.5+extra
+    assert deeper[3]['extra_drop_mm'] == extra
     np.testing.assert_array_equal(original[1][:, 7], deeper[1][:, 7])
     np.testing.assert_array_equal(calls[-2][0], calls[-1][0])
     np.testing.assert_array_equal(calls[-2][1], calls[-1][1])
@@ -75,6 +76,7 @@ def test_both_parsers_default_to_original_height():
         args = [*request, '--kind', 'vision', '--model-dir', 'v4']
         assert parser.parse_args(args).ridge_extra_drop_mm == 0.
         assert parser.parse_args([*args, '--ridge-extra-drop-mm', '2']).ridge_extra_drop_mm == 2.
+        assert parser.parse_args([*args, '--ridge-extra-drop-mm', '4']).ridge_extra_drop_mm == 4.
 
 
 @pytest.mark.parametrize('expected,declared', [(0., 2.), (2., 0.)])

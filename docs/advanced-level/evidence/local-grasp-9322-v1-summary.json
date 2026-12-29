@@ -1,0 +1,39 @@
+{
+  "scope": "Targeted exposed development cases; rebuilt seven-demo model; no update to historical scores",
+  "model_sha256": "8437a65b151e9adfd69d22da01d4994c4d0d5e87a1602eb85c7c054f07c528fc",
+  "seed": 9322,
+  "cases": [
+    68,
+    69,
+    70,
+    71
+  ],
+  "control": {
+    "stacked": 3,
+    "placed": 3,
+    "n": 4
+  },
+  "candidate_v1": {
+    "stacked": 3,
+    "placed": 3,
+    "n": 4
+  },
+  "same_prefix_command_cases": [
+    68,
+    69,
+    70
+  ],
+  "same_prefix_state_cases": [
+    68,
+    69,
+    70
+  ],
+  "failed_case70": {
+    "roof_peak_lift_mm": 6.2721967697143555,
+    "last_left_roof_contact_step": 698,
+    "last_right_roof_contact_step": 702,
+    "finger_self_ticks": 368
+  },
+  "candidate_source": "9059cf1",
+  "control_source": "54cf223"
+}

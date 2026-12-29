@@ -145,7 +145,7 @@ def _below(part, box, test, half):
 
 
 def validate_extra_drop(value, refine):
-    if type(value) is not float or value not in (0., 2.):
+    if type(value) is not float or value not in (0., 2., 4.):
         raise ValueError("Unknown extra ridge descent")
     if value and not refine:
         raise ValueError("Extra ridge descent requires refine")
