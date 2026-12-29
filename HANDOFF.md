@@ -2,14 +2,14 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
-**2026-12-29，臺灣時間。** 目前先驗收 Advanced 紅頂小房子的完整任務，再比較完成時間與流暢度。**要重現已發表的 96 題，請用 [#74 修正版](https://github.com/WildPig2077/physical-ai26-course-project/commit/550aaf4c9a745050f4368373f79a3f7e6aeb4061)**。若以承重完成為優先，首版仍值得保留。兩版使用相同的 VisualIL v4 權重。後續 [#75](https://github.com/WildPig2077/physical-ai26-course-project/pull/75) 和 [#77](https://github.com/WildPig2077/physical-ai26-course-project/pull/77) 的定向試驗均獨立記錄，未套用為預設控制器，也沒有重新訓練。
+**2026-12-29 21:50（臺灣）已停在本輪驗收。** [視覺補推實測](docs/advanced-level/house-tip-assist.md#完整批次實測)已回讀，效果未定。 本輪已收檔，沒有排隊中的實驗。**要重現已發表的 96 題，請用 [#74 修正版](https://github.com/WildPig2077/physical-ai26-course-project/commit/550aaf4c9a745050f4368373f79a3f7e6aeb4061)**。若以承重完成為優先，首版仍值得保留。兩版使用相同的 VisualIL v4 權重。後續 [#75](https://github.com/WildPig2077/physical-ai26-course-project/pull/75) 和 [#77](https://github.com/WildPig2077/physical-ai26-course-project/pull/77) 的定向試驗均獨立記錄，未套用為預設控制器，也沒有重新訓練。
 
 ## 接續工作
 
 | 工作 | 已確認 | 接手時先做什麼 |
 |---|---|---|
 | 選擇版本 | [三版共用的 72 題](docs/advanced-level/house-side-recovery.md#優先看承重時該選哪一版)承重分別為原版 61、首版 69、修正版 67。9321 兩次都承重的分別為 18、24、23 題，各 24 題。 | 重現主表用修正版。若要決定下一版控制器，先讓候選在相同批次對跑，確認原先能完成的題目沒有退步。首版尚無 9323 全批結果。 |
-| 扶正 | 9321 原八題都承重。修正版在第 75 題倒回，[單次補推](docs/advanced-level/house-tip-assist.md)正在整批核對。 | 第 75 題單獨執行時原控制器也能成功。先比對起步與介入前 270 步，再判讀補推的效果。 |
+| 扶正 | 9321 新一批承重 24/24，原判定 22/24。第 75 題在第 269 步已翻正，整批未觸發補推。 | 若要驗證補推，先確認未介入時確實會失敗，且兩版第 270 步以前的實際命令與物理紀錄吻合。只看成屋率無法判定補推有效。 |
 | 夾持 | [第 62 題擴大搜尋、第 70 題降爪並提前閉合](docs/advanced-level/house-bridge-search.md#換成同批四題會怎樣)後，各自的四題小批均 4/4 承重。 | 第 62 題有一步在持續閉爪前碰頂，第 70 題重現同一條成功軌跡。若要採用，應檢查起步不同時能否穩定夾持，勿把失敗回合當成成功示範。 |
 | 評估與報告 | 先看撤手後持續承重，另列含線速判定。側倒結果來自模仿學習加視覺與幾何控制，未使用 RL。 | 需分開引用主表、重跑及定向試驗。未測試的組合與正式保留集均留白。 |
 
@@ -48,6 +48,7 @@ python -I -B -S scripts/analysis/house_tip_screen.py --check docs/advanced-level
 
 | 日期（臺灣） | 完成的工作 | 證據和版本 |
 |---|---|---|
+| 12/29 | 9321 新一批承重 24/24，原判定 22/24。第 75 題在第 269 步已翻正，整批未觸發補推。 | [完整批次](docs/advanced-level/house-tip-assist.md#完整批次實測) · [第 75 題紀錄](docs/advanced-level/evidence/tip-case-75.csv) |
 | 12/29 | 9323 第 60～63 題承重 3/4 → 4/4，原判定 2/4 → 3/4。第 62 題在另一次起步也完成，第 61 題仍超速。 | [雙向複測](docs/advanced-level/house-bridge-search.md#換成同批四題會怎樣) · [八份執行紀錄](docs/advanced-level/evidence/bridge-paired-9323.csv) |
 | 12/29 | 401 筆歷史回查只有兩筆符合短推條件，對應同一個擺位和同一份物理軌跡。另有 41 筆不適用、11 筆無法判斷。 | [觸發條件與重現](docs/advanced-level/house-tip-assist.md) · [逐筆回查](docs/advanced-level/evidence/tip-assist-screen.csv) |
 | 12/29 | 9322 第 68～71 題由 3/4 增至 4/4。第 70 題與單跑軌跡相同，只計為同一個擺位。 | [兩個倒向](docs/advanced-level/house-bridge-search.md#換成同批四題會怎樣) · [八份執行紀錄](docs/advanced-level/evidence/bridge-paired-9322.csv) |
