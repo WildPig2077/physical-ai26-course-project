@@ -89,5 +89,30 @@ popd
 第 4 次失敗只保留日誌，現有 Recorder 不保存失敗示範，尚無完整物理軌跡可判因。
 
 八次是本次流程試驗的可調資料量，不是正式資料規模決議。
-下一步逐筆重播這七筆新示範，核對末段成功與實際支撐，合格後才擬合新 v4。
-尚未取得新訓練或策略評測結果，歷史 96 題主表保持原紀錄。
+七筆[完整物理重播](evidence/local-rebuild-batch08-replay.json)已完成：
+有效回合、末段成功與物理承重均為 **7/7**，各執行 775 筆保存命令。
+每筆最後 30 步均有支撐，未量到後牆接觸。
+
+## 新模型凍結與開發評測
+
+用上述七筆回讀、重播合格的新示範擬合 VisualIL v4，未混入單筆 pilot，
+也未使用評測結果訓練。這是新模型，不是歷史 55 筆資料的模型重現。
+[擬合摘要](evidence/local-rebuild-v4-training.json)記錄 NumPy 2.4.4、資料與程式雜湊。
+
+```bash
+.venv/bin/python -B scripts/advanced/house_visual_il.py \
+  --dataset outputs/advanced/local-rebuild/datasets/local/house_assembly_batch08_20261230 \
+  --version 4 --out outputs/advanced/local-rebuild/vision/v4
+```
+
+權重位於 `outputs/advanced/local-rebuild/vision/v4/model.npz`，SHA-256 為
+`8437a65b151e9adfd69d22da01d4994c4d0d5e87a1602eb85c7c054f07c528fc`。
+載入版本與七筆起步解碼皆通過有限值、775×8 命令及二值夾爪檢查。
+
+訓練內閉爪、放手的 FK 平面平均誤差分別為 1.1445、1.0873 mm。
+每個事件的誤差為 `(1000 / 7) × Σ ||預測平面位置 − 示範 FK 平面位置||₂`，
+分母是七回合，計算在解 IK 前。5,425 筆夾爪命令中不符列數為 0。
+這些量只描述擬合，不是學生自主成功率。
+
+接著以凍結模型執行原 `dev_cases.json` 的完整 20 題自主開發評測，
+保留 RGB、逐步狀態、實際命令與接觸。正式保留集未執行，歷史 96 題主表保持原紀錄。
