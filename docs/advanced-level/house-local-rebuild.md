@@ -1,0 +1,72 @@
+# 紅頂小房子｜本機重建資料與環境驗證
+
+[專案交接](../../HANDOFF.md) · [重現清單](reproducibility-checklist.md)
+
+## 目的與資料來源
+
+課程 §2.2、§6.4 要求自訂任務與可重現評估。本次從 `77dfe82` 接手，
+歷史 55 筆 LeRobot 示範、VisualIL v4 權重與原始物理封包未在本機指定位置。
+本組因此先驗證現有教師與資料錄製流程，使用新資料集名稱重新生成資料。
+新資料與新權重須另報版本，不沿用歷史主表的分母或模型雜湊。
+
+本機原始產物與分段進度保存在 `outputs/advanced/local-rebuild/PROGRESS.md`，
+該目錄由 Git 忽略。後續每段須記錄指令、成功與失敗、保存筆數及尚待驗證事項。
+
+## 2026-12-30：環境與幾何實測
+
+本機為 RTX 5070 Ti，`nvidia-smi` 回報顯存 16,303 MiB。
+WSL2 的 Torch 2.7.0+cu128 可以完成 CUDA 張量計算，但 Vulkan 列出的 Dozen
+與 llvmpipe 裝置無法供 Isaac Sim 建立 RTX 渲染器。此路徑未通過模擬驗證。
+
+改用既有 Windows 原生環境，Isaac Sim 5.1.0.0、Isaac Lab 0.54.3、
+LeIsaac 0.4.0、LeRobot 0.4.4，使用 D3D12 並關閉 multi-GPU。
+本次啟動器讀取目前工作分支的 `simulator`，保留既有 Windows 環境的依賴套件。
+
+| 本組幾何實測案例（非策略成功率） | 結果 |
+|---|---|
+| 兩物分開放在桌面 | 不符合即時堆疊判定 |
+| 置中堆疊 | 第 31 步首次連續達標，最後仍達標 |
+| 名義偏移 22 mm 的負例 | 實測末端偏移 21.969 mm，未達標 |
+
+物理步長為程式設定的 1/60 秒，使用原任務與成功條件。
+公開[幾何摘要](evidence/local-rebuild-geometry.json)可回查各量測值。
+原始 JSON 與兩張前視圖保存在 `outputs/advanced/local-rebuild/geometry-native/`。
+這只驗證幾何與成功檢查，不代表教師、學生或側倒控制器已通過。
+
+成功判定、起步、錄製順序、回讀、VisualIL 與資料隔離的六個測試檔共
+198 項通過，指令如下：
+
+```bash
+.venv/bin/python -m pytest -q \
+  tests/test_house_assembly_success.py tests/test_house_assembly_startup.py \
+  tests/test_house_recording_order.py tests/test_house_replay_data.py \
+  tests/test_house_visual_il.py tests/test_house_assembly_split_safety.py
+```
+
+## Windows 原生執行目前的 WSL 工作分支
+
+USD 的相對引用在本次 UNC 路徑下無法解析 `Bridge.usd`，造成綠橋缺少剛體。
+兩份 Bridge 資產的 SHA-256 與既有[碰撞紀錄](../entry-level/bridge-collision.md)相同。
+僅 `pushd` 還不夠：`Path.resolve()` 會將映射磁碟再轉回 UNC。
+
+[原生啟動器](../../scripts/diagnostics/run_windows_sim.py)保留映射後的資產根路徑，
+不修改 USD。先在 Windows cmd.exe 用 `pushd` 映射專案，再用既有模擬器 Python
+執行。請自行替換專案 UNC 路徑與 Python 路徑；下面為可調整的命令範例：
+
+```bat
+pushd "\\wsl.localhost\DISTRO\path\to\physical-ai26-course-project"
+set "ACCEPT_EULA=Y"
+set "OMNI_KIT_ACCEPT_EULA=YES"
+set "PRIVACY_CONSENT=Y"
+"C:\path\to\sim-env\Scripts\python.exe" scripts\diagnostics\run_windows_sim.py scripts/diagnostics/verify_house_assembly_geometry.py --headless --enable_cameras --device cuda:0 --out outputs/advanced/new-geometry/report.json "--kit_args=--/app/vulkan=false --d3d12 --/renderer/multiGpu/enabled=false"
+popd
+```
+
+映射須維持到程序結束，輸出目錄每次選新路徑。啟動器會列出 Python、來源、
+資產根路徑與依賴版本，供回查。錄製前另外明確設定 `HF_LEROBOT_HOME`。
+
+## 下一階段驗收
+
+先以一環境、一嘗試、seed 101 錄製新批次。核對實際保存筆數、雙相機、
+八維動作與時間對齊，再做切分隔離和原命令重播。通過後才擴大蒐集並擬合新 v4。
+尚未取得新訓練或策略評測結果，歷史 96 題主表保持原紀錄。
