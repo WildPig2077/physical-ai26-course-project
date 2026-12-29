@@ -54,7 +54,15 @@ flowchart TD
 
 **協作分界**　A 的整臂測試 T019 由 WildPig2077 支援。錄製鏈由 WildPig2077 整合，Rollout 由 KamiTing 整合。T021、T040 若碰到同一支錄製程式，先約好修改時段。共用 GPU 分時實測。
 
+**T019 進度**　已跑單顆綠塊同初態、同命令對照並重錄雙視角。凹槽支撐、同一回合三顆正常入盒後的接觸與支撐，以及 PR #44 合併後的整合驗收待做。[試跑報告](../toy-blocks-manipulation-contact.md) · [PR #46 已合併，T019 部分交付](https://github.com/WildPig2077/physical-ai26-course-project/pull/46)
+
+**驗收進度**　[PR #55](https://github.com/WildPig2077/physical-ai26-course-project/pull/55) 的 T007–T014 與 [PR #50](https://github.com/WildPig2077/physical-ai26-course-project/pull/50) 的 T015、T016、T039 加上 T001–T006，合計 **17/46** 項。WildPig2077 11/23、KamiTing 6/23。詳見[驗收細項](../tasks.md)及 [2026-12-28 GitHub 快照](github-status-2026-12-28.md)。
+
+**B 追蹤驗收**　T007–T014 依 [PR #44](https://github.com/WildPig2077/physical-ai26-course-project/pull/44) 及[逐次追蹤驗收](../attempt-tracking-validation.md)勾選，限已測的新建 LeRobot v3、雙環境及雙相機路徑。續錄、搬運中掉落對照與正式品質重播待驗。
+
 **目前證據**　[PR #34](https://github.com/WildPig2077/physical-ai26-course-project/pull/34) 核對的 T001–T005 已完成。T006 的 [PR #33](https://github.com/WildPig2077/physical-ai26-course-project/pull/33) 已合併，原[切分契約](../split-contract.md)已通過文件驗收。[盒位取樣](../position-sampling-proposal.md#收納盒的初始位置與途中位移)及途中恢復須另驗。正式取樣範圍及筆數留待 T032 決定。各項工作大小不同，勾選數只用來查漏。正式完成以已合併 PR 及驗收證據為準。
+
+**A 工程驗收**　[入盒判定與保存 T015](../toy-blocks-success.md)（[PR #48](https://github.com/WildPig2077/physical-ai26-course-project/pull/48)）及[共用評估程式 T039](../toy-blocks-metrics.md)（[PR #43](https://github.com/WildPig2077/physical-ai26-course-project/pull/43)）已通過。[T016 控制對齊](../engineering-diagnostics.md#t016-cross-reset)（[PR #16](https://github.com/WildPig2077/physical-ai26-course-project/pull/16)、[PR #48](https://github.com/WildPig2077/physical-ai26-course-project/pull/48)）已通過。T018 仍須驗證實牆下的起步及移動，正式蒐集待整合回歸。
 
 ## 範圍與依據
 

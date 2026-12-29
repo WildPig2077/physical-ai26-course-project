@@ -8,7 +8,7 @@
 
 | 用途 | 可用資料 | 本組如何驗收 |
 |---|---|---|
-| 官方示範與學生基準 | 依[錄製指南](../data_collection.md#L194-L212)保留 LeRobot v3。依[策略介面](../rollout.md#L127-L146)讀取前視、腕部 RGB、九維實測關節位置及任務文字，模仿七軸絕對角度目標與夾爪命令 | T024 核對實際輸入鍵和八維動作。T025 回讀重播，移除額外速度目標 |
+| 官方示範與學生基準 | 依[錄製指南](../data_collection.md#5-the-recorder-and-the-dataset)保留 LeRobot v3。依[策略介面](../rollout.md#L127-L146)讀取前視、腕部 RGB、九維實測關節位置及任務文字，模仿七軸絕對角度目標與夾爪命令 | T024 核對實際輸入鍵和八維動作。T025 回讀重播，移除額外速度目標 |
 | 本組選做的訓練期輔助監督 | 僅用已驗收、納入訓練切分的示範。可選遮罩、深度、姿態、相對位姿或抓取區域作額外預測目標 | 標籤只供計算輔助損失。策略只能使用自身從官方觀測算出的估計值。遮蔽外部標籤檔後，仍能載入模型並自主 Rollout |
 | 教師與診斷 | 教師內部狀態、額外速度命令、未驗收標籤、失敗或中止嘗試 | 保存來源及失敗證據。不得加入學生輸入、八維動作或輔助監督 |
 
@@ -46,8 +46,8 @@
 
 | 來源 | 官方預設或程式行為 | 本組 T017 要核對的實際值 |
 |---|---|---|
-| 資料集 | [`--lerobot_dataset_fps`](../../scripts/datagen/generate.py#L57) 預設 60 FPS。[Recorder](../../packages/simulator/src/simulator/utils/lerobot_recorder.py#L151-L164) 略過起始步，現行設定為[前五步](../data_collection.md#L204-L212) | 回讀資料集 FPS、每個 episode 的列號及實際保存列數。記來源控制步，不能由 FPS 推定影像更新 |
-| 物理與控制 | [模板](../../packages/simulator/src/simulator/tasks/template/single_arm_franka_cfg.py#L207) 每次控制跨一個物理步。`--step_hz` 預設 60，用於[限制執行速率](../../scripts/datagen/generate.py#L398-L399) | 記實際物理步長（s）、每控制步的物理步數及命令生效區間。用控制間隔數除以經過的模擬秒數核對 Hz。牆鐘吞吐量另報 |
+| 資料集 | [`--lerobot_dataset_fps`](https://github.com/WildPig2077/physical-ai26-course-project/blob/289cbfcf1aad006ff44b18d75b80812480017dbf/scripts/datagen/generate.py#L66) 預設 60 FPS。[Recorder](../../packages/simulator/src/simulator/utils/lerobot_recorder.py#L151-L164) 略過起始步，現行設定為[前五步](../data_collection.md#5-the-recorder-and-the-dataset) | 回讀資料集 FPS、每個 episode 的列號及實際保存列數。記來源控制步，不能由 FPS 推定影像更新 |
+| 物理與控制 | [模板](../../packages/simulator/src/simulator/tasks/template/single_arm_franka_cfg.py#L207) 每次控制跨一個物理步。`--step_hz` 預設 60，用於[限制執行速率](https://github.com/WildPig2077/physical-ai26-course-project/blob/289cbfcf1aad006ff44b18d75b80812480017dbf/scripts/datagen/generate.py#L499-L500) | 記實際物理步長（s）、每控制步的物理步數及命令生效區間。用控制間隔數除以經過的模擬秒數核對 Hz。牆鐘吞吐量另報 |
 | 前視、腕部 | [相機設定](../../packages/simulator/src/simulator/tasks/template/single_arm_franka_cfg.py#L72-L116) 各為 1/30 s | 分相機記更新步、拍攝時間（模擬 s）、影格 ID、內外參引用。各用更新間隔數除以首末拍攝時間差核對 Hz。少於兩幀記缺值 |
 
 **假設例，供 [#17](https://github.com/WildPig2077/physical-ai26-course-project/issues/17) 逐欄核對。** 同一嘗試、同一 episode，控制步從 1 起算，略過前五步後連續保存，列號從 0 起算。此例假設每控制步 1/60 s，拍攝步指該步命令執行前的觀測時點。兩台相機刻意採不同相位。F、W 分別引用各自影格的光學外參 `T_E_C`，引用鍵還包含嘗試鍵及相機名。
@@ -114,7 +114,7 @@
 
 ## 6. 物理軌跡與視覺渲染解耦
 
-**官方流程。** [錄製指南 §5](../data_collection.md#L194-L212) 的教師執行、相機更新與 LeRobot v3 寫入在同一流程完成。[Recorder](../../packages/simulator/src/simulator/utils/lerobot_recorder.py#L67-L84) 的[預設追蹤清單](../../packages/simulator/src/simulator/tasks/toy_blocks_collection/toy_blocks_collection_env_cfg.py#L163-L164)只含三顆積木，位置欄保留步後 Root XYZ，舊資料缺少的旋轉與接觸不能由這三個數值還原。
+**官方流程。** [錄製指南 §5](../data_collection.md#5-the-recorder-and-the-dataset) 的教師執行、相機更新與 LeRobot v3 寫入在同一流程完成。[Recorder](../../packages/simulator/src/simulator/utils/lerobot_recorder.py#L67-L84) 的[預設追蹤清單](../../packages/simulator/src/simulator/tasks/toy_blocks_collection/toy_blocks_collection_env_cfg.py#L163-L164)只含三顆積木，位置欄保留步後 Root XYZ，舊資料缺少的旋轉與接觸不能由這三個數值還原。
 
 **本組選做實驗。** [#38](https://github.com/WildPig2077/physical-ai26-course-project/issues/38) 先用小批示範驗證能否一次記錄軌跡，再分批還原指定時刻的場景。WildPig2077 整合錄製與離線生成，KamiTing 核對時序、投影與資料回讀。沿用第 3 節的座標、單位與事件定義。
 

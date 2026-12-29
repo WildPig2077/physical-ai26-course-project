@@ -1,0 +1,38 @@
+{
+  "files": {
+    "meta/info.json": "035a344ed2508decbfe4ce9aa9afc32031a36da48335293af1614219732a5531",
+    "meta/episodes/chunk-000/file-000.parquet": "3dce54eae0b463222c675486e580cb684a8c6fa1c7c6512091099929bc040f98",
+    "data/chunk-000/file-000.parquet": "b588629f979149fce43857d3286298a02cd82e34cfb99d5fff8acb4f6ffd5793",
+    "data/chunk-000/file-001.parquet": "4b4b9bd857f9bddeaaf5da65b1a3252181c64032b389bfecc4f273f5e893263f",
+    "data/chunk-000/file-002.parquet": "215fa25f2cbb80fce00d095f85c790728bab299d7dfa88dcbea0530c542dcd59",
+    "data/chunk-000/file-003.parquet": "9da2b084237cb6ad491a29cb7836a39758f435e257f9ee2ca8996995e489ece1",
+    "data/chunk-000/file-004.parquet": "41cb33da5863902063ed927ea1e191987b24d0e9d346fd499af96307451de54a",
+    "data/chunk-000/file-005.parquet": "a79224941f90619b5386f87ca05475df3e488114450b89d3f4fb656accba98ee",
+    "data/chunk-000/file-006.parquet": "cfc92156a67be9b855b57c294b9a9b2e0d3ae7d28e20d3149d61c217f1e07719",
+    "data/chunk-000/file-007.parquet": "e4dc525f1f5763c492f12928bb702b5b78cea5a999ff3a845093dffa34a7c19f",
+    "data/chunk-000/file-008.parquet": "b39b08063cac82a0100add811a2b28d81f3040f1dca063169ea49e8fad01b0f6",
+    "data/chunk-000/file-009.parquet": "d76c5c8885549933422ce66e189a38e4e4d245c424a5c0c9e295d6d73e05924b",
+    "videos/observation.images.front/chunk-000/file-000.mp4": "037c3a5ec3b5726e61e73dd5d07e55436030f600e2781512d21077e507f3115c",
+    "videos/observation.images.front/chunk-000/file-001.mp4": "a49176545268ce6500b6e884c1f28438553566b20c4482dab399331fd10ba4ac",
+    "videos/observation.images.front/chunk-000/file-002.mp4": "c89fc1294071889245520292cfad9a35db0763146bf7c903b5ffa6a04daa528e",
+    "videos/observation.images.front/chunk-000/file-003.mp4": "ba398c3b34038787a5d064f897b08e03dd3fbb5a07d002ccf20fea8ddc3fe449",
+    "videos/observation.images.front/chunk-000/file-004.mp4": "6fc475a8358a24d171c9c91c330b2cacacf376141077c80f3dd64deacbc101ba",
+    "videos/observation.images.front/chunk-000/file-005.mp4": "32ce9f71227ba2cb72ccc3f23b0c7caaeddbabc8283bbf15c3b32a5b74469a18",
+    "videos/observation.images.front/chunk-000/file-006.mp4": "ace4126a36fc30ed0fcee33118e711750fe953105f8d5b29f29907c90597a3db",
+    "videos/observation.images.front/chunk-000/file-007.mp4": "be5ffff9d380c7d19f9fc427ad652052c56f1fc8abe6c58f407c35374cd1ea02",
+    "videos/observation.images.front/chunk-000/file-008.mp4": "454e532669245719233b1413316d28e24960898a711996d70c82b2c49a7b3563",
+    "videos/observation.images.front/chunk-000/file-009.mp4": "64ebb70541288e4ea3d703ef1c62a29599aec67d6ebbe077d7f19681e752cac5"
+  },
+  "action_hashes": [
+    "17f3600e80eb1a7ccf63baf861e835d2dd79dc4c66f6e46d64193cc1305af12d",
+    "c0cb850b84862eb62ede4b82a5adf815e346bddd5a16a3668e40e36305003ca5",
+    "4c9262b7f5bea2b536926c6070a4d6fef628aac021782f9f2ccf979465f49156",
+    "0ee714267b9e982c06a7c48da54a4dfbbcdbcd94aec77d2911cf5756e0b41b5f",
+    "a947ef21130034f8c6f0195559296bc53787327d56308821aa3bbdfe934b4b78",
+    "648af8ccb98005fcb909dd6399a4c635ef32d37ccea4dff05c1c5d7b8dff983f",
+    "9709db9cc91a3b22adbb037f39ed15321098bac93406ed280bffa7ed9a9adb93",
+    "bc0382a103bbc240d7f9b82576ddc833c70ef546adcaf5db7278982f31332735",
+    "36624bd6da49b3f2f4631dbab2f0497adbe65f7707cc43e8e47cf212c9173b4d",
+    "072fdde08a0ce4e6fdfb49462b091c77ec6f483f3651664933ee8d57aba57fd7"
+  ]
+}

@@ -17,29 +17,33 @@ A–H 管理交付，原 T001–T046 各歸一處，方便查找程式路徑和�
 
 **預設勾選與證據**　T001–T002 [PR #27 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/27)，T003 [PR #31 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/31)，T004 [PR #32 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/32)，T005 [PR #30 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/30)。T006 [PR #33 原切分契約已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/33)。T006 勾選限原有切分文件。新增[盒位對照](position-sampling-proposal.md#收納盒的初始位置與途中位移)與途中恢復須另驗，未放行 T035。
 
+**A 工程驗收（[PR #50](https://github.com/WildPig2077/physical-ai26-course-project/pull/50)）**　T015 依 [PR #12](https://github.com/WildPig2077/physical-ai26-course-project/pull/12)、[PR #44](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)、[PR #48](https://github.com/WildPig2077/physical-ai26-course-project/pull/48) 與[整合版保存對帳](toy-blocks-success.md)通過。T039 依 [PR #43](https://github.com/WildPig2077/physical-ai26-course-project/pull/43) 與[共用指標測試](toy-blocks-metrics.md)通過。T016 依 [PR #16](https://github.com/WildPig2077/physical-ai26-course-project/pull/16)、[PR #48](https://github.com/WildPig2077/physical-ai26-course-project/pull/48) 與[跨回合複測](engineering-diagnostics.md#t016-cross-reset)通過控制對齊驗收。後牆接觸與起步穩定性由 T018 續驗。
+
+**B 追蹤驗收（[PR #55](https://github.com/WildPig2077/physical-ai26-course-project/pull/55)）**　T007–T014 依 [PR #44](https://github.com/WildPig2077/physical-ai26-course-project/pull/44) 及[逐次追蹤驗收](attempt-tracking-validation.md)勾選，限已測的新建 LeRobot v3、雙環境、雙相機路徑。續錄、搬運中掉落對照及正式品質重播仍待驗。
+
 路徑相對儲存庫根目錄，尚不存在的檔案是預定交付位置。原始紀錄依 T003 存放在本機，資料、權重及大型軌跡不提交。課程評分依[原始評測](../../eval/toy_blocks_collection_eval.py)，本組另依[實驗規格](experiment-protocol.md)核對未見位置與操作表現。
 
 ## A 工程環境與對齊
 
 **KamiTing T001–T002、T005、T015–T018、T020–T022、T039–T040 · WildPig2077 T019**
 
-T014 後驗 T015–T019。WildPig2077 提供 T019，KamiTing 彙整、修正與回歸。T039 可用合成資料先試算，T014 和 T039 完成再接 T040。
+T014 後驗 T015–T019。WildPig2077 提供 T019，KamiTing 彙整、修正與回歸。T039 已通過離線驗算，T014 和 T039 完成再接 T040。
 
 - [x] T001 依 `AGENTS.md`、`docs/getting_started.md`、`pyproject.toml` 與 `requirements-sim.txt` 核對本機一般／模擬環境的 Python、LeRobot、Isaac Sim、Isaac Lab 與 GPU 可用性，把已確認版本和無法執行項目寫入 `docs/entry-level/execution-readiness.md`。
 - [x] T002 核對 PR #12、#15、#16、#20、#24 的採用 commit、變更檔案與目前分支差異，在 `docs/entry-level/integration-matrix.md` 列出可獨立整合項、衝突、未採用項及對應回歸指令；保留官方 eval 與原資產，合併操作另依協作規則處理。
 - [x] T005 在 `docs/entry-level/validation-matrix.md` 列出各故事的固定初值、命令及必跑場景，明訂診斷資料與正式資料的隔離、官方與自主條件的區分；將重播容差、物理採用、模型、資料量及量測算法列入有負責人和依據的決策表，未決項明列禁止擴大量產的條件。
 
-- [ ] T015 [P] [US2] 在 `docs/entry-level/toy-blocks-success.md` 複查 PR #12 的旋轉、邊界、單顆出界與小批保存，執行採用版本的 `tests/test_toy_blocks_success.py` 並與原始 `eval/toy_blocks_collection_eval.py` 比對；若該測試尚不存在先依 T002 記錄整合缺口，禁止宣告通過。
-- [ ] T016 [P] [US2] 在 `scripts/diagnostics/toy_blocks_control_alignment.py` 建立固定八維命令對照，讀回兩端初始化、第一動作、抓取和 reset 後的有效阻尼／剛性／力矩與速度限制；原版覆寫與共用設定分開記錄，不用模型或 IK 差異代替控制比較。
+- [x] T015 [P] [US2] 在 `docs/entry-level/toy-blocks-success.md` 複查 PR #12 的旋轉、邊界、單顆出界與小批保存，執行採用版本的 `tests/test_toy_blocks_success.py` 並與原始 `eval/toy_blocks_collection_eval.py` 比對；若該測試尚不存在先依 T002 記錄整合缺口，禁止宣告通過。
+- [x] T016 [P] [US2] 在 `scripts/diagnostics/toy_blocks_control_alignment.py` 建立固定八維命令對照，讀回兩端初始化、第一動作、抓取和 reset 後的有效阻尼／剛性／力矩與速度限制；原版覆寫與共用設定分開記錄，不用模型或 IK 差異代替控制比較。
 - [ ] T017 [P] [US2] 在 `scripts/diagnostics/toy_blocks_observation_timing.py` 以移動、停住、閉爪、開爪的固定命令記雙相機更新步號、步進前九維狀態、八維動作和步進後姿態；保留兩端原 reset 行為，換前後回合物件位置查殘影，避免以靜止同圖推定無新幀。保留各相機拍攝步與當下外參，供 #35 投影核對。
 - [ ] T018 [P] [US2] 在 `scripts/diagnostics/toy_blocks_reset_contact.py` 固定機座、實體牆與控制設定，只調初始關節角度，重複比較原版／候選的全連桿穿透、接觸、首步角度／速度及穩定性，記錄相同物件條件下雙相機首幀；不得透過移除實體牆作為正式修正。
-- [ ] T019 [P] [US2] 在 `scripts/diagnostics/toy_blocks_manipulation_contact.py` 以原版和 PR #15 獨立任務做對照，讀回碰撞幾何、質量、質心、慣性與接觸材質，保存實際指尖抓取、滑落、整臂搬運、釋放和盒內堆疊證據；不把夾具結果外推為整臂成功率。
+- [ ] T019 [P] [US2] 在 `scripts/diagnostics/toy_blocks_manipulation_contact.py` 以原版和 PR #15 獨立任務做對照，讀回碰撞幾何、質量、質心、慣性與接觸材質，保存實際指尖抓取、滑落、整臂搬運、釋放和三顆正常入盒後的實際接觸與支撐證據；不把夾具結果外推為整臂成功率。單顆綠塊已完成試跑，三顆正常入盒後的接觸與支撐，以及 PR #44 合併後的整合驗收待做。[試跑報告](toy-blocks-manipulation-contact.md) · [PR #46 已合併，T019 部分交付](https://github.com/WildPig2077/physical-ai26-course-project/pull/46)
 
 - [ ] T020 [US2] 執行 T016–T019，把有效參數、雙視角逐步對照、首次分歧與 reset 差異寫入 `docs/entry-level/engineering-diagnostics.md`，原始證據依 T003 按批次保存，在 `outputs/entry-level/us2/` 彙整摘要與批次索引；將候選物理／姿態是否採用、未決項和正式批次 gate 回填 T005。
 - [ ] T021 [US2] 只對 T020 可重現且已定位的差異，在 `packages/simulator/src/simulator/datagen/state_machine/toy_blocks_collection.py`、`packages/simulator/src/simulator/utils/lerobot_recorder.py`、`scripts/rollout.py` 或獨立任務設定實作最小修正；於 `docs/entry-level/engineering-diagnostics.md` 逐項列修改路徑，無需修正者記錄理由，保留官方 eval 和原資產。
 - [ ] T022 [US2] 依 T005 重跑受 T021 影響的固定命令、首幀、控制與接觸場景，並執行 `tests/test_episode_buffers.py`、`tests/test_rollout_wiring.py` 及採用 PR 的相關既有檢查，在 `docs/entry-level/engineering-diagnostics.md` 記錄結果；只對已驗證版本放行正式蒐集。
 
-- [ ] T039 [P] [US5] 新增 `scripts/analysis/toy_blocks_metrics.py`，以 US1 契約計算 S/(S+F) 並另列官方 S/R、中止與缺失；由 reset 至首次達標算模擬時間；以 `case_id + repeat_id` 和實際條件核對配對，時間／流暢度只比較雙方都成功且有量測者，零分母與不足樣本填 N/A。
+- [x] T039 [P] [US5] 新增 `scripts/analysis/toy_blocks_metrics.py`，以 US1 契約計算 S/(S+F) 並另列官方 S/R、中止與缺失；由 reset 至首次達標算模擬時間；以 `case_id + repeat_id` 和實際條件核對配對，時間／流暢度只比較雙方都成功且有量測者，零分母與不足樣本填 N/A。
 - [ ] T040 [US5] 在 `packages/simulator/src/simulator/utils/rollout_log.py` 與 `scripts/rollout.py` 增補相容的資料集外情境鍵、開始／首次達標／結束步及獨立軌跡連結；教師端在 `scripts/datagen/generate.py` 使用同一時鐘語意，保留既有日誌讀取相容性，不把分析真值送入策略。
 
 ## B 資料蒐集系統
@@ -52,15 +56,15 @@ T014 後驗 T015–T019。WildPig2077 提供 T019，KamiTing 彙整、修正與�
 - [x] T004 在 `docs/entry-level/attempt-record-contract.md` 定義資料集外的 batch、attempt、trajectory 格式：以 `run_id + round_id + env_id` 唯一識別、以 `case_id + repeat_id` 配對；分列成功／有效失敗／中止／未執行、判成功／寫入／採用、空值與原因，座標用環境局部 m、時間用模擬步號，限制同一寫入索引只對回一次嘗試。
 - [x] T006 在 `docs/entry-level/split-contract.md` 定義 case 的三顆實際初始姿態、光照、指令與物理版本，區分訓練／開發／保留用途、逐顆格與聯合排列；規定凍結情境清單及其雜湊，禁止依保留測試結果選模或補採，具體區間與筆數留到 T032 依小批證據決定。
 
-- [ ] T007 [US1] 新增 `packages/simulator/src/simulator/utils/attempt_log.py`，依 T004 實作嘗試建立、結束、匯出結果與採用狀態紀錄，保證識別碼唯一、重複結束可辨識、例外留可追查的未完成狀態，且匯入模組不依賴 Isaac Sim。
-- [ ] T008 [US1] 在 `scripts/datagen/generate.py` 的 reset／開始／結束／停止生命週期接入 T007，記錄局部 reset XY、批次版本、結束來源與階段；任一環境掉落引起的共用停止須逐環境區分自身失敗和牽連中斷，不推測未發生的結果。
-- [ ] T009 [US1] 在 `packages/simulator/src/simulator/utils/lerobot_recorder.py` 接入首筆有效影格位置、有效影格數及匯出事件，記錄略過前五步後的實際起點，保留官方 LeRobot v3 特徵和學生輸入定義。
-- [ ] T010 [US1] 在 `packages/simulator/src/simulator/utils/episode_buffers.py` 提供可由 Recorder 取得的實際成功寫入索引／匯出結果，區分無影格、discard、寫入失敗與成功；索引只在實際保存成功後關聯，不以嘗試序號代替資料索引。
-- [ ] T011 [US1] 串接 `scripts/datagen/generate.py` 與 `packages/simulator/src/simulator/utils/lerobot_recorder.py` 的最後一輪、手動停止、例外與 finalize 路徑；保留未完成嘗試原因，禁止為補數量而把未完成回合標成功或接到下一次 reset。
-- [ ] T012 [US1] 新增 `scripts/analysis/summarize_attempts.py`，依 T004 從紀錄與資料集索引產生嘗試／判成功／寫入／採用四類數量與差額、重複鍵、缺失來源及各環境摘要；發現不一致時輸出可定位的鍵和非零退出碼。
+- [x] T007 [US1] 新增 `packages/simulator/src/simulator/utils/attempt_log.py`，依 T004 實作嘗試建立、結束、匯出結果與採用狀態紀錄，保證識別碼唯一、重複結束可辨識、例外留可追查的未完成狀態，且匯入模組不依賴 Isaac Sim。 [PR #44 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)
+- [x] T008 [US1] 在 `scripts/datagen/generate.py` 的 reset／開始／結束／停止生命週期接入 T007，記錄局部 reset XY、批次版本、結束來源與階段；任一環境掉落引起的共用停止須逐環境區分自身失敗和牽連中斷，不推測未發生的結果。 [PR #44 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)
+- [x] T009 [US1] 在 `packages/simulator/src/simulator/utils/lerobot_recorder.py` 接入首筆有效影格位置、有效影格數及匯出事件，記錄略過前五步後的實際起點，保留官方 LeRobot v3 特徵和學生輸入定義。 [PR #44 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)
+- [x] T010 [US1] 在 `packages/simulator/src/simulator/utils/episode_buffers.py` 提供可由 Recorder 取得的實際成功寫入索引／匯出結果，區分無影格、discard、寫入失敗與成功；索引只在實際保存成功後關聯，不以嘗試序號代替資料索引。 [PR #44 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)
+- [x] T011 [US1] 串接 `scripts/datagen/generate.py` 與 `packages/simulator/src/simulator/utils/lerobot_recorder.py` 的最後一輪、手動停止、例外與 finalize 路徑；保留未完成嘗試原因，禁止為補數量而把未完成回合標成功或接到下一次 reset。 [PR #44 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)
+- [x] T012 [US1] 新增 `scripts/analysis/summarize_attempts.py`，依 T004 從紀錄與資料集索引產生嘗試／判成功／寫入／採用四類數量與差額、重複鍵、缺失來源及各環境摘要；發現不一致時輸出可定位的鍵和非零退出碼。 [PR #44 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)
 
-- [ ] T013 [US1] 依 `docs/entry-level/validation-matrix.md` 執行兩環境一成一敗、交換成功者、受牽連中斷、無影格、末輪、停止與寫入失敗驗收，回讀雙視角與首末列，將逐次預期／實際結果寫入 `docs/entry-level/attempt-tracking-validation.md`，原始證據依 T003 按批次保存，在 `outputs/entry-level/us1/` 彙整摘要與批次索引。
-- [ ] T014 [US1] 在 `docs/data_collection.md` 補上追蹤開關、實際 CLI、恢復與分析命令、失敗分類和資料索引反查範例，引用 T013 證據並明列已驗證的 Recorder／環境數模式及尚未支援的情況。
+- [x] T013 [US1] 依 `docs/entry-level/validation-matrix.md` 執行兩環境一成一敗、交換成功者、受牽連中斷、無影格、末輪、停止與寫入失敗驗收，回讀雙視角與首末列，將逐次預期／實際結果寫入 `docs/entry-level/attempt-tracking-validation.md`，原始證據依 T003 按批次保存，在 `outputs/entry-level/us1/` 彙整摘要與批次索引。 [PR #44 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)
+- [x] T014 [US1] 在 `docs/data_collection.md` 補上追蹤開關、實際 CLI、恢復與分析命令、失敗分類和資料索引反查範例，引用 T013 證據並明列已驗證的 Recorder／環境數模式及尚未支援的情況。 [PR #44 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)
 
 ## C 教師最佳化
 

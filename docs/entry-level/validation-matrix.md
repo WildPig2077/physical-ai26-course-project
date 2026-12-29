@@ -42,13 +42,13 @@
 
 ## 2. US1 每次示範嘗試可追溯（T007 至 T014）
 
-**每次嘗試最後去了哪裡？** 依作業 §5.4，以[錄製腳本](../../scripts/datagen/generate.py)的 `--record --use_lerobot_recorder` 輸出 LeRobot v3。每輪（含末輪）在 `env.reset()` 的 pre-reset 階段匯出結尾判成功的回合。[紀錄器](../../packages/simulator/src/simulator/utils/lerobot_recorder.py#L167-L190)的 `finalize()` 丟棄未經重設的緩衝並關閉寫入器。
+**每次嘗試最後去了哪裡？** 依作業 §5.4，以[錄製腳本](../../scripts/datagen/generate.py)的 `--record --use_lerobot_recorder` 輸出 LeRobot v3。每輪（含末輪）在 `env.reset()` 的 pre-reset 階段匯出結尾判成功的回合。[紀錄器](https://github.com/WildPig2077/physical-ai26-course-project/blob/289cbfcf1aad006ff44b18d75b80812480017dbf/packages/simulator/src/simulator/utils/lerobot_recorder.py#L231-L235)的 `finalize()` 丟棄未經重設的緩衝並關閉寫入器。
 
 T004 以 `run_id + round_id + env_id` 識別每次嘗試。版本內每個寫入索引只對回一次嘗試，未寫入填 `N/A` 和原因。未啟動不計嘗試，零影格另標，續錄只計新增。T013 驗收結尾成功判定與寫入，不等 T040 或 T041。
 
 **本組必跑範圍**　新資料集的小批試錄必跑第 1–5 組。第 6–9 組在隔離副本模擬故障，檢查異常後能否還原每筆去向，無須每批重做。小批通過可繼續試錄，T013 完整驗收仍須九組全過。
 
-**結尾判定與中止原因分開記。** 本組逐環境核對 [`success_mask()`](../../scripts/datagen/generate.py#L219-L229)。正常回傳時記 `True`（達標）或 `False`（未達標）。[中止前未執行判定](../../scripts/datagen/generate.py#L349-L414)記 `N/A`，判定拋錯記 `Unknown`，保留例外證據。結尾判成功筆數只計 `True`，未知筆數另列。受牽連中止者即使判定為 `False`，仍保留中止原因。
+**結尾判定與中止原因分開記。** 本組逐環境核對 [`success_mask()`](https://github.com/WildPig2077/physical-ai26-course-project/blob/289cbfcf1aad006ff44b18d75b80812480017dbf/scripts/datagen/generate.py#L268-L284)。正常回傳時記 `True`（達標）或 `False`（未達標）。[中止前未執行判定](https://github.com/WildPig2077/physical-ai26-course-project/blob/289cbfcf1aad006ff44b18d75b80812480017dbf/scripts/datagen/generate.py#L502-L521)記 `N/A`，判定拋錯記 `Unknown`，保留例外證據。結尾判成功筆數只計 `True`，未知筆數另列。受牽連中止者即使判定為 `False`，仍保留中止原因。
 
 | T013 本組固定測例（環境數 × 輪數） | 預期筆數（嘗試／結尾判成功／實際寫入／採用） | 差額原因與回查重點 |
 |---|---|---|
@@ -60,14 +60,14 @@ T004 以 `run_id + round_id + env_id` 識別每次嘗試。版本內每個寫入
 | 6. 首輪僅 env0 成功，第二輪判定前拋錯（預定 2×3） | 4／1／1／1 | 首輪一筆失敗、一筆寫入，第二輪兩筆中止（`N/A`），第三輪未執行。回讀首輪並留錯誤與退出碼 |
 | 7. 兩筆成功，env0 寫盤前拋錯（2×1） | 2／2／0／0 | env0 寫入失敗，env1 匯出受牽連。兩筆皆無索引，保留成功判定 |
 | 8. 兩筆成功，env0 無影格，env1 品質不合格（2×1） | 2／2／1／0 | env0 的 [`save()`](../../packages/simulator/src/simulator/utils/episode_buffers.py) 回傳 `False`。env1 已寫入但不採用，保留索引及排除原因 |
-| 9. [結尾判定拋例外](../../scripts/datagen/generate.py#L219-L223)，程式以全 `False` 代替（2×1） | 2／0（未知 2）／0／0 | 兩筆均記 `Unknown`，不算操作失敗。留異常紀錄及已可靠觀測的首次達標結果 |
+| 9. [結尾判定拋例外](https://github.com/WildPig2077/physical-ai26-course-project/blob/289cbfcf1aad006ff44b18d75b80812480017dbf/scripts/datagen/generate.py#L268-L274)，程式以全 `False` 代替（2×1） | 2／0（未知 2）／0／0 | 兩筆均記 `Unknown`，不算操作失敗。留異常紀錄及已可靠觀測的首次達標結果 |
 
 逐筆查明未判成功、判成功但未寫入、已寫入但未採用的原因。判定未知另列。表中採用數使用隔離副本的預設首次達標步及品質標籤驗證。未加獨立達標證據的錄製紀錄，九組合計採用數為 0。第 2 組使用預設「掉落前未達標」證據查自身失敗與受牽連中止，原始掉落紀錄保留待驗結果。每次嘗試記 `reset` 與首筆有效影格的環境局部 XY（m，缺值附原因），只對已寫入者回讀雙視角及首末列。T012 須能定位副本中的重複主鍵與漏對索引，並以非零碼退出。
 
-**續錄驗收（本組條件測例，待驗證）**　[錄製腳本](../../scripts/datagen/generate.py#L323-L335)用[已寫入筆數](../../packages/simulator/src/simulator/utils/lerobot_recorder.py#L146-L149)決定續錄起點，無法據此還原先前失敗的嘗試。只用新資料集可暫不測。正式採用 `--resume` 前須以擬用的 Recorder 版本與環境數驗過。
+**續錄驗收（本組條件測例，待驗證）**　[錄製腳本](https://github.com/WildPig2077/physical-ai26-course-project/blob/289cbfcf1aad006ff44b18d75b80812480017dbf/scripts/datagen/generate.py#L383-L394)用[已寫入筆數](../../packages/simulator/src/simulator/utils/lerobot_recorder.py#L146-L149)決定續錄起點，無法據此還原先前失敗的嘗試。只用新資料集可暫不測。正式採用 `--resume` 前須以擬用的 Recorder 版本與環境數驗過。
 
 1. 以 `--num_envs 2 --num_demos 4` 完成第 1 組並關閉資料集。保留四筆嘗試紀錄，回讀舊索引 0、1。
-2. 用新 `run_id` 對同一資料集保留上述參數並加 `--resume`。預期[再跑一輪](../../scripts/datagen/generate.py#L267-L274)，安排一成一敗。新批只計 **2／1／1／1**，累計六次嘗試。
+2. 用新 `run_id` 對同一資料集保留上述參數並加 `--resume`。預期[再跑一輪](https://github.com/WildPig2077/physical-ai26-course-project/blob/289cbfcf1aad006ff44b18d75b80812480017dbf/scripts/datagen/generate.py#L322-L329)，安排一成一敗。新批只計 **2／1／1／1**，累計六次嘗試。
 3. 重開後核對舊索引、原嘗試對應、影格數與首末列不變，總寫入數由 2 變 3。只有新成功者對應索引 2。新失敗者的結尾判定為 `False`，寫入索引填 `N/A` 並附原因。
 
 **未通過**包括數量不符、串接及誤把判定異常當失敗。寫盤中途或完成後才拋錯，回讀前列**證據不足**。在 `outputs/entry-level/us1/` 彙整各測例的批次索引，於 `attempt-tracking-validation.md` 列出已測與待驗證模式。
@@ -88,9 +88,17 @@ T018 保留實牆，分開驗證重設與移動。**J2 = −45° 是官方基準
 |---|---|---|---|---|
 | #2 入盒 T015 | [六面邊界測試](../../tests/test_toy_blocks_success.py)逐顆測內、外、壓線及盒體旋轉、平移、傾斜，另做小批實錄 | 結尾判定、自主任務、公開原檔逐例相同，壓線為 `False` | 同一姿態判定分歧 | 缺邊界案例或實錄寫入對帳 |
 | #6 阻尼 T016 | [測台](../../scripts/diagnostics/toy_blocks_damping.py)跑 `step_test`、`wave`、`pick(60)`。全場分空載及帶物，比較[舊覆寫與共用設定](damping-replay.md) | 共用設定下兩端阻尼、剛性、力矩上限及速度上限一致，軌跡差在容差內 | 生效值不同或軌跡超差 | 初始化、首動作、抓取或 `reset` 後缺讀值。空載碰物則排除該次並重測 |
-| #17 雙相機 T017 | 保留兩端原 `reset`，移動→停住→閉爪→開爪，跨回合換位。記步前狀態、動作、步後姿態與取幀步號 | 同一相機在錄製與 Rollout 兩端時序一致，首幀反映換位 | 兩端步序分歧或跨回合殘影 | 無可靠時間戳、更新序號等證據。靜止同圖不足以判定 |
+| #17 雙相機 T017 | 保留兩端原 reset 作基準，另測候選配置。固定命令移動、停住、閉爪、開爪，跨回合換位 | 拍攝步、步前觀測、命令及保存列對齊。首幀反映新擺位，無可辨識的舊物件輪廓，定位與動作判讀符合下列條件 | 舊幀、錯配、可重現的舊輪廓，或歷程造成誤檢、漏檢、定位超差或動作判讀錯步 | 缺可靠更新紀錄、拍攝外參、同歷程對照或解碼回讀。遮擋、壓縮或偵測誤差無法區分時重測 |
 | #19 後牆 T018 | 重設時查各連桿穿透、首步及整段穩定性、雙相機首幀。移動時逐步查對牆接觸 | 刻意觸牆可辨識首次接觸步號、連桿名稱及對牆法向力。候選起點無穿透，全程無碰牆，重設觀察窗內各軸角度偏差與角速度的絕對值均在容差內 | 候選起點穿透、任一步碰牆或重設觀察窗內任一軸超差 | 缺逐步角度或速度，或只看兩端姿態、全臂總淨力而無法識別接觸對 |
-| #3 橋形碰撞 T019 | [測台](../../scripts/diagnostics/bridge_contact.py)跑 `through`、`void`、`center`、`spine`。原版與八段版以相同命令實抓，查滑落、搬運、釋放與三顆堆疊 | 開口可穿越，實際指尖與堆疊的支撐位置符合幾何 | 出現虛假支撐或空隙受阻，即使成功率提高也淘汰 | 沒夾起時，後段未驗證，另補測。不能僅憑抓取失敗歸因於物理模型 |
+| #3 橋形碰撞 T019 | [測台](../../scripts/diagnostics/bridge_contact.py)跑 `through`、`void`、`center`、`spine`。原版與八段版以相同命令實抓，查滑落、搬運、釋放與三顆正常入盒後的接觸與支撐 | 開口可穿越，實際指尖、盒底、盒壁及其他積木的接觸與支撐位置符合可見幾何 | 出現虛假支撐或空隙受阻，即使成功率提高也淘汰 | 沒夾起時，後段未驗證，另補測。不能僅憑抓取失敗歸因於物理模型。[單顆綠塊試跑](toy-blocks-manipulation-contact.md)已保存兩版證據，三顆正常入盒後的接觸與支撐，以及 PR #44 合併後的整合驗收待做。[PR #46 待審](https://github.com/WildPig2077/physical-ai26-course-project/pull/46) |
+
+**T019 本組檢查方式。** 同一回合正常完成三顆入盒，檢查放手後各顆與盒底、盒壁及其他積木實際發生的接觸與支撐，不另設計堆疊動作。若三顆各自落在盒底，記錄未發生積木間接觸即可。凹槽等關鍵情境先對照[既有測台證據](bridge-collision.md)，仍有缺口再以固定擺位補測。接觸對與非零法向力分開記錄，不能僅由接觸對推定穩定夾持。
+
+**T017 跨回合殘影。** [官方錄製流程](https://github.com/WildPig2077/physical-ai26-course-project/blob/3aa7b9ebb6affdefb9faf2a10d2a9df338c82a76/docs/data_collection.md#L244-L251)在重設後略過前 5 個物理步。候選配置在同一物理狀態額外重繪，從第 1 步取像。兩種操作分開記錄。[雙端實測與已知限制](engineering-diagnostics.md#t017-fxaa)供本組選擇配置，公開評測維持原版。
+
+1. **對時。** 固定初態、照明與命令，保留相機更新序號或時間戳、拍攝外參、步前九維關節狀態、八維命令及步後姿態。逐步對照錄製原圖、保存列與解碼影格、Rollout 觀測。靜止同圖無法證明相機已更新。
+2. **換位。** 只改上一回合的積木擺位 A、B，交錯順序重複，下一回合重設到相同起點。依新相機外參投影舊位置，檢查首幀與前 10 幀的局部差圖、舊物件輪廓、當前物件辨識和 GT 投影。保留相同歷程的重複差，避免只憑全圖平均值或單一顏色門檻判定。
+3. **判讀。** 可重現的舊物件輪廓即未通過。若僅有微弱明暗差，須確認無誤檢、漏檢、定位超差或開合爪判讀錯步，才可列為已知限制。分列各視角原圖及解碼結果、樣本數、同歷程與跨歷程定位差。依解析度、量測方法與下游需求，在正式回歸前訂明定位容差。若差異超過重複波動且來源不明，或容差尚未訂明，保留待驗。
 
 [橋形碰撞](bridge-collision.md)須讀回碰撞幾何、質量、材質、質心、慣性及接觸偏移。若多項同時改變，只能判斷整體資產差異。
 
@@ -102,13 +110,27 @@ T018 保留實牆，分開驗證重設與移動。**J2 = −45° 是官方基準
 | 關節軌跡偏移。留實測角度、速度、八維命令及生效控制參數 | 重設後首步即偏移先查 T018 初態、命令與接觸，再查 T016 控制參數 | `step_test`、`wave`、`pick(60)` 與全場空載、帶物重播 |
 | 影像先分歧。留雙視角影格、相機更新序號或時間戳、觀測與寫檔步號 | T017 對齊相機更新、取幀及步前後狀態。若只有寫入的影格不同，回查 T009 | 移動、停住、閉爪、開爪及跨回合換位後首幀 |
 | 重設不穩或途中碰牆。留初角、逐步角度與速度、命令、穿透量、接觸對與法向力 | T018 分開查起點穿透與移動碰牆。無接觸仍超差時回查 T016，查明並重測通過前暫停採用 | 官方與候選重設後固定目標觀察、雙相機首幀、刻意觸牆、兩端靜止與完整掃掠 |
-| 橋形接觸異常。留資產讀值、接觸對、接觸位置及同步影格 | T019 比對開口、指尖與支撐位置，區分幾何受阻和抓取未成 | 四種測台案例、兩版同命令抓放、搬運與堆疊。未觀測段另補測 |
+| 橋形接觸異常。留資產讀值、接觸對、接觸位置及同步影格 | T019 比對開口、指尖與支撐位置，區分幾何受阻和抓取未成 | 四種測台案例、兩版同命令抓放、搬運與三顆正常入盒後的接觸與支撐。未觀測段另補測 |
 
 T020 在 `outputs/entry-level/us2/` 彙整首個分歧步與批次索引，回填決策表。T021 只修可重現且已定位的問題。T022 依[整合矩陣](integration-matrix.md)重跑受影響場景、[寫入](../../tests/test_episode_buffers.py)與 [Rollout](../../tests/test_rollout_wiring.py) 回歸。五項及回歸皆通過才放行工程版本。
 
+### T020 本組候選決策（待確認）
+
+[實測、首次分歧與決策依據](engineering-diagnostics.md#t020-工程決策草稿) · [證據包](https://github.com/WildPig2077/physical-ai26-course-project/releases/download/t020-evidence-3aa7b9e/T020-evidence-3aa7b9e.zip)
+
+| 項目 | 本組提案，可調整 | 採用前須確認 |
+|---|---|---|
+| T015、T016 | 沿用官方入盒判定、八維介面與共用有效控制參數 | 以採用初態重驗帶物及寫入 |
+| T017 觀測 | 自主錄製與 Rollout 各相機 60 Hz、FXAA、重設額外重繪 1 次、首步取像。取像步零錯配 | 先凍結分割與遮擋規則。另查可辨識舊輪廓、誤漏檢及動作錯步，缺可靠時序證據列待驗 |
+| T017 定位 | 640 × 480 完整可見形心的候選警示值（前視／腕部，px）為原圖對 GT 0.50／0.50、AV1 對 GT 1.25／1.00、同幀 AV1 對原圖 1.00／0.75 | 超標查明來源。J2 −26° 空夾回溯僅供訂候選值。新擺位與採用初態須重驗持物、遮擋、釋放及跨環境對應 |
+| T018 起步 | 保留官方 −45° 與先前 −35° 的失敗對照。建議共用起點 J2 −34°，其餘初角、底座與實牆不變 | 固定掃掠通過只適用本批範圍，實際路徑另驗 |
+| T019 接觸 | 原版與八段版尚未選定。建議按三顆自然入盒後的接觸與支撐驗收，無須刻意堆疊 | 待同回合三顆的盒底、盒壁或其他積木支撐證據 |
+
+以上為審查提案。T017、T020 保留未完成。五項證據與 T022 回歸未齊前，暫不放行正式批次。T023 另需 T040。
+
 ## 4. US3 官方八維介面交接（T023 至 T029）
 
-**只送學生能取得的八維動作，還能重現教師抓放嗎？** 現行 LeIsaac 略過 `reset` 後前 5 步。首列記第 6 步動作及[步前影像與關節位置](../../packages/simulator/src/simulator/tasks/template/single_arm_franka_cfg.py#L276-L290)，`object_position.*` 取[步後位置](../../packages/simulator/src/simulator/utils/lerobot_recorder.py#L67-L84)。[文字](../../packages/simulator/src/simulator/utils/lerobot_recorder.py#L159-L164)按環境核對。
+**只送學生能取得的八維動作，還能重現教師抓放嗎？** 現行 LeIsaac 略過 `reset` 後前 5 步。首列記第 6 步動作及[步前影像與關節位置](../../packages/simulator/src/simulator/tasks/template/single_arm_franka_cfg.py#L276-L290)，`object_position.*` 取[步後位置](../../packages/simulator/src/simulator/utils/lerobot_recorder.py#L67-L84)。[文字](https://github.com/WildPig2077/physical-ai26-course-project/blob/289cbfcf1aad006ff44b18d75b80812480017dbf/packages/simulator/src/simulator/utils/lerobot_recorder.py#L161-L165)按環境核對。
 
 T023 由 WildPig2077 交一段成功示範與一筆失敗紀錄，附嘗試鍵、初值、光照、指令、版本及索引或缺值原因。T024 查欄位、維度、有限值與步號。T025 重播前 5 步或還原首筆錄製動作前的狀態，先對齊關節與物件的姿態和實測速度。
 

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="414" viewBox="0 0 960 414" role="img">
+<title>Coverage by block</title>
+<desc>Teacher grid at two starts per cell. Left to right, green bridge, blue cylinder and red prism. Positive X right, positive Y up.</desc>
+<rect width="960" height="414" rx="12" fill="#F3F7F9"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="25" y="34" font-size="22" fill="#142F42" font-weight="700" text-anchor="start">Demonstration starts per cell</text>
+<text x="932" y="33" font-size="14" fill="#445F73" font-weight="700" text-anchor="end">4 CM GRID    /    MINIMUM 2</text>
+<text x="289" y="75" font-size="17" fill="#142F42" font-weight="700" text-anchor="middle">Green bridge</text>
+<rect x="229" y="153" width="56" height="55" rx="5" fill="#BEE5DC"/>
+<text x="257" y="188" font-size="21" fill="#142F42" font-weight="700" text-anchor="middle">2</text>
+<rect x="290" y="153" width="56" height="55" rx="5" fill="#BEE5DC"/>
+<text x="318" y="188" font-size="21" fill="#142F42" font-weight="700" text-anchor="middle">2</text>
+<rect x="229" y="93" width="56" height="55" rx="5" fill="#BEE5DC"/>
+<text x="257" y="128" font-size="21" fill="#142F42" font-weight="700" text-anchor="middle">2</text>
+<rect x="290" y="93" width="56" height="55" rx="5" fill="#BEE5DC"/>
+<text x="318" y="128" font-size="21" fill="#142F42" font-weight="700" text-anchor="middle">4</text>
+<rect x="229" y="288" width="56" height="55" rx="5" fill="#BEE5DC"/>
+<text x="257" y="323" font-size="21" fill="#142F42" font-weight="700" text-anchor="middle">4</text>
+<rect x="290" y="288" width="56" height="55" rx="5" fill="#007869"/>
+<text x="318" y="323" font-size="21" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+<rect x="229" y="228" width="56" height="55" rx="5" fill="#BEE5DC"/>
+<text x="257" y="263" font-size="21" fill="#142F42" font-weight="700" text-anchor="middle">4</text>
+<rect x="290" y="228" width="56" height="55" rx="5" fill="#007869"/>
+<text x="318" y="263" font-size="21" fill="#FFFFFF" font-weight="700" text-anchor="middle">11</text>
+<text x="480" y="75" font-size="17" fill="#142F42" font-weight="700" text-anchor="middle">Blue cylinder</text>
+<rect x="420" y="153" width="56" height="55" rx="5" fill="#BEE5DC"/>
+<text x="448" y="188" font-size="21" fill="#142F42" font-weight="700" text-anchor="middle">3</text>
+<rect x="481" y="153" width="56" height="55" rx="5" fill="#FFE2CD"/>
+<text x="509" y="188" font-size="21" fill="#AF451B" font-weight="700" text-anchor="middle">0</text>
+<rect x="420" y="93" width="56" height="55" rx="5" fill="#BEE5DC"/>
+<text x="448" y="128" font-size="21" fill="#142F42" font-weight="700" text-anchor="middle">2</text>
+<rect x="481" y="93" width="56" height="55" rx="5" fill="#007869"/>
+<text x="509" y="128" font-size="21" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+<rect x="420" y="288" width="56" height="55" rx="5" fill="#007869"/>
+<text x="448" y="323" font-size="21" fill="#FFFFFF" font-weight="700" text-anchor="middle">6</text>
+<rect x="481" y="288" width="56" height="55" rx="5" fill="#007869"/>
+<text x="509" y="323" font-size="21" fill="#FFFFFF" font-weight="700" text-anchor="middle">6</text>
+<rect x="420" y="228" width="56" height="55" rx="5" fill="#007869"/>
+<text x="448" y="263" font-size="21" fill="#FFFFFF" font-weight="700" text-anchor="middle">5</text>
+<rect x="481" y="228" width="56" height="55" rx="5" fill="#007869"/>
+<text x="509" y="263" font-size="21" fill="#FFFFFF" font-weight="700" text-anchor="middle">7</text>
+<text x="671" y="75" font-size="17" fill="#142F42" font-weight="700" text-anchor="middle">Red prism</text>
+<rect x="611" y="153" width="56" height="55" rx="5" fill="#BEE5DC"/>
+<text x="639" y="188" font-size="21" fill="#142F42" font-weight="700" text-anchor="middle">3</text>
+<rect x="672" y="153" width="56" height="55" rx="5" fill="#007869"/>
+<text x="700" y="188" font-size="21" fill="#FFFFFF" font-weight="700" text-anchor="middle">7</text>
+<rect x="611" y="93" width="56" height="55" rx="5" fill="#FFE2CD"/>
+<text x="639" y="128" font-size="21" fill="#AF451B" font-weight="700" text-anchor="middle">0</text>
+<rect x="672" y="93" width="56" height="55" rx="5" fill="#FFE2CD"/>
+<text x="700" y="128" font-size="21" fill="#AF451B" font-weight="700" text-anchor="middle">0</text>
+<rect x="611" y="288" width="56" height="55" rx="5" fill="#007869"/>
+<text x="639" y="323" font-size="21" fill="#FFFFFF" font-weight="700" text-anchor="middle">7</text>
+<rect x="672" y="288" width="56" height="55" rx="5" fill="#007869"/>
+<text x="700" y="323" font-size="21" fill="#FFFFFF" font-weight="700" text-anchor="middle">10</text>
+<rect x="611" y="228" width="56" height="55" rx="5" fill="#BEE5DC"/>
+<text x="639" y="263" font-size="21" fill="#142F42" font-weight="700" text-anchor="middle">4</text>
+<rect x="672" y="228" width="56" height="55" rx="5" fill="#BEE5DC"/>
+<text x="700" y="263" font-size="21" fill="#142F42" font-weight="700" text-anchor="middle">3</text>
+<text x="26" y="143" font-size="19" fill="#142F42" font-weight="700" text-anchor="start">v1   /   10 demos</text>
+<text x="26" y="169" font-size="16" fill="#445F73" font-weight="400" text-anchor="start">9 of 12 covered</text>
+<text x="858" y="155" font-size="23" fill="#AF451B" font-weight="700" text-anchor="middle">9 / 12</text>
+<text x="26" y="278" font-size="19" fill="#142F42" font-weight="700" text-anchor="start">v2   /   24 demos</text>
+<text x="26" y="304" font-size="16" fill="#445F73" font-weight="400" text-anchor="start">12 of 12 covered</text>
+<text x="858" y="290" font-size="23" fill="#007869" font-weight="700" text-anchor="middle">12 / 12</text>
+<rect x="26" y="373" width="20" height="20" rx="4" fill="#FFE2CD"/>
+<text x="55" y="389" font-size="15" fill="#445F73" font-weight="400" text-anchor="start">Below 2</text>
+<rect x="159" y="373" width="20" height="20" rx="4" fill="#BEE5DC"/>
+<text x="188" y="389" font-size="15" fill="#445F73" font-weight="400" text-anchor="start">2 to 4</text>
+<rect x="292" y="373" width="20" height="20" rx="4" fill="#007869"/>
+<text x="321" y="389" font-size="15" fill="#445F73" font-weight="400" text-anchor="start">5 or more</text>
+<text x="932" y="389" font-size="16" fill="#445F73" font-weight="400" text-anchor="end">Each panel spans 8 × 8 cm. X increases right, Y up.</text>
+</g>
+</svg>
