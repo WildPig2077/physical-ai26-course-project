@@ -37,7 +37,7 @@
 
 唯一逾時題的起步目標轉角為 +4.70°，整段有 420 步雙指夾持。末 30 步除紅頂線速外均合格，紅頂有 15 步達到或超過 15 mm/s，峰值 15.634 mm/s。全部條件同時成立最長僅 1 步，未達連續 30 步。因此保留第 1,200 步逾時，時間和 Jerk 欄留空。
 
-`other_conditions_last30` 只用來診斷少了哪個條件，`failure` 沿用原分類，`success` 仍以[完整規則](house-assembly-protocol.md)計算。從這一題尚無法確定速度波動的來源，見[接觸診斷與參考文獻](house-manipulation-literature.md)。
+`other_conditions_last30` 只用來診斷少了哪個條件，`failure` 沿用原分類，`success` 仍以[完整規則](house-assembly-protocol.md)計算。[固定命令重播](house-speed-followup.md)在 60 Hz 重現了速度和支撐力的交替。120 Hz 下仍有小幅變化，但接觸前後的軌跡也改變。原題維持逾時。
 
 ## 如何重現？
 

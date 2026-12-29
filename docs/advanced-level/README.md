@@ -12,6 +12,7 @@
 | 同時旋轉仍能放穩嗎？哪些倒放能維持？ | [144 回合抓放](house-xy-yaw-rollouts.md) · [逐題成敗](evidence/xy-yaw-rollouts.csv) · [倒放 27 場](house-fallen-start.md) |
 | 側倒的紅頂能扶正再抓嗎？ | [四張模擬畫面與 240 次執行](house-righting.md) · [成屋判定](evidence/roof-righting.csv) · [滑移檢查](evidence/roof-push-motion.csv) |
 | 為什麼推了只滑、放穩卻逾時？需要 RL 嗎？ | [文獻與接觸診斷](house-manipulation-literature.md) · [60 對放手高度比較](house-xy-yaw-release.md) · [24 次被動落下](evidence/house-passive-stack.csv) |
+| 紅頂放好後還在動嗎？ | [速度與支撐力對照](house-speed-followup.md) · [16 次偏心與偏航實驗](house-offcenter.md) · [逐步受力中心](evidence/paired-centres.csv) |
 | 首圖看得準嗎？手腕轉得過去嗎？ | [前視盲估](house-xy-yaw-vision.md) · [抓放端點](house-xy-yaw-ik.md) · [第七軸轉角與補測](house-yaw-fallback.md) · [48 場對照](evidence/xy-yaw-summary.csv) |
 
 ## 任務設計

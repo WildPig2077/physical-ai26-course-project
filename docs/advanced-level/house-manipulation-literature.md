@@ -4,7 +4,15 @@
 
 **先找出失敗發生在哪一步。** 新擺位有 7 題在手指接觸以前就停了，應先查關節追蹤。已接觸卻翻不動時要分開看桌面滑移、指尖滑移和翻轉力矩。放上後逾時，則需把質心瞬時速度和同一測點的位移分開檢查。這三件事可以在現有控制器上驗證，暫緩引入 RL。
 
-課程《Robot Learning from Evaluation Feedback》§2.2、§6.4 要求設計任務並用資料驗證改進。以下採[本組任務設計](house-assembly-xy-yaw.md)與 `packages/simulator/src/simulator/tasks/house_assembly/success.py` 的既有判定。文獻查核至 2026-12-29。引用 12 篇研究全文、1 篇摘要與 8 份 NVIDIA 文件。下列實測和對照設計屬本組，未使用正式保留集。
+課程《Robot Learning from Evaluation Feedback》§2.2、§6.4 要求設計任務並用資料驗證改進。以下採[本組任務設計](house-assembly-xy-yaw.md)與 `packages/simulator/src/simulator/tasks/house_assembly/success.py` 的既有判定。文獻查核至 2026-12-29。本文與[速度及接觸重播](house-speed-followup.md)合計查閱 13 篇研究全文、1 篇摘要與 11 份 NVIDIA 技術文件。下列實測和對照設計屬本組，未使用正式保留集。
+
+| 觀察到的問題 | 文獻提供的檢查方法 | 本組測到什麼 |
+|---|---|---|
+| 手指還沒碰到紅頂就撤回 | [隱式驅動](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/robot_setup/ext_isaacsim_robot_setup_gain_tuner.html#understanding-joint-drives)要看角度、速度和目標的變化 | [原等待時間內小幅修正 J1、J3](house-gate-tracking.md)，新擺位多完成 2 題，仍有 2 題對準超時 |
+| 推到了，積木只滑不翻 | [Correa 等](https://goldberg.berkeley.edu/pubs/2019-CASE-correa-Robust-Toppling.pdf#page=3)分開檢查指尖、桌面滑移與翻轉力矩 | [加高 3 mm](house-righting.md)在同批 24 題比原高度多完成 12 題，新擺位未全數重現 |
+| 屋頂落在橋上卻逾時 | [PhysX 解算說明](https://nvidia-omniverse.github.io/PhysX/physx/5.6.1/docs/RigidBodyDynamics.html#solver-iterations)區分跨步回報速度和位移差分 | [固定命令重播](house-speed-followup.md)重現兩步往返，改變物理步長也改變了放置路徑 |
+| 換了角度，第七軸超限 | [IKLink](https://arxiv.org/pdf/2402.16154#page=4)檢查全程關節解能否銜接 | [測試不同等價角](house-yaw-fallback.md)，兩份被拒計畫都找到替代解，來自同一擺位 |
+| 動作要不要改成 RL | [殘差強化學習](https://arxiv.org/pdf/2407.16677#page=2)保留基線，只學修正 | [開發集結果](house-xy-yaw-d-seeds.md)支持保留原前視策略。先確認影像能觀察到需修正的誤差，再決定是否訓練 |
 
 ## 1　側倒扶正時，找出先滑動的接觸面
 
@@ -54,6 +62,8 @@ Singhose 等的 [Time-Optimal Negative Input Shapers，ASME 1997，摘要](https
 ## 2　已承重且手已離開，為何線速仍超標？
 
 **本組開發實測。** [直立抓放的 144 回合](house-xy-yaw-rollouts.md)中，10 次放置後逾時。末 30 步各案紅頂線速峰值為 15.24～25.77 mm/s，以六個頂點各自在相鄰兩步的位移除以步長，所得峰值為 1.74～6.40 mm/s。前者是模擬器輸出，後者是由位姿重建的區間平均速度大小，兩者都不足以單獨認定實際抖動幅度。**維持 60 Hz、1,200 步、兩件線速各嚴格小於 15 mm/s，其他條件同時連續達標 30 步。** 不平滑、不改用差分評分，10 次均保留逾時。
+
+**接續驗證。** [第 9403-19 題的固定命令重播](house-speed-followup.md)在 60 Hz 重現末段隔步超速。此時每個物理步都有四個正法向力接觸點，受力中心相鄰步平均移動 3.534 mm，隔兩步只有 0.004 mm。改成 120 Hz，仍在 60 Hz 節拍送出原命令，末段未超速，但物件在抓放途中已走出不同軌跡。[只加入偏心或偏航的被動對照](house-offcenter.md)也沒有重現。這些資料支持先查接觸歷史和步長敏感性。
 
 ### 本組對照｜不經夾持，放置後還會逾時嗎？
 
