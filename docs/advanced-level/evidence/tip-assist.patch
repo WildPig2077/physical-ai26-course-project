@@ -1,0 +1,516 @@
+diff --git a/scripts/diagnostics/house_righting/audit.py b/scripts/diagnostics/house_righting/audit.py
+--- a/scripts/diagnostics/house_righting/audit.py
++++ b/scripts/diagnostics/house_righting/audit.py
+@@ -20,7 +20,7 @@
+ from scripts.diagnostics import house_xy_yaw_audit as shared
+ from scripts.diagnostics import house_xy_yaw_rollout as yaw, house_yaw_commands
+ from . import controller, gate_adjust as trim, gate_lead, place_trim, push, raised_push, side_plan, vision
+-from . import audit_reposition, grasp_dwell, release_guard
++from . import audit_reposition, grasp_dwell, release_guard, tip_assist
+ from .rollout import add_height_arguments, add_pilot_argument, case_specs, height_mm, pilot_indices
+
+ K = push.PREFIX
+@@ -246,7 +246,7 @@
+     return vision.estimate(img,cal["pos_m"],cal["quat_wxyz"],cal["intrinsics"])
+
+
+-def check_prefix(t,row,scene,known,image,force,planner=push,*,raise_mm=None,gate_trim=False,recovery=False):
++def check_prefix(t,row,scene,known,image,force,planner=push,*,raise_mm=None,gate_trim=False,recovery=False,assist_rgb=None):
+     mm = height_mm(planner is raised_push and raise_mm is None, raise_mm)
+     kind, state = row["kind"], scene["state"]
+     require(row.get("recovery", False) is recovery and (not recovery or gate_trim), "recovery protocol")
+@@ -310,6 +310,12 @@
+         same(m[i-3:i+1],gate["last_four_mm"],"gate history",1e-5)
+         if issued:
+             premature[i+1:]=False
++        if issued and assist_rgb is not None:
++            j = tip_assist.STEP - i - len(paths["push"])
++            cal = {k: scene["cameras"]["front"][k] for k in ("pos_m","quat_wxyz","intrinsics")}
++            paths["exit"],expected = tip_assist.choose(
++                paths["exit"], j, q[tip_assist.STEP], meta, row["input"], assist_rgb, cal)
++            same_info(row["tip_assist"], expected, "step 270 intervention", 2e-4)
+         refs = np.vstack([a,np.tile(a[-1],(i-len(a),1))]+
+                          ([paths["push"],paths["exit"]] if issued else [paths["cancel"]]))
+         refs = np.vstack((refs,np.tile(refs[-1],(K-len(refs),1))))
+@@ -486,7 +492,7 @@
+             and record.get("raise_push") is bool(mm),"height intervention")
+
+
+-def audit(folder,index,kind,model,planner=push,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False):
++def audit(folder,index,kind,model,planner=push,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,assist=False):
+     mm = height_mm(planner is raised_push and raise_mm is None, raise_mm)
+     row,scene = load(folder/"summary.json"),load(folder/"reset.json")
+     require(row.get("refined_handoff",False) is refined_handoff and (not refined_handoff or recovery), "episode release flag")
+@@ -499,15 +505,30 @@
+     known = start(scene,row,t,index,kind,pilot_seed=pilot_seed)
+     images = frames(folder,row,scene)
+     force,err = check_samples(t,row,scene)
++    require(("tip_assist" in row) == assist, "tip-assist flag")
++    img270 = None
++    if assist:
++        require(refined_handoff, "missing refined handoff")
++        with Image.open(folder/"step0270-front.png") as frame:
++            img270 = np.asarray(frame)
++        require(img270.shape==(480,640,3) and img270.dtype==np.uint8 and
++                sha(img270)==row["frame_sha256"]["step0270-front"],"step 270 RGB")
+     require("reposition" not in row or (recovery and kind == "vision" and gate_trim and mm == 3),
+             "Unexpected reposition protocol")
+     extra = audit_reposition.verify(folder, t, row, scene, images[0], force) if recovery else None
+     if extra is not None:
+         meta, issued = extra
+     else:
+-        meta,issued = check_prefix(t,row,scene,known,images[0],force,raise_mm=mm,gate_trim=gate_trim,recovery=recovery)
++        meta,issued = check_prefix(t,row,scene,known,images[0],force,raise_mm=mm,gate_trim=gate_trim,recovery=recovery,assist_rgb=img270)
++    if assist and (extra is not None or not issued):
++        same_info(row["tip_assist"],tip_assist.skipped(),"invalid tip-assist event")
+     handoff(row,t,images[K],model,meta,issued,recovery=recovery,refined_handoff=refined_handoff)
+     result = outcome(row,t,force,err,meta,issued)
++    if assist:
++        event = row["tip_assist"]
++        result.update(tip_applied=int(event["applied"]),tip_reason=event["reason"],
++                      tip_turn_deg=event.get("observation",{}).get("turn_deg"),
++                      tip_need_mm=event.get("need_mm"))
+     result["pilot_seed"] = pilot_seed
+     result["assigned_raise_mm"] = mm
+     if recovery:
+@@ -558,7 +579,7 @@
+ }
+
+
+-def sources(manifest,weight,raised=False,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False):
++def sources(manifest,weight,raised=False,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,assist=False):
+     """Require a complete inventory. Return True only for pre-flag archives."""
+     pilot_indices(pilot_seed)
+     mm = height_mm(raised,raise_mm)
+@@ -566,6 +587,7 @@
+     require(type(gate_trim) is bool and (not gate_trim or (not legacy and mm==3)),"invalid gate trim protocol")
+     require(type(recovery) is bool and (not recovery or gate_trim), "invalid recovery protocol")
+     require(type(refined_handoff) is bool and (not refined_handoff or recovery), "invalid release protocol")
++    require(type(assist) is bool and (not assist or (not legacy and refined_handoff)), "invalid assist protocol")
+     if legacy:
+         require(pilot_seed in (9317,9318), "no legacy recording for this seed")
+         expected = LEGACY.copy()
+@@ -580,7 +602,9 @@
+     else:
+         from .rollout import source_files
+         opts = {"recovery": True} if recovery else {}
+-        files = source_files(weight,raise_mm=mm,gate_trim=gate_trim,**opts)
++        files = source_files(weight,raise_mm=mm,gate_trim=gate_trim,**(dict(opts,assist=True) if assist else opts))
++        if assist:
++            check_source(next(p for p in files if p.name=="rollout.py"), manifest.get("rollout.py"))
+         expected = {p.name:p for p in files}
+         pins = {}
+         runner = manifest.get("rollout.py")
+@@ -624,7 +648,7 @@
+     return subset
+
+
+-def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False):
++def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,assist=False):
+     """Verify a whole launch, or an explicitly requested diagnostic subset."""
+     mm = height_mm(raised,raise_mm)
+     trial = load(root/"trial.json")
+@@ -635,7 +659,8 @@
+         require(trial["task"]==yaw.paired.TASK and trial["warmup_steps"]==5,"task or warmup")
+     manifest = trial["source_sha256"]
+     archived = sources(manifest,weight,legacy=legacy,raise_mm=mm,pilot_seed=pilot_seed,
+-                       gate_trim=gate_trim,recovery=recovery,refined_handoff=refined_handoff)
++                       gate_trim=gate_trim,recovery=recovery,refined_handoff=refined_handoff,assist=assist)
++    require(trial.get("tip_assist",False) is assist,"trial tip-assist flag")
+     require(trial.get("recovery",False) is recovery,"trial recovery flag")
+     require(trial.get("refined_handoff",False) is refined_handoff,"trial release flag")
+     require(not gate_trim or kind=="vision", "trim requires vision")
+@@ -650,6 +675,7 @@
+     complete = (root/"summary.json").exists()
+     if complete:
+         summary = load(root/"summary.json")
++        require(summary.get("tip_assist",False) is assist,"summary tip-assist flag")
+         require(summary.get("recovery",False) is recovery,"summary recovery flag")
+         require(summary.get("refined_handoff",False) is refined_handoff,"summary release flag")
+         require(("gate_trim" not in summary) if archived else summary.get("gate_trim") is gate_trim,
+@@ -678,7 +704,7 @@
+     for i in selected:
+         try:
+             result = audit(root/f"ep{i:03d}",i,kind,model,legacy=legacy,raise_mm=mm,pilot_seed=pilot_seed,
+-                           gate_trim=gate_trim,recovery=recovery,refined_handoff=refined_handoff)
++                           gate_trim=gate_trim,recovery=recovery,refined_handoff=refined_handoff,assist=assist)
+         except Exception as exc:
+             raise ValueError(f"{kind} ep{i:03d}: {exc}") from exc
+         result.update(legacy=int(legacy),gate_trim=int(gate_trim),complete_launch=int(complete and len(selected)==len(ids)))
+@@ -704,7 +730,7 @@
+     require(not args.out.exists(),"fresh output required")
+     rows = batch(args.root,args.kind,args.model_dir/"model.npz",args.raise_push,args.legacy,args.indices,
+                  raise_mm=args.raise_mm,pilot_seed=args.pilot_seed,gate_trim=args.gate_trim,recovery=args.recovery,
+-                 refined_handoff=args.refined_handoff)
++                 refined_handoff=args.refined_handoff,assist=args.tip_assist)
+     with args.out.open("x",encoding="utf-8",newline="") as f:
+         writer = csv.DictWriter(f,fieldnames=list(rows[0]))
+         writer.writeheader()
+diff --git a/scripts/diagnostics/house_righting/rollout.py b/scripts/diagnostics/house_righting/rollout.py
+--- a/scripts/diagnostics/house_righting/rollout.py
++++ b/scripts/diagnostics/house_righting/rollout.py
+@@ -23,7 +23,7 @@
+ from scripts.diagnostics.house_righting import gate_adjust as trim, gate_lead, side_plan, side_reposition
+ from scripts.diagnostics.house_righting import grasp_dwell, place_trim, release_guard
+ from scripts.diagnostics.house_righting import controller as tracking, geometry, push as up, raised_push
+-from scripts.diagnostics.house_righting import vision as fallen_vision
++from scripts.diagnostics.house_righting import vision as fallen_vision, tip_assist
+ from scripts.diagnostics import house_visual_contact as probe
+ reset, visual, paired, digest = yaw.reset, yaw.visual, yaw.paired, yaw.replay.digest
+ PREFIX, WINDOW, CAP = 440, 30, 1200
+@@ -33,6 +33,8 @@
+     return yaw.native(fallen_vision.estimate(rgb, **{k:cam[k] for k in ("pos_m","quat_wxyz","intrinsics")}))
+
+ def add_height_arguments(parser):
++    parser.add_argument("--tip-assist", action="store_true",
++                        help="Single-push step 270 visual pilot, requires --refined-handoff")
+     options = parser.add_mutually_exclusive_group()
+     options.add_argument("--raise-push", action="store_true", help="Alias for --raise-mm 2")
+     options.add_argument("--raise-mm", type=int, choices=(0, 2, 3, 4),
+@@ -142,7 +144,7 @@
+
+
+ def trial(env, folder, kind, startup, success, instruments, model, spec, index, *,
+-          raise_push=False, raise_mm=None, gate_trim=False, recovery=False, refined_handoff=False):
++          raise_push=False, raise_mm=None, gate_trim=False, recovery=False, refined_handoff=False, assist=False):
+     import torch
+     from PIL import Image
+     mm = height_mm(raise_push, raise_mm)
+@@ -171,6 +173,9 @@
+     if recovery:
+         row["recovery"] = True
+         row["refined_handoff"] = refined_handoff
++    if assist:
++        check(refined_handoff, "Tip assist requires the refined handoff")
++        row["tip_assist"] = tip_assist.skipped()
+     geometry_fn = side_plan.geometry if recovery else up.geometry
+     corrector = gate_lead if recovery else trim
+     success.reset_stability_counter(env)
+@@ -286,8 +291,15 @@
+             leave=paths["exit"]
+         else:
+             leave=paths["cancel"]
+-        for target in leave:
+-            advance(target)
++        for j in range(len(leave)):
++            if assist and row["push_started"] and len(actions) == tip_assist.STEP:
++                image270 = paired._rgb(env.scene["front"])
++                check(sha(image270) == row["frame_sha256"]["step0270-front"], "Changed step 270 image")
++                cal = {k: scene["cameras"]["front"][k] for k in ("pos_m","quat_wxyz","intrinsics")}
++                leave, row["tip_assist"] = tip_assist.choose(
++                    leave, j, samples[-1]["joint_pos"].cpu().numpy(), details, pose, image270, cal)
++                print("TIP_ASSIST",row["tip_assist"],flush=True)
++            advance(leave[j])
+         while len(actions)<PREFIX:
+             advance(leave[-1])
+     else:
+@@ -370,7 +382,7 @@
+     return row
+
+
+-def source_files(model_file, raise_push=False, *, raise_mm=None, gate_trim=False, recovery=False):
++def source_files(model_file, raise_push=False, *, raise_mm=None, gate_trim=False, recovery=False, assist=False):
+     """List the public program, scene, task, and model files used by this run."""
+     here = Path(__file__).resolve()
+     simulator = Path(yaw.__file__).resolve().parents[2]/"packages"/"simulator"
+@@ -388,6 +400,9 @@
+         check(gate_trim and raise_mm==3, "Invalid recovery protocol")
+         modules.extend((gate_lead, side_plan, side_reposition, grasp_dwell.base,
+                         grasp_dwell, place_trim, release_guard))
++    if assist:
++        check(recovery,"Incomplete tip-assist protocol")
++        modules.extend((tip_assist,tip_assist.roof_observer))
+     return (here, *(Path(m.__file__) for m in modules), Path(model_file),
+             tasks/"house_assembly"/"startup.py", tasks/"house_assembly"/"success.py",
+             tasks/"house_assembly"/"house_assembly_env_cfg.py",
+@@ -445,14 +460,15 @@
+     check(not args.gate_trim or (args.kind=="vision" and mm==3), "Gate trim requires vision and +3 mm")
+     check(not args.recovery or args.gate_trim, "Recovery requires --gate-trim")
+     check(not args.refined_handoff or args.recovery, "Refined handoff requires --recovery")
+-    sources=source_files(model_file, raise_mm=mm, gate_trim=args.gate_trim, recovery=args.recovery)
++    check(not args.tip_assist or args.refined_handoff, "Tip assist requires --refined-handoff")
++    sources=source_files(model_file, raise_mm=mm, gate_trim=args.gate_trim, recovery=args.recovery,assist=args.tip_assist)
+     check(len({p.name for p in sources})==len(sources), "Ambiguous source filenames")
+     hashes={p.name:digest(p) for p in sources}
+     out.mkdir(parents=True)
+     save(out/"trial.json",dict(scope="Development E. Pose estimates for the handoff use fresh front RGB.",
+         kind=args.kind,indices=args.indices,seed=args.pilot_seed,dt_s=1/60,camera_hz=30,
+         raise_push=bool(mm),raise_mm=mm,gate_trim=args.gate_trim,recovery=args.recovery,
+-        refined_handoff=args.refined_handoff,task=paired.TASK,warmup_steps=5,
++        refined_handoff=args.refined_handoff,tip_assist=args.tip_assist,task=paired.TASK,warmup_steps=5,
+         prefix=PREFIX,cap=CAP,window=[PREFIX-WINDOW+1,PREFIX],source_sha256=hashes))
+     launcher=AppLauncher(vars(args))
+     try:
+@@ -484,7 +500,7 @@
+                 for index in args.indices:
+                     result=trial(env,out/f"ep{index:03d}",args.kind,startup,success,instruments,model,
+                                  cases[index],index,raise_mm=mm,gate_trim=args.gate_trim,recovery=args.recovery,
+-                                 refined_handoff=args.refined_handoff)
++                                 refined_handoff=args.refined_handoff,assist=args.tip_assist)
+                     rows.append(result)
+                     print("EROW",args.kind,index,result["plan"]["ok"],result["push_started"],
+                           result["righting"]["passed"],result["termination"],result["steps"],flush=True)
+@@ -492,7 +508,7 @@
+                         print(json.dumps(yaw.native(result),allow_nan=False),file=log)
+             save(out/"summary.json",dict(episodes=rows,seed=args.pilot_seed,kind=args.kind,indices=args.indices,physics_dt_s=env.physics_dt,
+                 raise_push=bool(mm),raise_mm=mm,gate_trim=args.gate_trim,recovery=args.recovery,
+-                refined_handoff=args.refined_handoff,aa=env.sim.get_setting("/rtx/post/aa/op"),success_source_sha256=digest(Path(success.__file__)),
++                refined_handoff=args.refined_handoff,tip_assist=args.tip_assist,aa=env.sim.get_setting("/rtx/post/aa/op"),success_source_sha256=digest(Path(success.__file__)),
+                 startup_source_sha256=digest(Path(startup.__file__)),protocol_sha256=digest(out/"trial.json")))
+         finally:
+             env.close()
+diff --git a/scripts/diagnostics/house_righting/tip_assist.py b/scripts/diagnostics/house_righting/tip_assist.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/diagnostics/house_righting/tip_assist.py
+@@ -0,0 +1,133 @@
++"""Optional short correction on the first withdrawal, for the isolated CPU/Sim pilot.
++
++The initial RGB pose, calibrated front RGB at step 270 and the measured joints
++are the only observations. No contact channel or simulator object state is used.
++Neither the trigger nor its static pivot model constitutes a success test.
++"""
++from __future__ import annotations
++
++import numpy as np
++
++from scripts.diagnostics.house_righting import push, roof_observer, side_plan
++
++STEP, STROKE, JOIN = 270, 12, 36
++LIMIT_MM = 3.
++p = push.p
++
++
++def skipped():
++    return dict(applied=False, reason="not_single_push")
++
++
++def _segment(x0, v0, a0, x1, v1, a1, n):
++    """Quintic ending after n ticks, with discrete endpoint velocity estimates."""
++    t = np.arange(1, n+1, dtype=float)[:,None]/n
++    b1, b2 = v0*n, a0*n*n/2
++    b3, b4, b5 = np.linalg.solve([[1,1,1],[3,4,5],[6,12,20]],
++        [x1-x0-b1-b2, v1*n-b1-2*b2, a1*n*n-2*b2])
++    return x0 + t*(b1+t*(b2+t*(b3+t*(b4+t*b5))))
++
++
++def _near_face(finger, pivot, d, angle):
++    # Min distance along the local face normal, using the cooked finger vertices
++    # and the hull's centreline section. A proxy for proximity, not a contact.
++    x = (finger[:,:2]-pivot) @ [d[1],-d[0]]
++    y = (finger[:,:2]-pivot) @ d
++    j,k = np.nonzero((x[:,None]>0) & (x[None,:]<0))
++    w = (x[j]/(x[j]-x[k]))[:,None]
++    v = np.column_stack((x,y,finger[:,2]-1000*p.TABLE))
++    x,y,z = np.vstack((v, v[j]+w*(v[k]-v[j]))).T
++    c,s = np.cos(angle),np.sin(angle)
++    depth = z*c-y*s
++    distance = y*c+z*s+abs(x)*35.356/35.355-35.356
++    band = distance[(depth>=0)&(depth<=35.390)]
++    return float(band.min()) if len(band) else None
++
++
++def _change(exit_path, offset, d, initial):
++    i = offset - 1
++    k = i + STROKE + JOIN
++    xyz,R = p.arm.forward(exit_path)
++    x0,x1 = xyz[i],xyz[k]
++    v0,v1 = x0-xyz[i-1],xyz[k+1]-x1
++    a0,a1 = v0-xyz[i-1]+xyz[i-2],xyz[k+2]-xyz[k+1]-v1
++    through = x0 + LIMIT_MM*.001*np.r_[d,0.] @ push._BASE
++    zero = np.zeros(3)
++    target = np.vstack((_segment(x0,v0,a0,through,zero,zero,STROKE),
++                        _segment(through,zero,zero,x1,v1,a1,JOIN)))[:-1]
++    w = slice(i+1,k)
++    q = exit_path.copy()
++    q[w] = p.arm.decode(q[w].copy(), target, R[w])
++    pos, rot = p.arm.forward(q[w])
++    err = np.linalg.norm(pos-target,axis=1).max()
++    if (not np.isfinite(q).all() or err > 1e-6 or
++            np.linalg.norm(rot-R[w],axis=(1,2)).max() > 1e-5):
++        raise ValueError("ik")
++    # Include both unmodified boundary samples and check half-step midpoints.
++    turn = q[i:k+1]
++    swept = np.vstack((turn,.5*(turn[1:]+turn[:-1])))
++    margin = np.minimum(swept-p.arm._LOW,p.arm._HIGH-swept).min()
++    rate = abs(np.diff(turn,axis=0)).max(0)*60
++    if margin <= 1e-5 or (rate > p.LIMIT).any():
++        raise ValueError("joint_limit")
++    _,hulls = push._hulls(np.column_stack((swept,np.full((len(swept),2),p.OPEN))))
++    floor = 1e3*(min(h[:,:,2].min() for h in hulls)-p.TABLE)
++    center = np.r_[initial["green_xy"],p.TABLE+.019277]
++    axes = push._axes(initial["green_yaw_deg"])
++    half = np.array([.032129,.019278,.019277])
++    gap = 1e3*min(push._clearance(h,center,axes,half) for h in hulls)
++    if not (floor >= 24. and gap >= 5.):
++        raise ValueError("clearance")
++    return q,dict(tool_table_mm=float(floor),tool_bridge_mm=float(gap),
++                  joint_margin_deg=float(np.degrees(margin)),
++                  max_rate_ratio=float((rate/p.LIMIT).max()),ik_error_um=float(err*1e6))
++
++
++def choose(exit_path, offset, q9, plan, initial, rgb, camera):
++    """Replace 271..317 only, leaving index 318 and all following targets intact."""
++    info = dict(applied=False,reason="unsupported_phase",offset=int(offset))
++    if not (6 <= offset <= 24 and len(exit_path)==174):
++        return exit_path,info
++    cal = {k:camera[k] for k in ("pos_m","quat_wxyz","intrinsics")}
++    start = {k:initial[k] for k in ("red_xy","red_yaw_deg","roll_deg")}
++    obs = roof_observer.estimate_turn(rgb,**cal,**start)
++    info["observation"] = obs
++    if (not obs["observed"] or obs["mean_edge_error_px"]>1.5 or
++            obs["high_deg"]-obs["low_deg"]>15.):
++        return exit_path,dict(info,reason="uncertain")
++    if obs["turn_deg"] >= roof_observer.BALANCE_DEG:
++        return exit_path,dict(info,reason="over_balance")
++    a,b = np.radians([obs["turn_deg"],roof_observer.BALANCE_DEG])
++    z = float(side_plan.geometry(q9,plan)[0,0])
++    info["tip_mm"] = z
++    if not (24 <= z < 35.356*np.sin(a)+35.390*np.cos(a) and
++            np.max(abs(np.asarray(q9)[7:] - p.OPEN)) < .001):
++        return exit_path,dict(info,reason="out_of_reach")
++    # At height z, a triangular prism rotating about its lower edge presents
++    # y = H / cos(angle) - z tan(angle). Require a small positive deficit.
++    psi = np.radians(obs["yaw_change_deg"])
++    c,s = np.cos(psi),np.sin(psi)
++    d = np.array([[c,-s],[s,c]]) @ plan["ridge_dir_xy"]
++    pivot = np.array(obs["xy_mm"]) + .5*d*(-35.356*np.cos(a)+35.390*np.sin(a))
++    need = (35.356*(1/np.cos(a)-1/np.cos(b))-z*(np.tan(a)-np.tan(b)))/c
++    info["need_mm"] = float(need)
++    if not 0 < need <= LIMIT_MM:
++        return exit_path,dict(info,reason="large_deficit")
++    finger = push._hulls(q9)[1][int(plan["active"]=="right")][0]*1000
++    gap = _near_face(finger,pivot,d,a)
++    info["face_mm"] = gap
++    if gap is None or abs(gap)>2.:
++        return exit_path,dict(info,reason="distant")
++    # Conservative radial bound for the roof rotating around its estimated
++    # lower edge, plus the proposed stroke. It assumes no extra sliding.
++    radius = np.linalg.norm([35.355,35.356,35.390]) + np.hypot(32.129,19.278)
++    clearance = np.linalg.norm(pivot-np.array(initial["green_xy"])*1000)-radius-LIMIT_MM
++    info["roof_bridge_mm"] = float(clearance)
++    if clearance < 5.:
++        return exit_path,dict(info,reason="bridge")
++    try:
++        updated,safety = _change(exit_path,offset,plan["push_dir_xy"],initial)
++    except (ValueError,np.linalg.LinAlgError) as exc:
++        return exit_path,dict(info,reason="rejected",error=str(exc))
++    return updated, dict(info,applied=True,reason="small_deficit",**safety)
++
+diff --git a/tests/test_house_tip_assist.py b/tests/test_house_tip_assist.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_house_tip_assist.py
+@@ -0,0 +1,112 @@
++"""CPU-only synthetic checks. No simulator, external assets or archived rollouts."""
++from __future__ import annotations
++
++import inspect
++import json
++
++import numpy as np
++import pytest
++
++from scripts.diagnostics.house_righting import side_plan, tip_assist as assist
++
++
++@pytest.fixture
++def setup():
++    # Arbitrary nominal triangle-end pose with the green bridge well clear.
++    home = np.r_[0., np.deg2rad(-34), 0., -3*np.pi/4, 0., np.pi/2, np.pi/4, .04, .04]
++    pose = dict(red_xy=[3.38, .90], red_yaw_deg=0., roll_deg=-90.,
++                green_xy=[3.23, .79], green_yaw_deg=0.)
++    paths, plan = side_plan.path(home, **pose, raise_mm=3)
++    assert plan["ok"]
++    s, c = np.sin(.18)/np.sqrt(2), np.cos(.18)/np.sqrt(2)
++    cam = dict(pos_m=[3.30, 2.55, 1.10], quat_wxyz=[c, s, s, -c],
++               intrinsics=[[920., 0., 320.], [0., 920., 240.], [0., 0., 1.]])
++    return dict(exit_path=paths["exit"], offset=8, q9=np.r_[paths["exit"][7], .04, .04],
++                plan=plan, initial=pose, camera=cam)
++
++
++def silhouette(cam, angle, y_mm=874.):
++    """Rasterize a projected prism as an in-memory synthetic RGB array."""
++    observer = assist.roof_observer
++    uv = observer._corners(np.array([[3380., y_mm]]), np.array([0.]), np.array([angle]),
++                           observer.ref.projection(**cam))
++    n, h = observer.visible._planes(uv)
++    rgb = np.full((480, 640, 3), [211, 186, 154], dtype=np.uint8)
++    lo = np.floor(uv[0].min(0)).astype(int)
++    hi = np.ceil(uv[0].max(0)).astype(int)
++    y, x = np.mgrid[lo[1]:hi[1], lo[0]:hi[0]]
++    inside = (np.stack([x+.5, y+.5], axis=-1) @ n[0].T - h[0]).max(-1) <= 0
++    rgb[y[inside], x[inside]] = [210, 75, 85]
++    return rgb
++
++
++def unchanged(inputs, rgb, reason):
++    before = inputs["exit_path"].copy()
++    result, info = assist.choose(rgb=rgb, **inputs)
++    assert not info["applied"] and info["reason"] == reason
++    np.testing.assert_array_equal(result, before)
++    np.testing.assert_array_equal(inputs["exit_path"], before)
++    json.dumps(info, allow_nan=False)
++
++
++def test_only_rewrites_targets_at_271_through_317(setup):
++    saved = setup["exit_path"].copy()
++    result, info = assist.choose(rgb=silhouette(setup["camera"], 29.), **setup)
++    assert info["applied"] and info["reason"] == "small_deficit"
++    assert 0 < info["need_mm"] <= 3 and abs(info["face_mm"]) <= 2
++    assert info["tool_table_mm"] >= 24 and info["tool_bridge_mm"] >= 5
++    assert info["joint_margin_deg"] > 0 and info["max_rate_ratio"] <= 1
++    assert result.shape == saved.shape == (174, 7)
++    np.testing.assert_array_equal(setup["exit_path"], saved)
++    steps = 270 - setup["offset"] + 1 + np.flatnonzero((result != saved).any(axis=1))
++    np.testing.assert_array_equal(steps, np.arange(271, 318))
++    # The command reference reaches its 3 mm offset at tick 282.
++    pos, rot = assist.p.arm.forward(result)
++    origin, rotation = assist.p.arm.forward(saved)
++    shift = (pos[19] - origin[7]) @ assist.push._BASE.T
++    np.testing.assert_allclose(shift, .003*np.r_[setup["plan"]["push_dir_xy"], 0], atol=1e-6)
++    np.testing.assert_allclose(rot, rotation, atol=1e-5)
++    json.dumps(info, allow_nan=False)
++
++
++@pytest.mark.parametrize(("angle", "reason"), [(90., "over_balance"), (10., "large_deficit")])
++def test_no_short_stroke_for_upright_or_large_deficit(setup, angle, reason):
++    unchanged(setup, silhouette(setup["camera"], angle), reason)
++
++
++def test_unobservable_is_not_a_positive_classification(setup, monkeypatch):
++    unchanged(setup, np.zeros((480, 640, 3), dtype=np.uint8), "uncertain")
++    monkeypatch.setattr(assist.roof_observer, "estimate_turn",
++                        lambda *a, **k: dict(observed=True, turn_deg=29., mean_edge_error_px=.1,
++                                            low_deg=10., high_deg=55.))
++    unchanged(setup, silhouette(setup["camera"], 29.), "uncertain")
++
++
++def test_abort_when_kinematics_or_clearance_fail(setup, monkeypatch):
++    rgb = silhouette(setup["camera"], 29.)
++    unchanged(dict(setup, offset=25), rgb, "unsupported_phase")
++    unchanged(dict(setup, q9=np.r_[setup["q9"][:7], .03, .04]), rgb, "out_of_reach")
++    unchanged(setup, silhouette(setup["camera"], 29., y_mm=882.), "distant")
++    near = dict(setup["initial"], green_xy=[3.39, .85])
++    unchanged(dict(setup, initial=near), rgb, "bridge")
++    monkeypatch.setattr(assist.p.arm, "decode", lambda q, pos, R: np.zeros_like(q))
++    unchanged(setup, rgb, "rejected")
++
++
++def test_observer_gets_only_rgb_calibration_and_prior_red_estimate(setup, monkeypatch):
++    assert list(inspect.signature(assist.choose).parameters) == [
++        "exit_path", "offset", "q9", "plan", "initial", "rgb", "camera"]
++    original = assist.roof_observer.estimate_turn
++    rgb = silhouette(setup["camera"], 29.)
++    expected = dict(setup["camera"], **{k: setup["initial"][k] for k in
++                                         ("red_xy", "red_yaw_deg", "roll_deg")})
++    calls = []
++
++    def checked(image, **kwargs):
++        assert image is rgb and kwargs == expected
++        calls.append(True)
++        return original(image, **kwargs)
++
++    monkeypatch.setattr(assist.roof_observer, "estimate_turn", checked)
++    _, info = assist.choose(rgb=rgb, **setup)
++    assert info["applied"] and calls == [True]

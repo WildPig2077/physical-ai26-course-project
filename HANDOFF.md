@@ -38,6 +38,7 @@
 
 | 日期（臺灣） | 完成的工作 | 證據和版本 |
 |---|---|---|
+| 12/29 | 401 筆歷史回查只有兩筆符合短推條件，對應同一個擺位和同一份物理軌跡。另有 41 筆不適用、11 筆無法判斷。 | [觸發條件與重現](docs/advanced-level/house-tip-assist.md) · [逐筆回查](docs/advanced-level/evidence/tip-assist-screen.csv) |
 | 12/29 | 9322 第 68～71 題由 3/4 增至 4/4。第 70 題與單跑軌跡相同，只計為同一個擺位。 | [兩個倒向](docs/advanced-level/house-bridge-search.md#換成同批四題會怎樣) · [八份執行紀錄](docs/advanced-level/evidence/bridge-paired-9322.csv) |
 | 12/29 | #75 程式在三個環境交叉通過 947 個不同測試。三個獨立控制器試驗另驗 54、97、109 項，各組有重複。 | [重現方式](docs/advanced-level/house-bridge-search.md#重現這項獨立實驗) · [驗證與版本](https://github.com/WildPig2077/physical-ai26-course-project/pull/75) |
 | 12/29 | 9321 全批三版複測。兩次都承重為原版 18/24、首版 24/24、修正版 23/24。 | [逐題核對](docs/advanced-level/evidence/side-repeatability-9321.csv) · [統計方式](docs/advanced-level/house-side-recovery.md#9321-全批重跑) |
