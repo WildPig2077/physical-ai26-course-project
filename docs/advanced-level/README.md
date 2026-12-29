@@ -24,7 +24,7 @@
 
 ## 資料驗證
 
-[位置與轉角聯合分布](house-xy-yaw-coverage.md)顯示，55 筆示範重播都在綠橋右側。前視原版完成左側 20/20 和右側 27/28 題，48 種相對位置與目標轉角組合中仍有 21 格未測。可下載[103 列起步資料](evidence/xy-yaw-d-coverage.csv)重新計算。
+[位置與轉角聯合分布](house-xy-yaw-coverage.md)顯示，55 筆示範重播都在綠橋右側。前視原版完成左側 20/20 和右側 27/28 題，48 種相對位置與目標轉角組合中原先有 21 格未測。[每格補測一個新家族](house-xy-yaw-gaps.md)後，實測起步共涵蓋 48 格，新增題獨立完成 20/21。可下載[103 列起步資料](evidence/xy-yaw-d-coverage.csv)重新計算。
 
 [實測 55 筆示範](house-coverage.md)全部來自屋頂在橋右方的擺位。新增的[相對位置軸](../../packages/data_verification/src/data_verification/axes/relative_pose/)以紅減綠的根節點位置檢查缺口。綠橋、紅頂與相對位置都只有 4/8 格達標。這項結果要和任務完成率分開判讀。
 

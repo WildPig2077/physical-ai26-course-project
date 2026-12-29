@@ -3,7 +3,7 @@
 | 階段與研究問題 | 從這裡開始 |
 |---|---|
 | **[Entry Level · 三顆積木入盒](#entry-level)**<br>積木換了位置，機械手臂還能把三顆都放進盒子嗎？ | [雙相機實測](#entry-level) · [視覺對照](#視覺對照) · [54 回合互動表](#收納盒位置實驗) |
-| **[Advanced Level · 紅頂小房子](docs/advanced-level/README.md)**<br>固定方向下，v4 在兩台機器各完成 20/20 個開發擺位。兩件同時改位置和朝向，[前視原版完成 47/48 個開發擺位](docs/advanced-level/house-xy-yaw-d-seeds.md)。 | [堆疊實測](docs/advanced-level/house-assembly-baseline.md) · [方向實測](docs/advanced-level/house-xy-yaw-rollouts.md) · [倒放、扶正再堆疊](docs/advanced-level/house-righting.md) · [資料驗證](docs/advanced-level/README.md#資料驗證) · [重現清單](docs/advanced-level/README.md#重現清單) |
+| **[Advanced Level · 紅頂小房子](docs/advanced-level/README.md)**<br>固定方向下，v4 在兩台機器各完成 20/20 個開發擺位。兩件同時改位置和朝向，[前視原版完成 47/48 個開發擺位](docs/advanced-level/house-xy-yaw-d-seeds.md)。 | [四張相機畫面](#advanced-level) · [堆疊實測](docs/advanced-level/house-assembly-baseline.md) · [方向實測](docs/advanced-level/house-xy-yaw-rollouts.md) · [倒放、扶正再堆疊](docs/advanced-level/house-righting.md) · [資料驗證](docs/advanced-level/README.md#資料驗證) · [重現清單](docs/advanced-level/README.md#重現清單) |
 
 [文件總覽](docs/README.md) · [安裝環境](docs/getting_started.md) · [課程框架](#course-framework) · [協作規則](AGENTS.md)
 
@@ -168,6 +168,32 @@ BlockIL 直接求解回歸係數。圖中每一點代表一個正則化強度，
 - [位置取樣](docs/entry-level/position-sampling-proposal.md) · [速度、成功率、流暢度與動態適應實驗設計](docs/entry-level/experiment-protocol.md)
 
 </details>
+
+## Advanced Level
+
+**紅頂側倒時，機械手臂能先把它扶正，再蓋好小房子嗎？** [原創任務](docs/advanced-level/README.md)用示範學習抓放動作，根據影像估計兩件積木的位置和角度。直立抓放與側倒扶正分開驗證，以下均為開發實驗。
+
+<details open>
+<summary><b>從端面著地到屋頂就位</b>　展開或收合四張模擬相機畫面</summary>
+
+| ① 起步時紅頂側倒 | ② 從腕部看指尖推動 | ③ 撤手後重新定位 | ④ 堆疊後開爪撤離 |
+|---|---|---|---|
+| ![紅頂以三角形端面貼桌](docs/advanced-level/evidence/e-side.png) | ![指尖接觸並推動紅頂](docs/advanced-level/evidence/e-turn.png) | ![紅頂以底面站穩](docs/advanced-level/evidence/e-upright.png) | ![紅頂落在綠橋上，手臂已撤離](docs/advanced-level/evidence/e-stack.png) |
+
+這四張畫面來自同一次校準，未計入[側倒扶正的 240 次執行](docs/advanced-level/house-righting.md)。判分還要核對承重、速度、對齊和持續時間。
+
+</details>
+
+<details>
+<summary><b>兩件都轉向</b>　48 個開發擺位完成 47 題，為何還要另測 21 題？</summary>
+
+![示範的紅頂都在橋右側，雙旋轉開發組涵蓋左右兩側，仍有 21 格未測](docs/advanced-level/evidence/d-coverage.png)
+
+[原本 48 個家族](docs/advanced-level/house-xy-yaw-d-seeds.md)平均分布在六種轉角範圍內，配合相對位置後卻只出現 27 種組合。每個空格取第一個符合條件的新家族，[原前視策略另完成 20/21 題](docs/advanced-level/house-xy-yaw-gaps.md)。唯一逾時題已有支撐，但紅頂線速每隔一步就超標。
+
+</details>
+
+[判分與重現](docs/advanced-level/house-assembly-protocol.md) · [示範如何轉成動作](docs/advanced-level/house-visual-il.md) · [接觸、追蹤與 RL 的研究依據](docs/advanced-level/house-manipulation-literature.md)
 
 ## Course framework
 
