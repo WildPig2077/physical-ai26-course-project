@@ -1,8 +1,17 @@
-# BlockIL · 三顆積木入盒
+# Physical AI · Robot Learning from Evaluation Feedback
 
-**只看 10 次示範，機器手臂能抓到換了位置的積木嗎？** 我們讓 Franka Panda 從前視 RGB 學習抓放。凍結模型後，公開場景的 **50 組新擺位全部完成**。但當盒子移動 6 公分，夾爪開啟的位置幾乎沒變。
+| 階段與研究問題 | 從這裡開始 |
+|---|---|
+| **[Entry Level · 三顆積木入盒](#entry-level)**<br>積木換了位置，機械手臂還能把三顆都放進盒子嗎？ | [雙相機實測](#entry-level) · [視覺對照](#視覺對照) · [54 回合互動表](#收納盒位置實驗) |
+| **[Advanced Level · 紅頂小房子](docs/advanced-level/README.md)**（提案）<br>機械手臂能把三角柱放在橋形積木上，讓屋頂保持平穩嗎？ | [任務設計](docs/advanced-level/README.md#任務設計) · [資料驗證](docs/advanced-level/README.md#資料驗證) · [重現清單](docs/advanced-level/README.md#重現清單) |
 
-[英文報告 PDF](docs/entry-level/report.pdf)　·　[視覺對照](#視覺對照)　·　[54 回合互動表](#收納盒位置實驗)　·　[訓練與重現](scripts/blockil/README.md)　·　[課程框架](#course-framework)
+[文件總覽](docs/README.md) · [安裝環境](docs/getting_started.md) · [課程框架](#course-framework) · [協作規則](AGENTS.md)
+
+## Entry Level
+
+我們用 10 筆示範訓練 **BlockIL**，讓 Franka Panda 依前視 RGB 影像調整抓取動作。凍結模型後，公開場景的 **50 組新擺位全部完成**。但當盒子移動 6 公分，夾爪開啟的位置幾乎沒變。
+
+[Entry 英文報告 PDF](docs/entry-level/report.pdf)　·　[示範與訓練](#示範與訓練)　·　[重現程式](scripts/blockil/README.md)　·　[工程索引](docs/entry-level/README.md)
 
 ![實際自主抓取回合，左側前視相機，右側腕部相機。依序搬運藍色圓柱、綠色橋形積木、紅色三角柱。](docs/entry-level/blockil/rollout.webp)
 
@@ -26,7 +35,7 @@
 
 </details>
 
-## 視覺對照
+### 視覺對照
 
 **積木換了位置，依照影像調整抓取動作有多大幫助？**
 
@@ -69,7 +78,7 @@
 
 </details>
 
-## 收納盒位置實驗
+### 收納盒位置實驗
 
 **盒子平移 60 mm，夾爪開爪位置只改變了 0.23 mm。** 這是 24 回合、72 次開爪相對配對原位的水平位移中位數。實驗支持模型能容忍這些偏移，還不能證明它會追蹤盒子。
 
@@ -105,7 +114,7 @@
 
 </details>
 
-## 示範與訓練
+### 示範與訓練
 
 <details>
 <summary><b>從 10 筆增至 24 筆，哪些位置補到了？</b>　查看位置覆蓋圖</summary>
@@ -137,22 +146,22 @@ BlockIL 直接求解回歸係數。圖中每一點代表一個正則化強度，
 
 </details>
 
-## 重現與協作
+### 重現與協作
 
-[BlockIL 訓練與推論](scripts/blockil/README.md) · [校內報告的去識別版](docs/entry-level/report.pdf) · [組內 Hugging Face](https://huggingface.co/physical-ai26-course-project)
+[BlockIL 訓練與推論](scripts/blockil/README.md) · [Entry 報告（去識別版）](docs/entry-level/report.pdf) · [組內 Hugging Face](https://huggingface.co/physical-ai26-course-project)
 
-自製資料集及模型權重等待組織寫入權限。下方保留課程框架與操作指南，現階段可先用表格和圖表核對實測結果。
+自製資料集及權重尚待組織空間開放寫入。
 
 <details>
 <summary><b>小組工作索引與工程驗證</b></summary>
 
-### 分工與進度
+#### 分工與進度
 
 [文件總覽](docs/README.md) · [依工作找文件](docs/entry-level/README.md#依工作找文件) · [雙人進度圖](docs/entry-level/progress/physical-ai-execution-plan.md) · [驗收細項](docs/entry-level/tasks.md) · [驗收問題](docs/entry-level/progress/physical-ai-execution-explained.md) · [協作規則](AGENTS.md)
 
 示範端負責場景取樣、錄製、教師最佳化與位置覆蓋。學生端負責工程對齊、資料回讀、模型訓練及評測。雙方依[逐次紀錄](docs/entry-level/attempt-record-contract.md)、[驗收矩陣](docs/entry-level/validation-matrix.md)和 [Ground Truth 規格](docs/entry-level/ground-truth-collection.md)交接。正式驗收仍按各項合併紀錄與證據分別追蹤。
 
-### 環境與工程驗證
+#### 環境與工程驗證
 
 - [課程安裝指南](docs/getting_started.md) · [本機環境盤點](docs/entry-level/execution-readiness.md) · [整合矩陣](docs/entry-level/integration-matrix.md)
 - [工程對齊](docs/entry-level/engineering-alignment.md) · [入盒判定](docs/entry-level/toy-blocks-success.md) · [橋形碰撞](docs/entry-level/bridge-collision.md) · [關節阻尼](docs/entry-level/damping-replay.md) · [RMPflow 避牆](docs/entry-level/rmpflow-wall-test.md)
