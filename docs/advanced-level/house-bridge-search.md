@@ -79,3 +79,20 @@ python -B -m scripts.analysis.house_bridge_candidates \
 ### 重現降爪診斷
 
 在上述 Bash 範例的 `gap` 副本上另存工作目錄，或對乾淨的 #74 副本依序套用 `bridge-search.patch`、`ridge-lower.patch`。執行 `python -B -m pytest -q -p no:cacheprovider tests/test_house_ridge_lower.py` 可檢查新增的 43 項測試。沿用前述模擬與稽核指令，固定 `--pilot-seed 9322` 與模擬端 `--indices 70`，用新的輸出目錄。兩份差異檔都未啟用為預設控制器。
+
+## 同一個降爪抓姿，閉爪提早四步
+
+**第 70 題這次放穩，原判定也通過。** 這是看到前次夾空後的定向試驗，沒有在 96 題主表加分。兩個控制版本都先沿脊偏移 −19.5 mm、降爪 1.5 mm。[時機試驗版](evidence/ridge-preclose.patch)只在新增的降爪候選通過時，把持續閉爪提早 4 步（66.7 ms），再檢查一次接近間隙。若不合格，保留拒絕。其餘原可行候選不改。
+
+| 本組固定實測，9322 第 70 題 | [原時機](evidence/ridge-lower-9322-70.csv) | [提前四步](evidence/ridge-preclose-9322-70.csv) |
+|---|---:|---:|
+| 開始閉爪，步 | 656 | 652 |
+| 左、右指首次觸頂，步 | 661、662 | 656、658 |
+| 左、右指最後觸頂，步 | 687、678 | 1,081、1,081 |
+| 雙指互碰的步數 | 402 | 0 |
+| 第 656～1,080 步紅頂相對交接時的最大升高，mm | 1.27 | 177.89 |
+| 原判定與承重完成 | 兩者均失敗 | 兩者均於第 1,178 步完成 |
+
+- **相同條件。** 原始權重、起步、預備步、物體估計及前 651 步的命令與所記錄的關節、物件姿態和接觸一致。共同保存的 16 張影像全有像素差異。放置回授啟動前，七軸目標相同，只有第 652～655 步的夾爪命令不同。後段仍依各自的實際回授執行。
+- **成功時的接觸。** 重新計算的名義橋、屋、桌間隙分別為 5.746、8.820、14.371 mm。第 658～1,081 步兩指皆持續對紅頂有正力，第 1,083 步紅頂開始接觸綠橋。終點前 30 步紅頂和綠橋線速峰值分別 1.909、1.029 mm/s。沒有觸發力警報，另有 52 步桌面接觸清單非空、量到正向力為零。單次成功無法證明不同初始觀測都能成功。
+- **重現方式。** 在 #74 獨立副本依序套用 `bridge-search.patch`、`ridge-lower.patch`、`ridge-preclose.patch`。用同一份模型與第 70 題設定重跑並稽核。第三個差異檔附 12 個新測試，且同步更新降爪時機的 6 組雙向搜尋預期。用 `python -B -m pytest -q -p no:cacheprovider tests/test_house_ridge_lower.py tests/test_house_ridge_preclose.py tests/test_house_bridge_search.py tests/test_house_grasp_dwell.py tests/test_house_grasp_guard.py tests/test_house_refined_handoff.py tests/test_house_early_contacts.py` 可重跑 109 個相關測試。
