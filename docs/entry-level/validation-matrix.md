@@ -114,6 +114,20 @@ T018 保留實牆，分開驗證重設與移動。**J2 = −45° 是官方基準
 
 T020 在 `outputs/entry-level/us2/` 彙整首個分歧步與批次索引，回填決策表。T021 只修可重現且已定位的問題。T022 依[整合矩陣](integration-matrix.md)重跑受影響場景、[寫入](../../tests/test_episode_buffers.py)與 [Rollout](../../tests/test_rollout_wiring.py) 回歸。五項及回歸皆通過才放行工程版本。
 
+### T020 本組候選決策（待確認）
+
+[實測、首次分歧與決策依據](engineering-diagnostics.md#t020-工程決策草稿) · [證據包](https://github.com/WildPig2077/physical-ai26-course-project/releases/download/t020-evidence-3aa7b9e/T020-evidence-3aa7b9e.zip)
+
+| 項目 | 本組提案，可調整 | 採用前須確認 |
+|---|---|---|
+| T015、T016 | 沿用官方入盒判定、八維介面與共用有效控制參數 | 以採用初態重驗帶物及寫入 |
+| T017 觀測 | 自主錄製與 Rollout 各相機 60 Hz、FXAA、重設額外重繪 1 次、首步取像。取像步零錯配 | 先凍結分割與遮擋規則。另查可辨識舊輪廓、誤漏檢及動作錯步，缺可靠時序證據列待驗 |
+| T017 定位 | 640 × 480 完整可見形心的候選警示值（前視／腕部，px）為原圖對 GT 0.50／0.50、AV1 對 GT 1.25／1.00、同幀 AV1 對原圖 1.00／0.75 | 超標查明來源。J2 −26° 空夾回溯僅供訂候選值。新擺位與採用初態須重驗持物、遮擋、釋放及跨環境對應 |
+| T018 起步 | 保留官方 −45° 與先前 −35° 的失敗對照。建議共用起點 J2 −34°，其餘初角、底座與實牆不變 | 固定掃掠通過只適用本批範圍，實際路徑另驗 |
+| T019 接觸 | 原版與八段版尚未選定。建議按三顆自然入盒後的接觸與支撐驗收，無須刻意堆疊 | 待同回合三顆的盒底、盒壁或其他積木支撐證據 |
+
+以上為審查提案。T017、T020 保留未完成。五項證據與 T022 回歸未齊前，暫不放行正式批次。T023 另需 T040。
+
 ## 4. US3 官方八維介面交接（T023 至 T029）
 
 **只送學生能取得的八維動作，還能重現教師抓放嗎？** 現行 LeIsaac 略過 `reset` 後前 5 步。首列記第 6 步動作及[步前影像與關節位置](../../packages/simulator/src/simulator/tasks/template/single_arm_franka_cfg.py#L276-L290)，`object_position.*` 取[步後位置](../../packages/simulator/src/simulator/utils/lerobot_recorder.py#L67-L84)。[文字](../../packages/simulator/src/simulator/utils/lerobot_recorder.py#L159-L164)按環境核對。
