@@ -36,7 +36,12 @@ FROZEN = {
         "dc27c9320f8ac975b88367333152059c9e8e6e6e933c7decb9f88bc930b56950",
         "838dc09a4612df5ac88021108d59b4ec5073971426f46e6e71a69336d77a70cb",
     ),
+    4: (
+        "db42e1aff668968ddee5a1b78780ea186867db9920cefd3dcc3ff388f6b1e1a1",
+        "fa15d498171f684189398ede046881c1dcb3116c9b1f780fcfb6e0b365a45230",
+    ),
 }
+PRE_V4_COMMON = "5c5c2e1f493580fd086035987f77c9bbd63bcab14c1d64372a756ee53dd46815"
 
 
 def check(ok, message):
@@ -54,6 +59,8 @@ def verify_reference(summary, version, digest):
     )
     if source == {"house_visual_il.py": common}:
         return "common"
+    if version <= 3 and source == {"house_visual_il.py": PRE_V4_COMMON}:
+        return "common_v1_v3"
     check(
         source == {"house_visual_il.py": original[1]} and digest == original[0],
         "Unknown evaluation source or modified frozen checkpoint",
@@ -154,7 +161,9 @@ def check_development(directory, policy, model_hash, other=None):
 
 def unpack_frozen(archive, destination, version):
     """Only materialize the two hash-pinned files. Never execute bundled instructions."""
-    model_name, source_name = f"v{version}/model.npz", f"v{version}/house_visual_il.py"
+    # The original v4 portable archive places both files at the ZIP root.
+    prefix = "" if version == 4 else f"v{version}/"
+    model_name, source_name = prefix + "model.npz", prefix + "house_visual_il.py"
     expected = {model_name, source_name, "README.md", "SHA256SUMS"}
     with ZipFile(archive) as z:
         check(len(z.namelist()) == len(expected) and set(z.namelist()) == expected, "Wrong ZIP members")
