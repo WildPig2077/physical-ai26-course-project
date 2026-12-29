@@ -1,15 +1,30 @@
 # Physical AI 小組協作
 
+[文件總覽](docs/README.md) · [Entry Level 工作索引](docs/entry-level/README.md) · [Advanced Level 任務設計](docs/advanced-level/README.md)
+
 ## 本組開發與協作規則
 
 以下是小組的工作方式。撰寫文件、Issue 或 PR 時，針對每個項目說明**課程要求或官方預設**、**本組要做的事**及**驗證方式**。附上課程章節或程式路徑。表頭標明數值來源、單位和可否調整。由本組計算的結果要交代公式與分母，提案、範例、待定值及實測結果分開標示。
 
 - 開始前用 `git status -sb` 確認分支與本機修改，優先透過 GitHub CLI 查看相關 PR 和 Issue。先同步工作範圍與驗證方式，保留其他組員的變更。
-- **更新執行圖勾選。** 先用 `gh pr list --state all` 核對 GitHub 狀態，再用 `gh pr view <編號>` 查交付內容與驗證證據。依 [任務清單](docs/entry-level/tasks.md)的原有驗收條件，只有已合併且交付符合該任務要求時，才在[執行規劃圖](docs/entry-level/progress/physical-ai-execution-plan.html)預設勾選。待審提案、部分交付或已關閉未合併的 PR 保留未勾選。保留 A–H 分工、原 T 編號及勾選框，對應項目附 PR 連結。同步驗收細項與個人清單，核對總數、個人小計及重新開啟後的預設勾選。
 - 新工作從最新的 `origin/main` 開獨立分支，透過 PR 送審。只提交本次需要的檔案，不提交帳密、金鑰、資料集或模型權重，不變更共用密碼。
 - **本機優先。** 開發、資料前處理、驗證、測試與小規模實驗盡量在本機完成。依[專案說明](docs/getting_started.md)選擇環境，資料檢視、驗證與訓練用一般環境，錄製、物理測試與 Rollout 用模擬器環境。
 - 只有需要大量 GPU 運算或顯存時，才依 [GlowsAI 操作建議](docs/GlowsAI操作建議.md)使用雲端。開機前確認預估用量與釋放負責人，結束後核對備份、主機釋放狀態及實際扣點。
 - 每階段用臺灣繁體中文回報變更、驗證結果、未驗證項目與下一步。區分程式預設、實驗提案與實測結果。雲端實驗另附版本、設定及實際扣點。
+
+### 先確認影響範圍
+
+- 只改一個任務時，沿用[新增任務指南](docs/adding_new_task.md)的目錄與註冊方式。任務專屬設定和成功條件跟著該任務維護，文件按階段索引。
+- 改到共用錄製、模擬或驗證工具時，列出受影響的任務，分別回報新功能測試和既有任務回歸。只改文件時，檢查相對連結、頁內跳轉及展示檔案即可。
+- 同時呈現兩階段的數據時，分列任務、成功判準、樣本數和結果。保留 Entry 的公開評測、配對對照與移盒測試各自的分母。
+
+## Advanced Level｜自訂任務
+
+**課程要求（§2.2、§6.4）**　在模擬中設計原創任務，實作場景與成功檢查，調整學習流程，擴充本體論驗證工具並驗證資料。提供可重現的程式、設定、評測協定與清單。
+
+**本組工作方式**　從 [Advanced 文件入口](docs/advanced-level/README.md)連到該任務的設計、實驗設定及證據。將方案、已實作功能和實測結果分開標示。Entry 的 IL 限制、入盒判定、取樣範圍及 A–H／T 編號只適用於積木入盒。
+
+**驗證方式**　用成功、失敗和邊界案例檢查判定，再以已知覆蓋和缺口的資料測試驗證工具。依[重現清單](docs/advanced-level/README.md#重現清單)記錄版本、種子、資料切分與結果。
 
 ## Entry Level｜積木入盒（Toy Blocks Collection）
 
@@ -34,6 +49,8 @@
 修改生成位置請看[錄製指南](docs/data_collection.md)，修改覆蓋要求請看[位置驗證指南](docs/object_pose.md)。[公開 Rollout](docs/rollout.md) 另讀評測檔。錄製與驗證設定不會改變公開初始位置。私有評測使用不同位置，勿把公開區當成私有範圍。
 
 ### 接手任務與交接順序
+
+- **更新執行圖勾選。** 先用 `gh pr list --state all` 核對 GitHub 狀態，再用 `gh pr view <編號>` 查交付內容與驗證證據。依 [任務清單](docs/entry-level/tasks.md)的原有驗收條件，只有已合併且交付符合該任務要求時，才在[執行規劃圖](docs/entry-level/progress/physical-ai-execution-plan.html)預設勾選。待審提案、部分交付或已關閉未合併的 PR 保留未勾選。保留 A–H 分工、原 T 編號及勾選框，對應項目附 PR 連結。同步驗收細項與個人清單，核對總數、個人小計及重新開啟後的預設勾選。
 
 先看[雙人進度圖](docs/entry-level/progress/physical-ai-execution-plan.md#分工總覽與平行依賴圖)的八項工作，再查[驗收細項](docs/entry-level/tasks.md)的原 T 編號。個人清單見 [WildPig2077](docs/entry-level/progress/physical-ai-tasks-wildpig2077.md) 與 [KamiTing](docs/entry-level/progress/physical-ai-tasks-kamiting.md)。
 
