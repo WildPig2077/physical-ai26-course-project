@@ -1,21 +1,21 @@
 # A 工程對齊前測｜T015–T018
 
-**結論**　J2 初角 −35° 在重設和掃掠都碰牆，不能採用。共用控制設定在這批固定命令下能重現，仍有其他起步配置的反例。正式錄製與評估尚未放行。
+**結論**　T015 結尾判定與保存、T016 控制對齊已通過分項驗收。跨回合首步分歧只在碰牆組重現，由 T018 續追。J2 初角 −35° 在重設和掃掠都碰牆，不能採用。正式錄製與評估尚未放行。
 
-以下模擬實測來自 2026-12-27 的 `main` 基準 `5b4eee9`、Isaac Sim 5.1.0、Isaac Lab `4df6560`、LeRobot 0.4.4、Windows D3D12、單張 RTX 5070 Ti Laptop。此 PR 未修改教師、錄製程式、[公開評測](../../eval/toy_blocks_collection_eval.py)、原資產或共用參數。
+除另標版本的複核外，以下模擬實測來自 2026-12-27 的 `main` 基準 `5b4eee9`、Isaac Sim 5.1.0、Isaac Lab `4df6560`、LeRobot 0.4.4、Windows D3D12、單張 RTX 5070 Ti Laptop。此 PR 未修改教師、錄製程式、[公開評測](../../eval/toy_blocks_collection_eval.py)、原資產或共用參數。
 
 ## 整合範圍與放行條件
 
 [PR #44](https://github.com/WildPig2077/physical-ai26-course-project/pull/44) 已合入 `main` 的 `289cbfc`。[T014 錄製指南](../data_collection.md)提供追蹤、對帳、復原和索引反查方式。[T013 實測](attempt-tracking-validation.md)涵蓋 Windows D3D12、狀態機、雙環境、雙相機及新建 LeRobot v3 資料集。原資料集續錄、其他 Recorder 及長回合教師錄製仍待驗證。
 
-依 [T005](validation-matrix.md#3-us2-定位工程差異選定自主任務版本t015-至-t022)，以下各項仍需在採用版本驗收。
+依 [T005](validation-matrix.md#3-us2-定位工程差異選定自主任務版本t015-至-t022)，以下列出整合版的驗收進度。
 
-| 項目 | 前測判讀 | 採用前須確認 |
+| 項目 | 目前判讀 | 驗收依據或待辦 |
 |---|---|---|
-| T015 保存 | 舊批次判定和回讀一致 | 在整合版逐次對回結尾、實際寫入索引和影格數 |
-| T016 控制 | 固定命令在本批一致，另有起步分歧 | 複測首次分歧，分開記錄無接觸與碰牆條件 |
+| T015 保存 | 通過 | [整合版兩批對帳](toy-blocks-success.md)確認結尾、寫入索引與影格數 |
+| T016 控制 | 已驗收。控制生效值一致，無接觸組無分歧 | 採用配置若出現無接觸超差或控制值不同，回查 T016 |
 | T017 時序 | 重設首幀殘影未通過，物件欄位取自步後 | 重驗首幀及首筆保存。#35 投影與 T024 回讀須核對來源拍攝步、外參和物件姿態時點 |
-| T018 接觸 | −35° 候選未通過 | 保留實牆，重驗重設及移動全程的連桿接觸 |
+| T018 接觸 | 官方初角觸牆並出現跨回合分歧，−35° 候選未通過 | 保留實牆，重驗起步穩定性、雙相機首幀及移動全程的連桿接觸 |
 
 ## 離線整合回歸（2026-12-27）
 
@@ -30,11 +30,11 @@ python -m pytest -q tests/test_bridge_collision.py -rs
 
 - 在 `4931c11` 對 #44 的九批原始測例逐批執行 `python scripts/analysis/summarize_attempts.py <批次目錄> --verify-first-frame`。九批均退出 0。合計 26 次嘗試、10 次結尾成功、7 次確認寫入、0 次採用。保留原始品質狀態。
 - [A 證據包](https://github.com/WildPig2077/physical-ai26-course-project/releases/tag/a-diagnostics-e066177)清單 130 個檔案與還原的四份 RGB 雜湊相符。依包內 README 執行 T015 回讀、T017 兩種頻率的 `compare` 和 `validate.py`。兩輪的時序 CSV、JSON 逐檔一致，T016 六組比較和 T018 二十個案例的檢查均通過。這表示能從舊資料重現已知問題，T017、T018 仍阻擋放行。
-- 本輪未啟動 Isaac Sim，未產生整合版的新錄製或接觸資料。下文數值僅代表原基準的模擬結果。
+- 上述離線回歸未啟動 Isaac Sim。下列 T015、T016 另列合併後的實測。
 
 ## T015　結尾判定和實際保存
 
-[完整條件與證據](toy-blocks-success.md)涵蓋六面、壓線、旋轉及逐顆出界。兩環境、三輪、每輪 30 步的受控擺位中，三個判定來源 0 / 180 筆分歧，六次結尾恰有兩次達標，兩筆示範各讀回 25 列。這裡驗幾何及寫入，不代表教師抓取能力。
+[完整條件與證據](toy-blocks-success.md)涵蓋六面、壓線、旋轉及逐顆出界。在 `3aa7b9e` 的原版與八段橋形兩批受控擺位中，三個判定來源合計 0/360 筆分歧。12 次結尾有 4 次達標，4 段均寫入且各讀回 25 列。此項僅驗幾何及寫入。
 
 ## T016　相同動作進入模擬器後，兩側反應是否一致？
 
@@ -50,7 +50,27 @@ python -m pytest -q tests/test_bridge_collision.py -rs
 
 依[隔離測台指令](damping-replay.md)重跑 `native_0`、`aligned_0`，含逐軸階躍、週期運動及 60 步抓取等 16 段命令，各四個位置，64 / 64 組配對軌跡一致。這批測台用標準方塊及原版橋形，不含八段模型。
 
-另試 J2 −35° 空載 60 步，共用組首步已有 19.317 N，依 T005 排除。帶物只借用 #6 歷史命令和三顆起點，這次用原版橋形。第 356 步只代表接觸建立，未驗證搬運成功。先前 [#19](https://github.com/WildPig2077/physical-ai26-course-project/issues/19#issuecomment-8109821846) 的另一批 T040 試測在 18 對中有 9 對首步角度不同，J3 最大差 0.033595 rad。不得用本批零差異推論跨配置皆一致。
+另試 J2 −35° 空載 60 步，共用組首步已有 19.317 N，依 T005 排除。帶物只借用 #6 歷史命令和三顆起點，這次用原版橋形。第 356 步只代表接觸建立，未驗證搬運成功。
+
+<a id="t016-cross-reset"></a>
+
+### 跨回合複測與 T016 驗收（2026-12-28）
+
+**控制對齊通過。** [PR #16](https://github.com/WildPig2077/physical-ai26-course-project/pull/16) 與 [PR #48](https://github.com/WildPig2077/physical-ai26-course-project/pull/48) 的固定命令、空載與帶物對照已在 `3aa7b9e` 複核。上表 420 步為原版橋形。這次另以八段橋形重現 [#19 的起步分歧](https://github.com/WildPig2077/physical-ai26-course-project/issues/19#issuecomment-8109821846)，只驗證跨回合重設與共同動作區間，未重測抓取。
+
+本組在 Isaac Sim 5.1.0、60 Hz、seed 17 下啟動 12 個獨立程序。固定前六輪歷程、八維命令及擺位，依環境與回合配對。每對只比到該環境首次終止、重設前。七組共 162 對、1,656 個共同環境步。各步實際目標、阻尼、剛性、力矩或推力上限及速度上限均一致。
+
+| 本組對照條件 | 起始 J2 | 首步雙方碰牆／配對 | 首步關節角分歧／配對 | 最大首步角差（rad） |
+|---|---:|---:|---:|---:|
+| 官方初角、實牆 | −45° | 18/18 | 9/18 | 0.033595（J3） |
+| 官方初角、僅診斷時關閉牆碰撞 | −45° | 0/18 | 0/18 | 0 |
+| 保留實牆、只調起始 J2 | −0.45 rad | 0/18 | 0/18 | 0 |
+
+上表三組均沿用錄製側手動、Rollout 達標自動重設，各 120 個共同環境步。分母為配對數，重複試次不用來估計任務成功率。實牆下 9 對分歧均伴隨第三連桿對 New46、New47 的反力分配差異。其餘 9 對也碰牆，但沒有分歧。另四組兩端皆手動重設，官方初角實牆組仍有 18/36 對分歧。所有無接觸組在共同區間內七軸與雙指的位置、速度差均為零。
+
+**T018 續驗 [#19](https://github.com/WildPig2077/physical-ai26-course-project/issues/19)。** 關閉碰撞與 −0.45 rad 都只用來隔離原因。保留實牆，分開驗證重設穿透、首步偏移、起步穩定性、雙相機首幀及移動新增接觸。T020 記錄採用配置，T022 依 [T005](validation-matrix.md) 回歸受影響的空載與帶物重播。若無接觸仍超差或生效值不一致，回查 T016。
+
+[七組原始證據與複算程式](https://github.com/WildPig2077/physical-ai26-course-project/releases/tag/t016-cross-reset-3aa7b9e) · [分組 CSV](https://github.com/WildPig2077/physical-ai26-course-project/releases/download/t016-cross-reset-3aa7b9e/checks.csv) · [首步對照圖](https://github.com/WildPig2077/physical-ai26-course-project/releases/download/t016-cross-reset-3aa7b9e/comparison.png)
 
 ## T017　相機、狀態和保存列如何對時？
 

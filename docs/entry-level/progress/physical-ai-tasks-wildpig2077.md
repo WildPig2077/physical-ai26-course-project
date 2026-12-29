@@ -4,7 +4,7 @@
 
 先確認 B 的情境切分，同時準備 C 的抓放策略。錄製追蹤通過後補 A 的整臂測試。先小批交接，再正式蒐集。
 
-**已核對**　T003、T004。依合併與驗收證據勾選。展開各工作可查個人細項，所有 T 編號維持原主責。
+**已核對**　T003、T004、T006–T014（11/23 項）。T007–T014 依 PR #44 驗收，限已測的新建 LeRobot v3、雙環境與雙相機路徑；續錄、搬運中掉落對照及正式品質重播仍待驗。依合併與驗收證據勾選。展開各工作可查個人細項，所有 T 編號維持原主責。
 
 ## B 資料蒐集系統 · 主責
 
@@ -16,14 +16,14 @@
 - [x] **T003** 建立批次紀錄範本。每批可追溯程式、教師、物理、控制、資料版本、時間步長與輸出位置。 [PR #31 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/31)
 - [x] **T004** 定義逐次紀錄。區分成功、失敗、中止、寫入與採用，建立唯一嘗試鍵及配對鍵。 [PR #32 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/32)
 - [x] **T006** 隔離測試情境。原三顆切分已合併。盒位配對整組隔離，範圍和數量留待 T032。 [PR #33 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/33)
-- [ ] **T007** 建立嘗試紀錄。每次嘗試只有一個識別碼，例外與重複結束可追查。
-- [ ] **T008** 串接重設與停止。分開自身失敗、其他環境牽連中斷及手動停止。
-- [ ] **T009** 記錄首筆有效影格。保留重設與跳過前五步後的實際位置、時間及有效影格數。
-- [ ] **T010** 核對寫入索引。只在保存成功後關聯資料集索引。
-- [ ] **T011** 處理末輪和例外。未完成回合不得跨到下一次重設。
-- [ ] **T012** 重算資料差額。核對嘗試、成功、寫入、採用四種數量與來源。
-- [ ] **T013** 雙環境驗收。一成一敗、交換成功者、牽連中斷、無影格與末輪等案例均可反查。
-- [ ] **T014** 交付追蹤操作方式。記錄命令、恢復方法及已驗證的環境數與錄製模式。
+- [x] **T007** 建立嘗試紀錄。每次嘗試只有一個識別碼，例外與重複結束可追查。 [PR #44 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)
+- [x] **T008** 串接重設與停止。分開自身失敗、其他環境牽連中斷及手動停止。 [PR #44 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)
+- [x] **T009** 記錄首筆有效影格。保留重設與跳過前五步後的實際位置、時間及有效影格數。 [PR #44 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)
+- [x] **T010** 核對寫入索引。只在保存成功後關聯資料集索引。 [PR #44 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)
+- [x] **T011** 處理末輪和例外。未完成回合不得跨到下一次重設。 [PR #44 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)
+- [x] **T012** 重算資料差額。核對嘗試、成功、寫入、採用四種數量與來源。 [PR #44 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)
+- [x] **T013** 雙環境驗收。一成一敗、交換成功者、牽連中斷、無影格與末輪等案例均可反查。 [PR #44 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)
+- [x] **T014** 交付追蹤操作方式。記錄命令、恢復方法及已驗證的環境數與錄製模式。 [PR #44 已合併](https://github.com/WildPig2077/physical-ai26-course-project/pull/44)
 
 [查看完整條件與檔案路徑](../tasks.md#b-資料蒐集系統)
 
@@ -50,7 +50,7 @@
 <details>
 <summary>T019 · 個人檢查</summary>
 
-- [ ] **T019** 驗證實際夾持。對照接觸、滑落、整臂搬運及三顆正常入盒後的接觸與支撐，補足獨立夾具的限制。單顆綠塊試跑已留證據，三顆正常入盒後的接觸與支撐，以及 PR #44 合併後的整合驗收待做。[試跑報告](../toy-blocks-manipulation-contact.md) · [PR #46 待審](https://github.com/WildPig2077/physical-ai26-course-project/pull/46)
+- [ ] **T019** 驗證實際夾持。對照接觸、滑落、整臂搬運及三顆正常入盒後的接觸與支撐，補足獨立夾具的限制。單顆綠塊試跑已留證據，三顆正常入盒後的接觸與支撐，以及 PR #44 合併後的整合驗收待做。[試跑報告](../toy-blocks-manipulation-contact.md) · [PR #46 已合併，T019 部分交付](https://github.com/WildPig2077/physical-ai26-course-project/pull/46)
 
 [查看完整條件與檔案路徑](../tasks.md#a-工程環境與對齊)
 
