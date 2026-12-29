@@ -49,6 +49,13 @@ def check_checkpoint(weight, model_sha256=None, *, legacy=False):
     return expected
 
 
+def load_side_model(weight):
+    model = yaw.student.VisualIL(weight, expected_version=4).model
+    check(model["grip"].shape == (775,) and np.array_equal(model["events"], [215, 640]),
+          "Side recovery requires 775 rows and close/release at 215/640")
+    return model
+
+
 def predict(rgb, cam):
     return yaw.native(fallen_vision.estimate(rgb, **{k:cam[k] for k in ("pos_m","quat_wxyz","intrinsics")}))
 
@@ -461,7 +468,7 @@ def main():
     cases=case_specs(args.indices,pilot_seed=args.pilot_seed)
     model_file=args.model_dir/"model.npz"
     check_checkpoint(model_file, args.model_sha256)
-    model=yaw.student.VisualIL(model_file,expected_version=4).model
+    model=load_side_model(model_file)
     mm=height_mm(args.raise_push, args.raise_mm)
     check(not args.gate_trim or (args.kind=="vision" and mm==3), "Gate trim requires vision and +3 mm")
     check(not args.recovery or args.gate_trim, "Recovery requires --gate-trim")

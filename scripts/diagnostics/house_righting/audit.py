@@ -22,7 +22,7 @@ from scripts.diagnostics import house_xy_yaw_rollout as yaw, house_yaw_commands
 from . import controller, gate_adjust as trim, gate_lead, place_trim, push, raised_push, side_plan, vision
 from . import audit_reposition, grasp_dwell, release_guard
 from .rollout import (add_checkpoint_argument, add_height_arguments, add_pilot_argument,
-                      case_specs, check_checkpoint, height_mm, pilot_indices)
+                      case_specs, check_checkpoint, height_mm, load_side_model, pilot_indices)
 
 K = push.PREFIX
 SPEC = list(yaw.reset.cases(yaw.SEED, True))
@@ -678,7 +678,7 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
                 require(load(root/f"ep{row['index']:03d}/summary.json")==row,"episode differs from batch")
     else:
         require(indices is not None,"missing batch summary, supply --indices for partial diagnostics")
-    model = yaw.student.VisualIL(weight,expected_version=4).model
+    model = load_side_model(weight)
     rows = []
     for i in selected:
         try:

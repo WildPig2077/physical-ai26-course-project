@@ -2,6 +2,7 @@
 import hashlib
 import json
 
+import numpy as np
 import pytest
 
 from scripts.diagnostics.house_righting import audit, rollout
@@ -76,3 +77,24 @@ def test_batch_rejects_missing_or_changed_run_pin(checkpoint, declared):
     with pytest.raises(ValueError, match="trial checkpoint pin"):
         audit.batch(path.parent, "vision", path, raise_mm=3, pilot_seed=9322,
                     model_sha256=actual)
+
+
+@pytest.mark.parametrize("count,close,release", [(775, 215, 640), (774, 215, 640),
+                                               (776, 215, 640), (775, 214, 640), (775, 215, 639)])
+def test_rebuilt_v4_must_match_the_side_controllers_fixed_clock(tmp_path, count, close, release):
+    grip = np.ones(count)
+    grip[close:release] = -1.
+    model = dict(version=np.array(4), sigma=np.array(4), startup_end=np.array(close//2),
+                 grasp_raise_m=np.array(.005), beta=np.zeros((2, 5)), xy0=np.zeros((2, 2)),
+                 mean_p=np.zeros((count, 3)), mean_R=np.tile(np.eye(3), (count, 1, 1)),
+                 gains=np.zeros((count, 2)), reference=np.zeros((count, 7)),
+                 grip=grip, events=np.array([close, release]))
+    weight = tmp_path / 'model.npz'
+    np.savez(weight, **model)
+    # These are all valid v4 archives; only one fits this controller's clock.
+    assert rollout.yaw.student.VisualIL(weight, expected_version=4).version == 4
+    if (count, close, release) == (775, 215, 640):
+        assert rollout.load_side_model(weight)['grip'].shape == (775,)
+    else:
+        with pytest.raises(ValueError, match='775 rows'):
+            rollout.load_side_model(weight)
