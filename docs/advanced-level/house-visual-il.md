@@ -70,6 +70,26 @@ second = student.predict(None, None, None)
 
 每次呼叫只取下一筆命令。超過 775 列後維持最後一筆。開始新回合必須再次呼叫 `reset()`。
 
+### 側倒成屋後，速度會改變 v4 的訓練嗎？
+
+**既有權重不受這批末速影響。** [資料讀取與擬合](../../scripts/advanced/house_visual_il.py)從前視首圖取得像素座標，從 `action` 取得逐步示範目標，使用回合與影格索引對齊。物件線速及 Rollout 成敗都沒有進入 `fit`。用同一批 55 × 775 × 8 示範重算，12 個模型欄位和本次凍結版逐值完全相同。這只驗證原模型，不預測改用其他示範重新訓練的效果。
+
+接續上方重訓指令，將 `model` 換成實際的凍結版目錄。比較解開後的陣列，避免 ZIP 包裝差異影響核對。
+
+```python
+import numpy as np
+
+with np.load("model/model.npz", allow_pickle=False) as frozen, np.load(
+    "outputs/advanced/reproduction/v4/model.npz", allow_pickle=False
+) as refit:
+    assert set(frozen.files) == set(refit.files)
+    assert all(np.array_equal(frozen[k], refit[k]) for k in frozen.files)
+```
+
+**下次錄製有兩個影響。** [示範產生器](../../scripts/datagen/generate.py)經由[任務成功檢查](../../packages/simulator/src/simulator/datagen/state_machine/house_assembly.py)決定收錄哪些回合，速度可能間接影響選樣。分析成屋時可將[撤手後持續承重](../../scripts/diagnostics/house_righting/completion.py)與[含速度的原判定](../../packages/simulator/src/simulator/tasks/house_assembly/success.py)並列，兩者都保留。
+
+此外，原 55 筆示範全部在從零起算的第 215、640 列切換夾爪。[側倒實測](../../scripts/diagnostics/house_righting/rollout.py)先有 440 步扶正，接續抓放最多執行 760 步。第 1,178 步結束的回合只執行了 738 列抓放命令，存檔中的 775 列計畫仍有 37 列未執行。有些抓姿還會預先收爪。若要再訓練，須把扶正與抓放分段，核對實際動作和相位，排除未執行的計畫尾段，並重新劃分示範與評測資料。不能直接將這批評測回合併入既有 775 列的訓練集。
+
 ## 開發集實測與接觸診斷
 
 下列評測沿用[既有模擬環境](reproducibility-checklist.md)。只有第一行和第四行的命令需要 Isaac Sim。完整開發證據會保存兩台相機的所有新幀，需預留足夠空間。
