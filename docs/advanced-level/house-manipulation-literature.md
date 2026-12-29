@@ -4,7 +4,7 @@
 
 **先找出失敗發生在哪一步。** 新擺位有 7 題在手指接觸以前就停了，應先查關節追蹤。已接觸卻翻不動時要分開看桌面滑移、指尖滑移和翻轉力矩。放上後逾時，則需把質心瞬時速度和同一測點的位移分開檢查。這三件事可以在現有控制器上驗證，暫緩引入 RL。
 
-課程《Robot Learning from Evaluation Feedback》§2.2、§6.4 要求設計任務並用資料驗證改進。以下採[本組任務設計](house-assembly-xy-yaw.md)與 `packages/simulator/src/simulator/tasks/house_assembly/success.py` 的既有判定。文獻查核至 2026-12-29。引用 10 篇研究全文、1 篇摘要與 8 份 NVIDIA 文件。下列實測和對照設計屬本組，未使用正式保留集。
+課程《Robot Learning from Evaluation Feedback》§2.2、§6.4 要求設計任務並用資料驗證改進。以下採[本組任務設計](house-assembly-xy-yaw.md)與 `packages/simulator/src/simulator/tasks/house_assembly/success.py` 的既有判定。文獻查核至 2026-12-29。引用 12 篇研究全文、1 篇摘要與 8 份 NVIDIA 文件。下列實測和對照設計屬本組，未使用正式保留集。
 
 ## 1　側倒扶正時，找出先滑動的接觸面
 
@@ -99,7 +99,11 @@ python -B -m pytest -q tests/test_house_passive_stack_audit.py
 - **先測交界歸屬。** Stoiber 等 [SRT3D: A Sparse Region-Based 3D Object Tracking Approach for the Real World，IJCV 2022，§4.4、§5.1](https://arxiv.org/pdf/2110.12715#page=13)（[DOI](https://doi.org/10.1007/s11263-022-01579-8)）用已知模型渲染深度與物件標記，丟棄被遮擋的輪廓對應。原法已有追蹤初值。本組可由同一張 RGB 的紅、綠候選姿態聯合投影，按預測前後關係保留前景輪廓、略過被遮住的後景，並排除拱門內緣。不得讀模擬器真值遮罩或深度。
 - **把任務對稱和單張影像多解分開。** Meden 等 [BOP-Distrib: Revisiting 6D Pose Estimation Benchmarks for Better Evaluation under Visual Ambiguities，WACV 2026，圖 1、§3](https://arxiv.org/pdf/2408.17297)（[DOI](https://doi.org/10.1109/WACV61042.2026.00159)）顯示視角與遮擋會改變可區分的姿態。直立長軸沿用 180° 週期角差，179° 與 1° 差 2°。遮擋造成的其他角度候選保留分數差，不能因此視作等價。側倒另辨著地面及朝上軸。
 
-先在完全相同的首圖上核對 02-A、02-C、00-D，再以相同起步重跑全部家族。[現有結果](house-xy-yaw-rollouts.md)中，輪廓版總計 45/48 高於原版 43/48，雙旋轉 D 組卻是 10/12 對 11/12。兩者分表，另報抓空及放後逾時。
+先在完全相同的首圖上核對 02-A、02-C、00-D，再以相同起步重跑全部家族。[原 12 個家族](house-xy-yaw-rollouts.md)合併 A 到 D 時，輪廓版 45/48 高於原版 43/48。只看雙旋轉時卻是 10/12 對 11/12。[增至 48 個 D 家族](house-xy-yaw-d-seeds.md)後，輪廓版 43/48，原版 47/48。應分別回讀抓空、放置逾時和規劃拒絕。
+
+**物件方向等價，手腕的運動限制仍不同。** 第 9320-47 題揭露了[目前的選角限制](../../scripts/diagnostics/house_yaw_commands.py)。抓取與放置先依端點選定一對角度，之後只能讓兩端一起加減半圈，無法改變搬運時的相對轉角。應在第一個候選違反限制時，再比對其他等價抓放方向的整段關節角與角速度。
+
+Costanzo 等在 [Motion Planning and Reactive Control Algorithms for Object Manipulation in Uncertain Conditions，Robotics 2018，§3.2–3.3、圖 14 與 §5](https://www.mdpi.com/2218-6581/7/4/76)用理貨任務說明對稱物件的等價對齊仍要考慮工作空間、碰桌及關節限制。Wang 等的 [IKLink，ICRA 2024，演算法 1 與 §V.E](https://arxiv.org/pdf/2402.16154#page=4)以時間間隔和關節速限判斷相鄰解能否銜接。本組只借用逐步檢查可行性的原則，固定 v4 下 5 × 5 組手腕方向未涵蓋七軸的全部逆運動學解。
 
 ## 4　何時值得引入閉迴路學習？
 
