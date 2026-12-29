@@ -1,0 +1,4 @@
+numpy==1.26.0
+opencv-python-headless==4.11.0.86
+av==15.1.0
+pyarrow==21.0.0
