@@ -19,7 +19,8 @@ from PIL import Image
 from scripts.advanced.house_stability_probe import probe
 from scripts.diagnostics import house_xy_yaw_audit as shared
 from scripts.diagnostics import house_xy_yaw_rollout as yaw, house_yaw_commands
-from . import controller, gate_adjust as trim, push, raised_push, vision
+from . import controller, gate_adjust as trim, gate_lead, place_trim, push, raised_push, side_plan, vision
+from . import audit_reposition, grasp_dwell, release_guard
 from .rollout import add_height_arguments, add_pilot_argument, case_specs, height_mm, pilot_indices
 
 K = push.PREFIX
@@ -78,6 +79,20 @@ def require(ok, field):
 
 def same(a, b, field, tol=0):
     require(np.shape(a)==np.shape(b) and np.allclose(a,b,rtol=0,atol=tol), field)
+
+
+def same_info(recorded, expected, field, tol=1e-6):
+    """Check control diagnostics, including strings, Boolean flags and numeric arrays."""
+    require(isinstance(recorded, dict) and recorded.keys()==expected.keys(), field+" keys")
+    for key, value in expected.items():
+        item = recorded[key]
+        if isinstance(value, dict):
+            same_info(item, value, field+" "+key, tol)
+        elif isinstance(value, (bool, str)) or value is None:
+            require(type(item) is type(value) and item==value, field+" "+key)
+        else:
+            require(np.asarray(item).dtype.kind in "iuf", field+" "+key)
+            same(item,value,field+" "+key,tol)
 
 
 def sha(a):
@@ -231,9 +246,12 @@ def estimate(img,cal):
     return vision.estimate(img,cal["pos_m"],cal["quat_wxyz"],cal["intrinsics"])
 
 
-def check_prefix(t,row,scene,known,image,force,planner=push,*,raise_mm=None,gate_trim=False):
+def check_prefix(t,row,scene,known,image,force,planner=push,*,raise_mm=None,gate_trim=False,recovery=False):
     mm = height_mm(planner is raised_push and raise_mm is None, raise_mm)
     kind, state = row["kind"], scene["state"]
+    require(row.get("recovery", False) is recovery and (not recovery or gate_trim), "recovery protocol")
+    planner = side_plan if recovery else raised_push
+    correction = gate_lead if recovery else trim
     require(("gate_trim" in row)==gate_trim and (not gate_trim or
             (kind=="vision" and mm==3 and isinstance(row["gate_trim"],dict))), "gate trim protocol")
     q, v = t["joint_pos"], t["joint_vel"]
@@ -255,7 +273,7 @@ def check_prefix(t,row,scene,known,image,force,planner=push,*,raise_mm=None,gate
             # cross-platform contour differences must not feed through a second IK.
             try:
                 kwargs = {key:row["input"][key] for key in POSE}
-                paths,meta = raised_push.path(q[0],**kwargs,raise_mm=mm) if mm else push.path(q[0],**kwargs)
+                paths,meta = planner.path(q[0],**kwargs,raise_mm=mm) if mm else push.path(q[0],**kwargs)
             except ValueError:
                 meta = dict(ok=False,violations=["ik_rejected"])
     for key in ("ok","violations"):
@@ -267,7 +285,15 @@ def check_prefix(t,row,scene,known,image,force,planner=push,*,raise_mm=None,gate
             same(row["plan"][key],meta[key],key,.002)
         for key in ("ridge_dir_xy","push_dir_xy","palm_start_m","palm_end_m"):
             same(row["plan"][key],meta[key],key,1e-7)
-        m = push.geometry(q[:K+1],meta)
+        if recovery:
+            extras = ("tilt_deg","face_shift_mm","original_violations","original_tool_bridge_mm","ik_error_um")
+            for key in extras:
+                require((key in row["plan"])==(key in meta),"recovery plan fields")
+                if key == "original_violations":
+                    require(row["plan"].get(key)==meta.get(key), key)
+                elif key in meta:
+                    same(row["plan"][key],meta[key],key,.002)
+        m = (side_plan if recovery else push).geometry(q[:K+1],meta)
         same(m,t["measured_finger_mm"],"measured finger locations",1e-5)
     c = t["contacts"][:K+1]
     hazard = (c[:,6]>0)|(force[:K+1,:,0].max(1)>0)
@@ -292,14 +318,11 @@ def check_prefix(t,row,scene,known,image,force,planner=push,*,raise_mm=None,gate
         prefix = np.array([ctl.update(ref,q[j],v[j]) for j,ref in enumerate(t["nominal_arm"])])
         if gate_trim and i>trim.START:
             require(len(a)==trim.START, "gate trim start")
-            expected_trim = trim.pulse(q[trim.START], a[-1], row["input"])
-            recorded = row["gate_trim"]
-            require(recorded.keys()==expected_trim.keys() and
-                    recorded["safe"] is expected_trim["safe"], "trim clearance")
-            for key in ("residual_rad","delta_rad","clearance_mm"):
-                same(recorded[key],expected_trim[key],"gate trim "+key,1e-6)
+            lead = {"qd": v[trim.START]} if recovery else {}
+            expected_trim = correction.pulse(q[trim.START], a[-1], row["input"], **lead)
+            same_info(row["gate_trim"],expected_trim,"gate trim")
             for j in range(trim.START,i):
-                prefix[j] = trim.adjust(prefix[j],expected_trim,j)
+                prefix[j] = correction.adjust(prefix[j],expected_trim,j)
         require(ctl.clips==row["rate_limited_steps"],"rate limiter")
         require((abs(np.diff(np.vstack((q[0,:7],prefix[:,:7])),axis=0))*60<=push.p.LIMIT).all(),"command rate")
     else:
@@ -318,7 +341,7 @@ def check_prefix(t,row,scene,known,image,force,planner=push,*,raise_mm=None,gate
     return meta, issued
 
 
-def handoff(row, t, image, model, meta, issued):
+def handoff(row, t, image, model, meta, issued, *, recovery=False, refined_handoff=False):
     cal = row["new_cameras"]["front"]
     post = estimate(image,cal)
     require(post["reason"]==row["after"]["reason"] and post["ok"]==row["after"]["ok"],
@@ -330,12 +353,20 @@ def handoff(row, t, image, model, meta, issued):
            "plan_rejected" if not meta["ok"] else "no_visual_handoff")
     if want:
         try:
-            pose = yaw.from_image(image,cal,visible=False)
-            cmd, plan = yaw.make_plan(house_yaw_commands.plan,model,t["joint_pos"][K],pose)
+            if recovery:
+                pose, cmd, plan, guard = grasp_dwell.plan(
+                    model,t["joint_pos"][K],image,cal,grasp_dwell.reference(row),
+                    **({"refine":True} if refined_handoff else {}))
+            else:
+                pose = yaw.from_image(image,cal,visible=False)
+                cmd, plan = yaw.make_plan(house_yaw_commands.plan,model,t["joint_pos"][K],pose)
         except (ValueError,RuntimeError) as exc:
             require(row["planning_error"]==f"{type(exc).__name__}: {exc}", "planning failure")
             end = "followup_planning_error"
         else:
+            if recovery:
+                same_info(row.get("grasp_guard"),guard,"approach clearance",2e-4)
+                require(plan.get("violations")==row["followup_plan"].get("violations"),"handoff violations")
             executed = bool(cmd is not None and plan.get("ok") and not plan.get("violations"))
             require(plan.get("ok")==row["followup_plan"].get("ok"),"handoff IK")
             for color in ("red","green"):
@@ -344,10 +375,26 @@ def handoff(row, t, image, model, meta, issued):
                         same(row["pose_input"][color][key],pose[color][key],"handoff "+key,1e-6)
             end = "followup_plan_rejected"
             if executed:
+                if recovery and row["steps"] > K + place_trim.DECIDE:
+                    q = t["joint_pos"]
+                    cmd, brake = place_trim.adjust(cmd,q[K+place_trim.EARLY],q[K+place_trim.DECIDE])
+                    same_info(row.get("place_trim"),brake,"placement brake",2e-5)
+                if recovery and row["steps"] > K + release_guard.DECIDE:
+                    pickup = q[K+release_guard.FIRST:K+release_guard.LAST+1]
+                    cmd, delay = release_guard.adjust(cmd,pickup,q[K+release_guard.EARLY],q[K+release_guard.DECIDE],
+                                                      trim_applied=brake["applied"], micro=refined_handoff)
+                    same_info(row.get("place_delay"),delay,"release timing",2e-5)
                 same(t["followup"],cmd,"v4 plan",3e-6)
                 same(t["action"][K:],t["followup"][:row["steps"]-K],"v4 command execution")
                 end = "sustained_stack" if row["stacked"] else "stack_timeout"
-    require(row["termination"]==end and row["executed_followup"]==executed,"unexpected termination")
+    require(("grasp_guard" in row)==(recovery and want and end!="followup_planning_error"),
+            "unexpected approach intervention")
+    require(("place_delay" in row)==(recovery and executed and row["steps"] > K+release_guard.DECIDE),
+            "unexpected release intervention")
+    require(("place_trim" in row)==(recovery and executed and row["steps"] > K+place_trim.DECIDE),
+            "unexpected placement intervention")
+    require(row["termination"]==end and row["executed_followup"] is executed,"unexpected termination")
+    require(row["stacked"] is (executed and end=="sustained_stack"), "inconsistent stack flag")
     require(row["steps"]>K if executed else row["steps"]==K,"extra or missing steps")
 
 
@@ -369,7 +416,7 @@ def righted(row,t):
 
 
 def check_stop(n, stacked, hits):
-    require(stacked==bool(len(hits)) and (n==hits[0] if len(hits) else n in (K,1200)),
+    require(stacked==bool(len(hits)) and (K < n == hits[0] <= 1200 if len(hits) else n in (K,1200)),
             "incorrect first sustained result")
 
 
@@ -399,6 +446,8 @@ def outcome(row,t,force,fk_err,meta,issued):
     tilt = t["red_tilt_deg"][w]
     move = t["red_center_m"][K,:2]-t["red_center_m"][0,:2]
     touch = np.flatnonzero(c[w,3 if active=="left" else 4]>0)+1 if issued else []
+    if issued and "reposition" in row:
+        touch = touch[touch > row["gate"]["step"]]
     # These are the lowest measured finger vertices, not contact points.
     tips = t["measured_finger_mm"][:,0] if issued else None
     full = slice(row["gate"]["step"]+18,row["gate"]["step"]+73) if issued else None
@@ -437,9 +486,10 @@ def check_height(record, mm):
             and record.get("raise_push") is bool(mm),"height intervention")
 
 
-def audit(folder,index,kind,model,planner=push,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False):
+def audit(folder,index,kind,model,planner=push,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False):
     mm = height_mm(planner is raised_push and raise_mm is None, raise_mm)
     row,scene = load(folder/"summary.json"),load(folder/"reset.json")
+    require(row.get("refined_handoff",False) is refined_handoff and (not refined_handoff or recovery), "episode release flag")
     if not legacy:
         check_height(row,mm)
     for name in ("reset.json","trace.npz"):
@@ -449,11 +499,21 @@ def audit(folder,index,kind,model,planner=push,legacy=False,*,raise_mm=None,pilo
     known = start(scene,row,t,index,kind,pilot_seed=pilot_seed)
     images = frames(folder,row,scene)
     force,err = check_samples(t,row,scene)
-    meta,issued = check_prefix(t,row,scene,known,images[0],force,raise_mm=mm,gate_trim=gate_trim)
-    handoff(row,t,images[K],model,meta,issued)
+    require("reposition" not in row or (recovery and kind == "vision" and gate_trim and mm == 3),
+            "Unexpected reposition protocol")
+    extra = audit_reposition.verify(folder, t, row, scene, images[0], force) if recovery else None
+    if extra is not None:
+        meta, issued = extra
+    else:
+        meta,issued = check_prefix(t,row,scene,known,images[0],force,raise_mm=mm,gate_trim=gate_trim,recovery=recovery)
+    handoff(row,t,images[K],model,meta,issued,recovery=recovery,refined_handoff=refined_handoff)
     result = outcome(row,t,force,err,meta,issued)
     result["pilot_seed"] = pilot_seed
     result["assigned_raise_mm"] = mm
+    if recovery:
+        extra = row.get("reposition", {})
+        result.update(reposition=int(bool(extra)), pre_gate_step=extra.get("gate", {}).get("step"),
+                      reposition_status=extra.get("status", ""))
     return result
 
 
@@ -478,12 +538,34 @@ BASE_YAW = "3a63db707da7b802a34df85e730a6fd60731cb2b43e387e5996334be2900c949"
 TRIM_POLICY = "84a5ed86c62a96a7642546c73ca2a4d82fe6f15c24f0256b31b3815df7b274ad"
 
 
-def sources(manifest,weight,raised=False,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False):
+# The #72 runner recorded the trim flag. Two later copies extend only
+# the accepted seed list. All three use the same motion kernels.
+# One frozen development build could retry a path which had already
+# received the +3 mm offset. Permit only that exact archived set of files.
+# Every recorded path, reference and command must also match a fresh
+# reconstruction using today's conservative guard or the audit fails.
+FIRST_RECOVERY_RUNNER = "f7e5a074b2112fcd83175cdb7412c4f3a1593a69e883354d9bb8f64aaf07d814"
+FIRST_SIDE_PLAN = "8bd4afc9f2a6586b3f557d9beac4491b2b99ae367b2f97eb72ac35ddd0f9b728"
+FIRST_DWELL = "30c485f8fa9ad07d0e6348f24edd8001029e6ce35fa69e7ae9137b784880da32"
+FIRST_RELEASE = "7e94505e78e670093f562e6b53c01fced0e116c73ac2695bfb30675440c63828"
+GUARDED_SIDE_PLAN = "7ac14a268cc60e8d4f452524856e3eec98a01c17db9e9198348cd01b3a2ac37f"
+
+
+PRE_RECOVERY = {
+    "056bc81b7aaa35812f27d92f339495b5a498b02e646948599a333251db1dd6e1": (9323,),
+    "6ae3954d55adf98903fea29df474eab7f5cf73f125cb15e9c1ec66ee94f04fec": (9317,9318,9321),
+    "7a06c9a0a6f34d085646bd7edbb7a66675ac12dae3144f15ca8de1b29c8fdc82": (9322,),
+}
+
+
+def sources(manifest,weight,raised=False,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False):
     """Require a complete inventory. Return True only for pre-flag archives."""
     pilot_indices(pilot_seed)
     mm = height_mm(raised,raise_mm)
     require(weight.name=="model.npz" and yaw.replay.digest(weight)==yaw.FROZEN[4][0],"wrong v4 weights")
     require(type(gate_trim) is bool and (not gate_trim or (not legacy and mm==3)),"invalid gate trim protocol")
+    require(type(recovery) is bool and (not recovery or gate_trim), "invalid recovery protocol")
+    require(type(refined_handoff) is bool and (not refined_handoff or recovery), "invalid release protocol")
     if legacy:
         require(pilot_seed in (9317,9318), "no legacy recording for this seed")
         expected = LEGACY.copy()
@@ -497,12 +579,23 @@ def sources(manifest,weight,raised=False,legacy=False,*,raise_mm=None,pilot_seed
         return True
     else:
         from .rollout import source_files
-        files = source_files(weight,raise_mm=mm,gate_trim=gate_trim)
+        opts = {"recovery": True} if recovery else {}
+        files = source_files(weight,raise_mm=mm,gate_trim=gate_trim,**opts)
         expected = {p.name:p for p in files}
         pins = {}
+        runner = manifest.get("rollout.py")
+        if runner == FIRST_RECOVERY_RUNNER:
+            require(recovery and not refined_handoff and pilot_seed in (9318,9321,9322)
+                    and manifest.get("side_plan.py")==FIRST_SIDE_PLAN
+                    and manifest.get("grasp_dwell.py")==FIRST_DWELL
+                    and manifest.get("release_guard.py")==FIRST_RELEASE, "wrong first recovery build")
+            pins = {"rollout.py":runner, "release_guard.py":FIRST_RELEASE, "grasp_dwell.py":FIRST_DWELL}
+        if runner in PRE_RECOVERY:
+            require(not recovery and pilot_seed in PRE_RECOVERY[runner],"wrong pre-recovery launch")
+            pins["rollout.py"] = runner
         for name,(digest,seeds,adjusted) in ARCHIVED.items():
             if manifest.get(name)==digest:
-                require(pilot_seed in seeds and gate_trim==adjusted, "wrong archived seed or trim")
+                require(not recovery and pilot_seed in seeds and gate_trim==adjusted, "wrong archived seed or trim")
                 expected[name] = expected.pop("rollout.py")
                 pins = {name:digest, "house_xy_yaw_rollout.py":BASE_YAW}
                 if adjusted:
@@ -510,11 +603,15 @@ def sources(manifest,weight,raised=False,legacy=False,*,raise_mm=None,pilot_seed
                 break
         require(len(files)==len(manifest) and expected.keys()==manifest.keys(),"source inventory")
         for name,path in expected.items():
-            if name in pins:
+            if name=="side_plan.py" and manifest[name]==FIRST_SIDE_PLAN:
+                require(recovery and runner==FIRST_RECOVERY_RUNNER
+                        and pilot_seed in (9318,9321,9322), "wrong first recovery build")
+                check_source(path, GUARDED_SIDE_PLAN)
+            elif name in pins:
                 require(manifest[name]==pins[name],"archived source mismatch "+name)
             else:
                 check_source(path,manifest[name])
-        return bool(pins)
+        return bool(pins) and runner not in PRE_RECOVERY and runner!=FIRST_RECOVERY_RUNNER
 
 
 def select(ids,subset,*,pilot_seed=yaw.SEED):
@@ -527,7 +624,7 @@ def select(ids,subset,*,pilot_seed=yaw.SEED):
     return subset
 
 
-def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False):
+def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False):
     """Verify a whole launch, or an explicitly requested diagnostic subset."""
     mm = height_mm(raised,raise_mm)
     trial = load(root/"trial.json")
@@ -537,7 +634,10 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
         check_height(trial,mm)
         require(trial["task"]==yaw.paired.TASK and trial["warmup_steps"]==5,"task or warmup")
     manifest = trial["source_sha256"]
-    archived = sources(manifest,weight,legacy=legacy,raise_mm=mm,pilot_seed=pilot_seed,gate_trim=gate_trim)
+    archived = sources(manifest,weight,legacy=legacy,raise_mm=mm,pilot_seed=pilot_seed,
+                       gate_trim=gate_trim,recovery=recovery,refined_handoff=refined_handoff)
+    require(trial.get("recovery",False) is recovery,"trial recovery flag")
+    require(trial.get("refined_handoff",False) is refined_handoff,"trial release flag")
     require(not gate_trim or kind=="vision", "trim requires vision")
     require(("gate_trim" not in trial) if archived else trial.get("gate_trim") is gate_trim, "trial trim flag")
     ids = trial["indices"]
@@ -550,6 +650,8 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
     complete = (root/"summary.json").exists()
     if complete:
         summary = load(root/"summary.json")
+        require(summary.get("recovery",False) is recovery,"summary recovery flag")
+        require(summary.get("refined_handoff",False) is refined_handoff,"summary release flag")
         require(("gate_trim" not in summary) if archived else summary.get("gate_trim") is gate_trim,
                 "summary trim flag")
         if not legacy:
@@ -576,7 +678,7 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
     for i in selected:
         try:
             result = audit(root/f"ep{i:03d}",i,kind,model,legacy=legacy,raise_mm=mm,pilot_seed=pilot_seed,
-                           gate_trim=gate_trim)
+                           gate_trim=gate_trim,recovery=recovery,refined_handoff=refined_handoff)
         except Exception as exc:
             raise ValueError(f"{kind} ep{i:03d}: {exc}") from exc
         result.update(legacy=int(legacy),gate_trim=int(gate_trim),complete_launch=int(complete and len(selected)==len(ids)))
@@ -601,7 +703,8 @@ def main():
     args = build_parser().parse_args()
     require(not args.out.exists(),"fresh output required")
     rows = batch(args.root,args.kind,args.model_dir/"model.npz",args.raise_push,args.legacy,args.indices,
-                 raise_mm=args.raise_mm,pilot_seed=args.pilot_seed,gate_trim=args.gate_trim)
+                 raise_mm=args.raise_mm,pilot_seed=args.pilot_seed,gate_trim=args.gate_trim,recovery=args.recovery,
+                 refined_handoff=args.refined_handoff)
     with args.out.open("x",encoding="utf-8",newline="") as f:
         writer = csv.DictWriter(f,fieldnames=list(rows[0]))
         writer.writeheader()
