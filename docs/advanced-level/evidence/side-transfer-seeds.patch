@@ -1,0 +1,10 @@
+diff --git a/scripts/diagnostics/house_righting/rollout.py b/scripts/diagnostics/house_righting/rollout.py
+--- a/scripts/diagnostics/house_righting/rollout.py
++++ b/scripts/diagnostics/house_righting/rollout.py
+@@ -425,5 +425,5 @@
+
+-PILOT_SEEDS = (9317, 9318, 9321, 9322, 9323)
++PILOT_SEEDS = (9317, 9318, 9321, 9322, 9323, 9324, 9325)
+
+
+ def add_pilot_argument(parser):
