@@ -10,6 +10,8 @@ Entry 的[去識別版報告](https://huggingface.co/physical-ai26-course-projec
 
 **上一輪：2026-12-29 21:50（臺灣）收檔。** [視覺補推實測](docs/advanced-level/house-tip-assist.md#完整批次實測)已回讀，效果未定。 本輪已收檔，沒有排隊中的實驗。**要重現已發表的 96 題，請用 [#74 修正版](https://github.com/WildPig2077/physical-ai26-course-project/commit/550aaf4c9a745050f4368373f79a3f7e6aeb4061)**。若以承重完成為優先，首版仍值得保留。兩版使用相同的 VisualIL v4 權重。後續 [#75](https://github.com/WildPig2077/physical-ai26-course-project/pull/75) 和 [#77](https://github.com/WildPig2077/physical-ai26-course-project/pull/77) 的定向試驗均獨立記錄，未套用為預設控制器，也沒有重新訓練。
 
+**整批回歸先看版本。** [G1 在 L40S 的 9323](docs/advanced-level/house-grasp-review.md#整合版實測)承重 24/24，原判定 20/24。第 77 題翻正並完成。G2 在 Windows 的 9322 兩項均為 24/24，雲端第 58 題仍未翻正。兩台機器、兩個版本的數字分開報告。
+
 ## 接續工作
 
 先看[抓取對照與重現方式](docs/advanced-level/house-grasp-review.md)。接著檢查翻轉時滑走的擺位及四批共 96 題的完整回歸。舊的 96 題表保持原分母。
