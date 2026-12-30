@@ -10,6 +10,16 @@
 - 組員的七筆 v4（`8437a65b151e`）已完成固定朝向的直立開發題 20/20。側倒 9322 第 68–71 題兩個判定均由 3/4 提高到 4/4，9323 第 60–63 題在交接時只有對照。原始權重未隨 PR 發布。
 - 本次用原來的 **55 筆 v4**（`db42e1aff668`）做獨立驗證。凍結 [#78 對照](https://github.com/WildPig2077/physical-ai26-course-project/commit/e3c20af80bba54a9c29dbac65a594bc957a1864b) 和 [#79 固定高度](https://github.com/WildPig2077/physical-ai26-course-project/commit/2ef8787c18355e16c3f1954cdd7a1741c84edda0)。模型保持相同，兩版皆用雙相機 30 Hz、物理 60 Hz、上限 1,200 步和同一份成功判定。每批從新程序開始並按題號順序執行。
 
+## GlowsAI 的完整批次
+
+RTX 4090，Isaac Sim 5.1.0，原 55 筆 v4。每個版本從新程序按 56–79 執行。每題重新核對來源、命令、影像、接觸與末窗承重。「原判定」另有線速要求。手臂碰桌在此獨立記錄，沒有更改任一判定。
+
+| 開發種子 | #78 持續承重 → #79 | #78 原判定 → #79 | 新增／退步 | 證據 |
+|---|---|---|---|---|
+| 9322 | 22/24 → 23/24 | 22/24 → 23/24 | 新增 70，沒有退步。58 兩版皆無法交接 | [24 對](evidence/cloud55-9322.csv) · [來源與差異](evidence/cloud55-9322-summary.json) |
+
+9322 有 20 對起始狀態相同、15 對前 440 步命令和物理量都相同，沒有一對第 440 步的前視影像逐位元相同。第 70 題的起始與運動前段相同，#79 選了 −18.5 mm 的抓點，總降爪 4.5 mm，左指在第 651 步碰桌 1 步，峰力 1.562 N。這是兩版整體結果。要分辨降爪量的效應，請看後面的固定輸入試驗。此批不與同題的 Windows 重測相加。
+
 ## Windows 上的兩組四題
 
 Isaac Sim 5.1.0、D3D12、RTX 5070 Ti Laptop。每行有四個已曝光的擺位，各跑兩版。
@@ -60,6 +70,8 @@ Isaac Sim 5.1.0、D3D12、RTX 5070 Ti Laptop。每行有四個已曝光的擺位
 另見[第 68 題的二次觀測與傾腕對照](house-pixel-margin.md)。近橋時翻轉失敗發生在抓取前，需要另外檢查第二推的實測指尖淨空。
 
 ## 如何重算
+
+完整批次沿用下列指令並移除 `--indices`，指定各自的種子和目錄。比較含[追蹤修正](house-ridge-tracking.md)的整合版時，候選在模擬與原始稽核使用 `--retry-ridge --pixel-margin --early-lift --ridge-reseat --ridge-track` 並保留額外降爪 0 mm。配對工具則使用 `--retry-ridge --pixel-margin --tracked-push`。工具會逐一核對這些開關與額外程式來源，混用不同版本、缺題或共享成功判定不同均拒絕產表。
 
 使用兩個可信的凍結程式目錄，各自核對來源、預定影像、感測、命令與完整批次摘要。下例目錄為代稱，原始封包和權重由組內保管。兩個版本分別執行 `scripts.diagnostics.house_righting.rollout`，共用 `--kind vision --raise-mm 3 --gate-trim --recovery --refined-handoff --headless --enable_cameras --device cuda:0`、權重目錄、種子和題號，各自提供新輸出目錄。僅候選加 `--ridge-extra-drop-mm 4`。Windows 另依[啟動說明](house-local-rebuild.md)設定 D3D12。
 

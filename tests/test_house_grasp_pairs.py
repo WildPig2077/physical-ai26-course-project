@@ -149,7 +149,8 @@ def test_only_explicit_margin_comparison_can_change_reposition_source(tmp_path, 
             "--control-retry-ridge", "--retry-ridge"]
     seen = []
 
-    def audited(code, roots, seeds, weight, pin, drop, retry, pixel_margin=False):
+    def audited(code, roots, seeds, weight, pin, drop, retry, pixel_margin=False, tracked=False):
+        assert not tracked
         seen.append((retry, pixel_margin))
         arm = run(9323, candidate=pixel_margin)
         arm["common"]["side_reposition.py"] = str(code)
@@ -172,13 +173,47 @@ def test_only_explicit_margin_comparison_can_change_reposition_source(tmp_path, 
     assert summary["candidate_code"]["side_reposition.py"] == "b"
 
 
+@pytest.mark.parametrize("error", ["", "missing", "shared"])
+def test_explicit_tracked_push_keeps_module_pins_and_shared_checks(tmp_path, monkeypatch, error):
+    out = tmp_path/"tracked.csv"
+    monkeypatch.setattr(sys, "argv", ["pairs", "--control-code", "a", "--candidate-code", "b",
+                        "--control", "old", "--candidate", "new", "--model-dir", "v4",
+                        "--out", str(out), "--pilot-seed", "9323", "--indices", "60", "61", "--tracked-push"])
+
+    def audited(code, *args, tracked=False):
+        assert tracked == (str(code) == "b")
+        arm = run(9323, candidate=tracked)
+        if tracked:
+            arm["common"].update(dict.fromkeys(pairs.TRACK_SOURCES, "digest"))
+            if error == "missing":
+                del arm["common"]["ridge_track.py"]
+            if error == "shared":
+                arm["common"]["success.py"] = "different"
+            for row in arm["rows"]:
+                row.update(dict.fromkeys(pairs.TRACK_ACTIONS, int(row["index"] == 61)))
+        return [arm]
+
+    monkeypatch.setattr(pairs, "audited", audited)
+    if error:
+        with pytest.raises(ValueError, match="missing push source|different scene"):
+            pairs.main()
+        assert not out.exists()
+        return
+    pairs.main()
+    report = json.loads((tmp_path/"tracked-summary.json").read_text())
+    for key in pairs.TRACK_SOURCES:
+        assert report["candidate_code"][key] == "digest"
+    for key in pairs.TRACK_ACTIONS:
+        assert report["candidate"][key] == ["9323-61"]
+
+
 def test_cli_writes_no_input_paths_and_refuses_overwrite(tmp_path, monkeypatch):
     out = tmp_path/"pairs.csv"
     monkeypatch.setattr(sys, "argv", ["pairs", "--control-code", "private-a", "--candidate-code", "private-b",
                         "--control", "private-baseline", "--candidate", "private-trial", "--model-dir", "private-v4",
                         "--out", str(out), "--pilot-seed", "9323", "--indices", "60", "61"])
     runs = iter(([run(9323)], [run(9323, candidate=True)]))
-    monkeypatch.setattr(pairs, "audited", lambda *a: next(runs))
+    monkeypatch.setattr(pairs, "audited", lambda *a, **kw: next(runs))
     pairs.main()
     summary = (tmp_path/"pairs-summary.json").read_text()
     assert json.loads(summary)["n"] == 2

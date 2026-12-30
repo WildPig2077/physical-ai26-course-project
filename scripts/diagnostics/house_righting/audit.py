@@ -20,7 +20,7 @@ from scripts.advanced.house_stability_probe import probe
 from scripts.diagnostics import house_xy_yaw_audit as shared
 from scripts.diagnostics import house_xy_yaw_rollout as yaw, house_yaw_commands
 from . import controller, gate_adjust as trim, gate_lead, place_trim, push, raised_push, side_plan, vision
-from . import audit_reposition, grasp_dwell, release_guard
+from . import audit_reposition, early_lift as lift, grasp_dwell, release_guard, ridge_reseat as reseat, ridge_track as track
 from .rollout import (add_checkpoint_argument, add_grasp_height_argument, add_height_arguments, add_pilot_argument,
                       case_specs, check_checkpoint, height_mm, load_side_model, pilot_indices)
 
@@ -247,10 +247,13 @@ def estimate(img,cal):
     return vision.estimate(img,cal["pos_m"],cal["quat_wxyz"],cal["intrinsics"])
 
 
-def check_prefix(t,row,scene,known,image,force,planner=push,*,raise_mm=None,gate_trim=False,recovery=False):
+def check_prefix(t,row,scene,known,image,force,planner=push,*,raise_mm=None,gate_trim=False,recovery=False,lift_rgb=None,ridge_reseat=False,ridge_track=False):
     mm = height_mm(planner is raised_push and raise_mm is None, raise_mm)
     kind, state = row["kind"], scene["state"]
     require(row.get("recovery", False) is recovery and (not recovery or gate_trim), "recovery protocol")
+    require(row.get("ridge_track", False) is ridge_track and (not ridge_track or ridge_reseat), "episode tracking flag")
+    require(row.get("ridge_reseat", False) is ridge_reseat and (not ridge_reseat or lift_rgb is not None), "episode reseat flag")
+    require(("early_lift" in row) == (lift_rgb is not None), "episode early lift flag")
     planner = side_plan if recovery else raised_push
     correction = gate_lead if recovery else trim
     require(("gate_trim" in row)==gate_trim and (not gate_trim or
@@ -311,6 +314,14 @@ def check_prefix(t,row,scene,known,image,force,planner=push,*,raise_mm=None,gate
         same(m[i-3:i+1],gate["last_four_mm"],"gate history",1e-5)
         if issued:
             premature[i+1:]=False
+            if lift_rgb is not None:
+                if hazard[:lift.STEP+1].any():
+                    event = dict(applied=False, reason="alarm")
+                else:
+                    paths["push"], paths["exit"], event = (track if ridge_track else reseat if ridge_reseat else lift).choose(
+                        paths["push"], paths["exit"], lift.STEP-i, q[lift.STEP], meta, row["input"],
+                        lift_rgb, scene["cameras"]["front"])
+                same_info(row["early_lift"], event, "early lift decision", 2e-4)
         refs = np.vstack([a,np.tile(a[-1],(i-len(a),1))]+
                          ([paths["push"],paths["exit"]] if issued else [paths["cancel"]]))
         refs = np.vstack((refs,np.tile(refs[-1],(K-len(refs),1))))
@@ -324,6 +335,11 @@ def check_prefix(t,row,scene,known,image,force,planner=push,*,raise_mm=None,gate
             same_info(row["gate_trim"],expected_trim,"gate trim")
             for j in range(trim.START,i):
                 prefix[j] = correction.adjust(prefix[j],expected_trim,j)
+        if ridge_track and issued:
+            for j in range(track.START, track.END):
+                if hazard[:j+1].any():
+                    break
+                prefix[j] = track.adjust(prefix[j], refs[j-1], refs[j], q[j], v[j], j, event)
         require(ctl.clips==row["rate_limited_steps"],"rate limiter")
         require((abs(np.diff(np.vstack((q[0,:7],prefix[:,:7])),axis=0))*60<=push.p.LIMIT).all(),"command rate")
     else:
@@ -332,6 +348,8 @@ def check_prefix(t,row,scene,known,image,force,planner=push,*,raise_mm=None,gate
         same(prefix[:,:7],t["nominal_arm"],"stationary reference")
     if gate_trim and (not gate or gate["step"]<=trim.START):
         require(row["gate_trim"]=={}, "trim without a wait")
+    if lift_rgb is not None and not issued:
+        same_info(row["early_lift"], lift.skipped(), "early lift skipped")
     same(prefix,t["commands"],"recorded push/hold",1e-6)
     require(row["push_started"]==issued,"push decision")
     alerts = np.flatnonzero(hazard|premature)
@@ -489,7 +507,7 @@ def check_height(record, mm):
             and record.get("raise_push") is bool(mm),"height intervention")
 
 
-def check_ridge_height(record, mm, field, *, pre_ridge=False, retry_ridge=False):
+def check_ridge_height(record, mm, field, *, pre_ridge=False, retry_ridge=False, pre_retry=False):
     """Old runners had no field. Current runners always write a float, even at zero."""
     key = "ridge_extra_drop_mm"
     if pre_ridge:
@@ -497,7 +515,10 @@ def check_ridge_height(record, mm, field, *, pre_ridge=False, retry_ridge=False)
                 field+" ridge height")
     else:
         require(type(record.get(key)) is float and record[key] == mm, field+" ridge height")
-        require(record.get("retry_ridge") is retry_ridge, field+" ridge retry")
+        if pre_retry:
+            require("retry_ridge" not in record and not retry_ridge, field+" ridge retry")
+        else:
+            require(record.get("retry_ridge") is retry_ridge, field+" ridge retry")
 
 
 def _check_pixel_margin(record, enabled, field, *, archived=False):
@@ -505,14 +526,34 @@ def _check_pixel_margin(record, enabled, field, *, archived=False):
     require(type(enabled) is bool and valid, field+" pixel margin")
 
 
-def audit(folder,index,kind,model,planner=push,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,ridge_extra_drop_mm=0.,pre_ridge=False,retry_ridge=False,pixel_margin=False):
+def _check_lift(record, field, early_lift, ridge_reseat, ridge_track, *, episode=False):
+    """Optional flags are present only when enabled. Reject JSON 1 and 0."""
+    for key, want in (("early_lift",early_lift), ("ridge_reseat",ridge_reseat), ("ridge_track",ridge_track)):
+        if episode and key=="early_lift" and want:
+            event = record.get(key)
+            valid = (isinstance(event,dict) and type(event.get("applied")) is bool
+                     and isinstance(event.get("reason"),str))
+            if valid and "tracking" in event:
+                valid = (ridge_track and isinstance(event["tracking"],dict)
+                         and type(event["tracking"].get("enabled")) is bool)
+        else:
+            valid = (record.get(key) is True) if want else key not in record
+        require(type(want) is bool and valid, field+" "+key.replace("_"," ")+" flag")
+
+
+def audit(folder,index,kind,model,planner=push,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,ridge_extra_drop_mm=0.,pre_ridge=False,retry_ridge=False,pixel_margin=False,
+          early_lift=False,ridge_reseat=False,ridge_track=False,pre_retry=False,pre_margin=False):
     mm = height_mm(planner is raised_push and raise_mm is None, raise_mm)
     grasp_dwell.validate_extra_drop(ridge_extra_drop_mm, refined_handoff, retry_ridge)
     row,scene = load(folder/"summary.json"),load(folder/"reset.json")
     require(row.get("refined_handoff",False) is refined_handoff and (not refined_handoff or recovery), "episode release flag")
-    check_ridge_height(row, ridge_extra_drop_mm, "episode", pre_ridge=legacy or pre_ridge, retry_ridge=retry_ridge)
+    _check_lift(row, "episode", early_lift, ridge_reseat, ridge_track, episode=True)
+    require((not early_lift or refined_handoff) and (not ridge_reseat or early_lift)
+            and (not ridge_track or ridge_reseat), "episode lift protocol")
+    check_ridge_height(row, ridge_extra_drop_mm, "episode", pre_ridge=legacy or pre_ridge,
+                       retry_ridge=retry_ridge, pre_retry=pre_retry)
     require(not pixel_margin or recovery, "pixel margin requires recovery")
-    _check_pixel_margin(row, pixel_margin, "episode", archived=legacy or pre_ridge)
+    _check_pixel_margin(row, pixel_margin, "episode", archived=legacy or pre_ridge or pre_margin)
     if not legacy:
         check_height(row,mm)
     for name in ("reset.json","trace.npz"):
@@ -521,18 +562,45 @@ def audit(folder,index,kind,model,planner=push,legacy=False,*,raise_mm=None,pilo
         t = dict(f)
     known = start(scene,row,t,index,kind,pilot_seed=pilot_seed)
     images = frames(folder,row,scene)
+    lift_rgb = None
+    if early_lift:
+        key = "step0236-front"
+        with Image.open(folder/(key+".png")) as im:
+            lift_rgb = np.asarray(im)
+        require(lift_rgb.dtype == np.uint8 and lift_rgb.shape == (480,640,3)
+                and sha(lift_rgb) == row["frame_sha256"][key], "early lift RGB")
     force,err = check_samples(t,row,scene)
     require("reposition" not in row or (recovery and kind == "vision" and gate_trim and mm == 3),
             "Unexpected reposition protocol")
     extra = audit_reposition.verify(folder, t, row, scene, images[0], force) if recovery else None
     if extra is not None:
         meta, issued = extra
+        if early_lift:
+            same_info(row["early_lift"], lift.skipped(), "early lift during reposition")
     else:
-        meta,issued = check_prefix(t,row,scene,known,images[0],force,raise_mm=mm,gate_trim=gate_trim,recovery=recovery)
+        meta,issued = check_prefix(t,row,scene,known,images[0],force,raise_mm=mm,gate_trim=gate_trim,recovery=recovery,
+                                   lift_rgb=lift_rgb,ridge_reseat=ridge_reseat,ridge_track=ridge_track)
     handoff(row,t,images[K],model,meta,issued,recovery=recovery,refined_handoff=refined_handoff)
     result = outcome(row,t,force,err,meta,issued)
     result["pilot_seed"] = pilot_seed
     result["assigned_raise_mm"] = mm
+    # Read actual load from the independently checked contact matrix. If
+    # repositioning, the final push starts at the second gate, not step 1.
+    side = result["finger"]
+    window = slice(row["gate"]["step"]+1 if "reposition" in row and side else 1, K+1)
+    result.update(active_peak_N=float(force[window,9+int(side=="right"),2].max()) if side else 0.,
+                  bilateral_steps=row["support"]["bilateral_steps"])
+    if early_lift:
+        event = row["early_lift"]
+        result.update(early_lift_applied=int(event["reason"]=="early_lift"), early_lift_reason=event["reason"],
+                      early_lift_mm=event.get("lift_mm", 0.))
+        if ridge_reseat:
+            result.update(ridge_reseat_applied=int(event["reason"]=="ridge_reseat"),
+                          ridge_reseat_mm=event.get("stroke_mm",0.), ridge_reseat_deg=event.get("yaw_deg",0.))
+            if ridge_track:
+                tracking = event.get("tracking", {})
+                result.update(ridge_track_enabled=int(tracking.get("enabled",False)),
+                              ridge_miss_mm=tracking.get("outside_mm",0.))
     if recovery:
         extra = row.get("reposition", {})
         result.update(reposition=int(bool(extra)), pre_gate_step=extra.get("gate", {}).get("step"),
@@ -594,7 +662,32 @@ def _pre_ridge_runner(manifest):
             or any(manifest.get(name) == digest for name, (digest, _, _) in ARCHIVED.items()))
 
 
-def sources(manifest,weight,raised=False,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,model_sha256=None):
+# Exact #79 entry point, LF and CRLF respectively. It had no lift switch.
+PRE_LIFT_RUNNERS = (
+    "3522cc87ed4219865c3cb25c4516ba6b389e45fe2728a705d9ede50c926d4c75",
+    "437a6a2549df5b5e9849c10e162129941daed2f12c08306b40bde2ac35c16107",
+)
+
+
+V2_RESEAT_RUNNER = "23933b4ee644768a832f9b8b85e08e7b0a029f0ac9b1b4119d37fa00a9eb396b"
+V1_LIFT_RUNNER = "def35d255d6e0afa1aecab45079d7bfe9a2d487af45181b0c0db7e69e8eea3e2"
+
+
+V3_TRACK_RUNNER = "468bb643bfaa1b89096c5e7d1f3f75248fa03e350ee0c056e605eaf9ff299ad7"
+PIXEL_RUNNER = "aff5241369c6726058667edf05174898758f56aeaf19cb01ca8aa6d9aec8b20b"
+RETRY_RUNNER = "4725cc0e64266e41648ed7d68cd9f0d5b4b73c210b5628fba6746b904862baff"
+BEFORE_TRACKING_MERGE = "3cea5df43157a9a10739f79e8cbf21aba289fec264918ff62ed03b72ad19d30b"
+# Before combining these experiments, launchers supported different subsets.
+# Reject a missing flag unless that precise launcher predated it.
+EARLY_BUILDS = (*PRE_LIFT_RUNNERS, V1_LIFT_RUNNER, V2_RESEAT_RUNNER, V3_TRACK_RUNNER)
+PRE_RETRY = (*EARLY_BUILDS, PIXEL_RUNNER)
+PRE_MARGIN = (*EARLY_BUILDS, RETRY_RUNNER)
+OLD_DWELL = "7f11c346c47977c0e598d03c020ca3fe76a15ea19f82dfa3833b579ff4b0b440"
+OLD_REPOSITION = "0201a731f48be375399e71fc9bf8c4fc75ff2189a127ed2d609232f57437ce29"
+
+
+def sources(manifest,weight,raised=False,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,model_sha256=None,
+            early_lift=False,ridge_reseat=False,ridge_track=False):
     """Require a complete inventory. Return True only for pre-flag archives."""
     pilot_indices(pilot_seed)
     mm = height_mm(raised,raise_mm)
@@ -602,6 +695,9 @@ def sources(manifest,weight,raised=False,legacy=False,*,raise_mm=None,pilot_seed
     require(type(gate_trim) is bool and (not gate_trim or (not legacy and mm==3)),"invalid gate trim protocol")
     require(type(recovery) is bool and (not recovery or gate_trim), "invalid recovery protocol")
     require(type(refined_handoff) is bool and (not refined_handoff or recovery), "invalid release protocol")
+    require(type(ridge_track) is bool and (not ridge_track or ridge_reseat), "invalid ridge tracking protocol")
+    require(type(ridge_reseat) is bool and (not ridge_reseat or early_lift), "invalid ridge reseat protocol")
+    require(type(early_lift) is bool and (not early_lift or refined_handoff), "invalid early lift protocol")
     if legacy:
         require(pilot_seed in (9317,9318), "no legacy recording for this seed")
         expected = LEGACY.copy()
@@ -616,10 +712,25 @@ def sources(manifest,weight,raised=False,legacy=False,*,raise_mm=None,pilot_seed
     else:
         from .rollout import source_files
         opts = {"recovery": True} if recovery else {}
+        if early_lift:
+            opts["early_lift"] = True
+        if ridge_reseat:
+            opts["ridge_reseat"] = True
+        if ridge_track:
+            opts["ridge_track"] = True
         files = source_files(weight,raise_mm=mm,gate_trim=gate_trim,**opts)
         expected = {p.name:p for p in files}
         pins = {}
         runner = manifest.get("rollout.py")
+        if runner in (*PRE_RETRY, RETRY_RUNNER, BEFORE_TRACKING_MERGE):
+            require((not early_lift or runner in (V1_LIFT_RUNNER,V2_RESEAT_RUNNER,V3_TRACK_RUNNER))
+                    and (not ridge_reseat or runner in (V2_RESEAT_RUNNER,V3_TRACK_RUNNER))
+                    and (not ridge_track or runner==V3_TRACK_RUNNER), "unsupported archived runner")
+            pins["rollout.py"] = runner
+            if recovery and runner in PRE_RETRY:
+                pins["grasp_dwell.py"] = OLD_DWELL
+            if recovery and runner in PRE_MARGIN:
+                pins["side_reposition.py"] = OLD_REPOSITION
         if runner == FIRST_RECOVERY_RUNNER:
             require(recovery and not refined_handoff and pilot_seed in (9318,9321,9322)
                     and manifest.get("side_plan.py")==FIRST_SIDE_PLAN
@@ -647,7 +758,8 @@ def sources(manifest,weight,raised=False,legacy=False,*,raise_mm=None,pilot_seed
                 require(manifest[name]==pins[name],"archived source mismatch "+name)
             else:
                 check_source(path,manifest[name])
-        return bool(pins) and runner not in PRE_RECOVERY and runner!=FIRST_RECOVERY_RUNNER
+        return bool(pins) and runner not in PRE_RECOVERY and runner!=FIRST_RECOVERY_RUNNER and runner not in (
+            *PRE_RETRY, RETRY_RUNNER, BEFORE_TRACKING_MERGE)
 
 
 def select(ids,subset,*,pilot_seed=yaw.SEED):
@@ -660,7 +772,8 @@ def select(ids,subset,*,pilot_seed=yaw.SEED):
     return subset
 
 
-def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,model_sha256=None,ridge_extra_drop_mm=0.,retry_ridge=False,pixel_margin=False):
+def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,model_sha256=None,ridge_extra_drop_mm=0.,retry_ridge=False,pixel_margin=False,
+          early_lift=False,ridge_reseat=False,ridge_track=False):
     """Verify a whole launch, or an explicitly requested diagnostic subset."""
     mm = height_mm(raised,raise_mm)
     grasp_dwell.validate_extra_drop(ridge_extra_drop_mm, refined_handoff, retry_ridge)
@@ -677,12 +790,17 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
             "trial checkpoint pin")
     manifest = trial.get("source_sha256", {})
     pre_ridge = legacy or _pre_ridge_runner(manifest)
-    check_ridge_height(trial, ridge_extra_drop_mm, "trial", pre_ridge=pre_ridge, retry_ridge=retry_ridge)
-    _check_pixel_margin(trial, pixel_margin, "trial", archived=pre_ridge)
+    runner = manifest.get("rollout.py")
+    pre_retry, pre_margin = runner in PRE_RETRY, runner in PRE_MARGIN
+    flags = (early_lift,ridge_reseat,ridge_track)
+    _check_lift(trial, "trial", *flags)
+    lift_options = {k:True for k,v in zip(("early_lift","ridge_reseat","ridge_track"),flags) if v}
+    check_ridge_height(trial, ridge_extra_drop_mm, "trial", pre_ridge=pre_ridge, retry_ridge=retry_ridge, pre_retry=pre_retry)
+    _check_pixel_margin(trial, pixel_margin, "trial", archived=pre_ridge or pre_margin)
     require(not pre_ridge or "expected_model_sha256" not in trial, "archived checkpoint pin")
     pin_options = {"model_sha256": model_sha256} if model_sha256 is not None else {}
     archived = sources(manifest,weight,legacy=legacy,raise_mm=mm,pilot_seed=pilot_seed,
-                       gate_trim=gate_trim,recovery=recovery,refined_handoff=refined_handoff,**pin_options)
+                       gate_trim=gate_trim,recovery=recovery,refined_handoff=refined_handoff,**lift_options,**pin_options)
     require(trial.get("recovery",False) is recovery,"trial recovery flag")
     require(trial.get("refined_handoff",False) is refined_handoff,"trial release flag")
     require(not gate_trim or kind=="vision", "trim requires vision")
@@ -699,8 +817,9 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
         summary = load(root/"summary.json")
         require(summary.get("recovery",False) is recovery,"summary recovery flag")
         require(summary.get("refined_handoff",False) is refined_handoff,"summary release flag")
-        check_ridge_height(summary, ridge_extra_drop_mm, "summary", pre_ridge=pre_ridge, retry_ridge=retry_ridge)
-        _check_pixel_margin(summary, pixel_margin, "summary", archived=pre_ridge)
+        _check_lift(summary, "summary", *flags)
+        check_ridge_height(summary, ridge_extra_drop_mm, "summary", pre_ridge=pre_ridge, retry_ridge=retry_ridge, pre_retry=pre_retry)
+        _check_pixel_margin(summary, pixel_margin, "summary", archived=pre_ridge or pre_margin)
         require(("gate_trim" not in summary) if archived else summary.get("gate_trim") is gate_trim,
                 "summary trim flag")
         if not legacy:
@@ -718,8 +837,9 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
         episodes = summary["episodes"]
         require([a["index"] for a in episodes]==ids,"missing or repeated episode")
         for row in episodes:
-            check_ridge_height(row, ridge_extra_drop_mm, "batch episode", pre_ridge=pre_ridge, retry_ridge=retry_ridge)
-            _check_pixel_margin(row, pixel_margin, "batch episode", archived=pre_ridge)
+            _check_lift(row, "batch episode", *flags, episode=True)
+            check_ridge_height(row, ridge_extra_drop_mm, "batch episode", pre_ridge=pre_ridge, retry_ridge=retry_ridge, pre_retry=pre_retry)
+            _check_pixel_margin(row, pixel_margin, "batch episode", archived=pre_ridge or pre_margin)
             if row["index"] in selected:
                 require(load(root/f"ep{row['index']:03d}/summary.json")==row,"episode differs from batch")
     else:
@@ -730,7 +850,9 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
         try:
             result = audit(root/f"ep{i:03d}",i,kind,model,legacy=legacy,raise_mm=mm,pilot_seed=pilot_seed,
                            gate_trim=gate_trim,recovery=recovery,refined_handoff=refined_handoff,pixel_margin=pixel_margin,
-                           ridge_extra_drop_mm=ridge_extra_drop_mm, pre_ridge=pre_ridge, retry_ridge=retry_ridge)
+                           ridge_extra_drop_mm=ridge_extra_drop_mm, pre_ridge=pre_ridge, retry_ridge=retry_ridge,
+                           **({"pre_retry":True} if pre_retry else {}), **({"pre_margin":True} if pre_margin else {}),
+                           **lift_options)
         except Exception as exc:
             raise ValueError(f"{kind} ep{i:03d}: {exc}") from exc
         result.update(legacy=int(legacy),gate_trim=int(gate_trim),complete_launch=int(complete and len(selected)==len(ids)))
@@ -763,6 +885,9 @@ def main():
         pin_options["pixel_margin"] = True
     if args.ridge_extra_drop_mm:
         pin_options["ridge_extra_drop_mm"] = args.ridge_extra_drop_mm
+    for key in ("early_lift","ridge_reseat","ridge_track"):
+        if getattr(args,key):
+            pin_options[key] = True
     rows = batch(args.root,args.kind,args.model_dir/"model.npz",args.raise_push,args.legacy,args.indices,
                  raise_mm=args.raise_mm,pilot_seed=args.pilot_seed,gate_trim=args.gate_trim,recovery=args.recovery,
                  refined_handoff=args.refined_handoff,**pin_options)

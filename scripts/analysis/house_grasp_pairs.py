@@ -23,6 +23,9 @@ import numpy as np
 SEEDS = (9318, 9321, 9322, 9323)
 IDS = list(range(56, 80))
 CHANGED = ("rollout.py", "grasp_dwell.py", "house_yaw_commands.py")
+TRACK_FLAGS = ("early_lift", "ridge_reseat", "ridge_track")
+TRACK_SOURCES = ("early_lift.py", "roof_observer.py", "ridge_reseat.py", "ridge_track.py")
+TRACK_ACTIONS = ("early_lift_applied", "ridge_reseat_applied", "ridge_track_enabled")
 CONTACTS = ("preclose_roof_ticks", "before_sustained_roof_ticks", "lift_bridge_ticks",
             "turn_bridge_ticks", "finger_self_ticks", "v4_hazard_ticks")
 
@@ -97,6 +100,9 @@ def episode(root, checked, model, requested):
         "executed", "stacked")}
     if "pixel_margin_selected" in checked:
         result["pixel_margin_selected"] = checked["pixel_margin_selected"]
+    if "ridge_track_enabled" in checked:
+        for key in (*TRACK_ACTIONS, "active_peak_N", "early_lift_reason"):
+            result[key] = checked[key]
     # Promote before unit conversion so NumPy 1.x and 2.x report the same peaks.
     for color in ("red", "green"):
         result[f"final_peak_{color}_mm_s"] = 1000 * float(trace[f"{color}_speed_m_s"][-30:].max())
@@ -109,10 +115,12 @@ def episode(root, checked, model, requested):
                 **intervention(row, trace, folder, model, requested))
 
 
-def audit_launch(root, seed, weight, pin, drop, retry=False, pixel_margin=False):
+def audit_launch(root, seed, weight, pin, drop, retry=False, pixel_margin=False, tracked=False):
     from scripts.diagnostics.house_righting import audit, rollout
 
     options = dict(raise_mm=3, gate_trim=True, recovery=True)
+    if tracked:
+        options.update(dict.fromkeys(TRACK_FLAGS, True))
     # Old checkouts predate both optional parameters and only support frozen v4.
     extra = {}
     if pin is not None and pin != audit.yaw.FROZEN[4][0]:
@@ -131,6 +139,7 @@ def audit_launch(root, seed, weight, pin, drop, retry=False, pixel_margin=False)
     require(trial.get("ridge_extra_drop_mm", 0.) == drop, "wrong height")
     require(trial.get("retry_ridge", False) is retry, "wrong ridge retry")
     require(trial.get("pixel_margin", False) is pixel_margin, "wrong pixel margin")
+    require(all(trial.get(flag, False) is tracked for flag in TRACK_FLAGS), "wrong push tracking protocol")
     # Compare canonical sources across LF/CRLF checkouts after manifest authentication.
     common = {}
     for p in rollout.source_files(weight, **options):
@@ -144,11 +153,12 @@ def audit_launch(root, seed, weight, pin, drop, retry=False, pixel_margin=False)
                 rows=[episode(root, r, model, drop) for r in checked])
 
 
-def audited(code, roots, seeds, weight, pin, drop, retry=False, pixel_margin=False):
+def audited(code, roots, seeds, weight, pin, drop, retry=False, pixel_margin=False, tracked=False):
     """Run trusted checkout-specific audits in isolated interpreters, never from the archive."""
     require((code/"scripts/diagnostics/house_righting/audit.py").is_file(), "need trusted checkout")
     payload = dict(roots=[str(p.resolve()) for p in roots], seeds=seeds,
-                   weight=str(weight.resolve()), pin=pin, drop=drop, retry=retry, pixel_margin=pixel_margin)
+                   weight=str(weight.resolve()), pin=pin, drop=drop, retry=retry, pixel_margin=pixel_margin,
+                   tracked=tracked)
     result = subprocess.run([sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--worker"],
                             input=json.dumps(payload), stdout=subprocess.PIPE, cwd=code, check=True, text=True)
     return json.loads(result.stdout)
@@ -158,7 +168,7 @@ def worker():
     sys.path.insert(0, str(Path.cwd()))
     args = json.load(sys.stdin)
     runs = [audit_launch(Path(p), s, Path(args["weight"]), args["pin"], args["drop"], args["retry"],
-                         args.get("pixel_margin", False))
+                         args.get("pixel_margin", False), args.get("tracked", False))
             for p, s in zip(args["roots"], args["seeds"], strict=True)]
     print(json.dumps(runs, allow_nan=False, default=np.generic.item))
 
@@ -220,6 +230,8 @@ def main():
     p.add_argument("--retry-ridge", action="store_true", help="Candidate retries after a rejected lowered grasp.")
     p.add_argument("--control-retry-ridge", action="store_true", help="Use the same retry policy in the control.")
     p.add_argument("--pixel-margin", action="store_true", help="Candidate uses the front-contour margin.")
+    p.add_argument("--tracked-push", action="store_true",
+                   help="Candidate used all three push options: --early-lift --ridge-reseat --ridge-track.")
     p.add_argument("--control-drop-mm", type=float, choices=(0., 2., 4.), default=0.,
                    help="Set to the same height as the candidate to isolate the retry effect.")
     p.add_argument("--out", type=Path, required=True)
@@ -234,7 +246,14 @@ def main():
     inputs = args.pilot_seed, args.model_dir/"model.npz", args.model_sha256
     a = audited(args.control_code, args.control, *inputs, args.control_drop_mm, args.control_retry_ridge)
     b = audited(args.candidate_code, args.candidate, *inputs, args.ridge_extra_drop_mm, args.retry_ridge,
-                args.pixel_margin)
+                args.pixel_margin, tracked=args.tracked_push)
+    if args.tracked_push:
+        # Only the explicitly requested push modules may be candidate-only.
+        # Keep every hash and reject mixed builds or other changed shared code.
+        for run in b:
+            for key in TRACK_SOURCES:
+                require(key in run["common"], "missing push source")
+                run["code"][key] = run["common"].pop(key)
     if args.pixel_margin:
         # Only this comparison can vary the reposition planner. Keep each arm's
         # authenticated canonical hash in the report and enforce one build per arm.
@@ -248,6 +267,10 @@ def main():
         report["candidate_retry_ridge"] = True
     if args.control_retry_ridge:
         report["control_retry_ridge"] = True
+    if args.tracked_push:
+        report["candidate_push_flags"] = list(TRACK_FLAGS)
+        for key in TRACK_ACTIONS:
+            report["candidate"][key] = [r["case"] for r in rows if r["candidate_"+key]]
     if args.pixel_margin:
         report["candidate_pixel_margin"] = True
         report["candidate"]["pixel_margin_selected"] = [

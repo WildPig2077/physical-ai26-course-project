@@ -2,7 +2,9 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
-**2026-12-30 抓取與扶正。** 原 55 筆 v4 的[第 70 題改試下一點](docs/advanced-level/house-grasp-review.md)後，0、2、4 mm 三組的四題均通過承重與原判定。固定輸入後僅 4 mm 碰桌，優先複驗 0 mm。[9318 第 68 題](docs/advanced-level/house-pixel-margin.md)由直接推改為推開再看，第二推傾腕 2°，實測淨空 6.915 mm 且完成。兩選項預設關閉。七筆 v4 另列。完整進度見 [#80](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)。
+**2026-12-30 抓取與扶正。** [最新進度看 #80](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)。原 55 筆 v4 固定權重，[GlowsAI 的 9322 全批](docs/advanced-level/house-grasp-review.md)由 22/24 提高到 23/24。第 70 題成功但左指碰桌 1 步，另做固定輸入對照時，額外降爪 0 mm 也能完成且未碰桌。第 58 題仍未能交接。
+
+**整合版第一輪。** [追蹤修正與實測表](docs/advanced-level/house-ridge-tracking.md)收錄 Windows 8 題。第 68 題依序接在第 56 題後，距橋僅 4.535 mm，未達 5 mm，7/8 通過逐題稽核。[單題的 6.915 mm](docs/advanced-level/house-pixel-margin.md)不能代替這次結果。後續先補足第二次觀測的間隙檢查，再查雲端第 58 題。新選項預設關閉。七筆 v4 和 55 筆 v4 各自報告。
 
 Entry 的[去識別版報告](https://huggingface.co/physical-ai26-course-project/physical-ai26-course-project/blob/e228a6d3f188b628e18d804dd9687abb51843c8a/docs/entry-level/report.pdf)已放入組內私有模型庫，讀回與 [GitHub 版本](docs/entry-level/report.pdf)相同。這份副本未包含模型或資料，內文第 10 頁記錄製作當時的交付狀態。
 

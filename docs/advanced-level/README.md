@@ -4,6 +4,8 @@
 
 **機械手臂能把屋頂放穩嗎？** Franka 需要夾起紅色三角柱，對齊綠橋、開爪再撤離。同一批 20 個固定方向開發擺位，首圖模仿學生 v4 在本機與 GlowsAI 各完成 20/20。提高抓取高度後，獨立重播的閉爪前觸桌降至 0/20，放手附近卻有 15/20 案在一個取樣點量不到指力或支撐。這是開發集觀察，保留集尚未執行。
 
+[12/30 抓點與降爪對照](house-grasp-review.md) · [二次觀測與指尖間隙](house-pixel-margin.md) · [滑移時重新對準與追蹤](house-ridge-tracking.md)
+
 | 想知道什麼 | 直接查看 |
 |---|---|
 | 固定抓姿降低 4 mm，兩份模型都能改善嗎？ | [七筆模型重建](house-local-rebuild.md) · [固定抓姿試驗](house-grasp-candidate.md) · [獨立配對](house-grasp-review.md) |

@@ -1,7 +1,7 @@
 # Physical AI · Robot Learning from Evaluation Feedback
 
 > **[專案交接](HANDOFF.md)**　Advanced 側倒扶正的 96 題開發實測中，有 **89 題**撤手後持續承重，**85 題**也通過原線速判定。<br>
-> **12/30 複測**　[七筆示範的重建模型](docs/advanced-level/house-local-rebuild.md)完成直立開發題 20/20。[原模型的抓取對照](docs/advanced-level/house-grasp-review.md)中，9322 四題改試下一個抓點後由 3/4 提高至 4/4。額外降爪 4 mm 會碰桌，0 mm 也能完成。[另一題靠第二次觀測扶正](docs/advanced-level/house-pixel-margin.md)。<br>
+> **[12/30 即時進度 · PR #80](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)**　原 55 筆模型在[雲端 9322 全批](docs/advanced-level/house-grasp-review.md)由 22/24 進步至 23/24，新增成功的第 70 題有一步碰桌。[追蹤與間隙複測](docs/advanced-level/house-ridge-tracking.md)和[七筆示範重建模型](docs/advanced-level/house-local-rebuild.md)分開報告。<br>
 > [下一步與待確認事項](HANDOFF.md#接續工作) · [逐階段紀錄](HANDOFF.md#實驗紀錄) · [免模擬驗算](HANDOFF.md#從哪裡開始重現) · [全部更新](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md)
 
 | 階段與研究問題 | 從這裡開始 |
