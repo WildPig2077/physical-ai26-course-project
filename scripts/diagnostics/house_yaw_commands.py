@@ -20,7 +20,7 @@ def _ease(t):
     return t**3*(10 - 15*t + 6*t**2)
 
 
-def _reference(model, q0, xy):
+def _reference(model, q0, xy, *, ridge_drop_mm=0.):
     """Reviewed v4 decoder with base-frame XY anchors replacing the pixel map."""
     # World to base at (3.3, .35, .28), +90 degrees. Gains expect green, red.
     anchors = np.column_stack([xy[:, 1]-.35, 3.3-xy[:, 0]])[::-1]
@@ -39,7 +39,12 @@ def _reference(model, q0, xy):
     q = arm._smooth_commands(q, model["events"], sigma)
     q[close:] = original[close:]
     p, R = arm.forward(q[n+1:-1])
-    p[:, 2] += arm.height_offset(model)[n+1:-1]
+    height = arm.height_offset(model)[n+1:-1]
+    if ridge_drop_mm:
+        # Preserve the trained weights and quintic ramp. Only this candidate's
+        # Cartesian targets change, before normal IK and full command checks.
+        height = height * (1. - .001*ridge_drop_mm/float(model["grasp_raise_m"]))
+    p[:, 2] += height
     q[n+1:-1] = arm.decode(q[n+1:-1], p, R)
     return q
 
@@ -77,7 +82,7 @@ def _geometry(q):
     return world, yaw, R, finger
 
 
-def plan(model, q0, red_xy, green_xy, red_yaw_deg, green_yaw_deg):
+def plan(model, q0, red_xy, green_xy, red_yaw_deg, green_yaw_deg, *, ridge_drop_mm=0.):
     """Return (775x8 float32 targets, JSON diagnostics). Execute only if meta['ok']."""
     xy = np.array([red_xy, green_xy], dtype=float)
     angles = np.array([red_yaw_deg, green_yaw_deg], dtype=float)
@@ -88,7 +93,9 @@ def plan(model, q0, red_xy, green_xy, red_yaw_deg, green_yaw_deg):
     if (xy.shape != (2, 2) or angles.shape != (2,) or q0.shape != (9,)
             or not all(np.isfinite(a).all() for a in (q0, xy, angles))):
         raise ValueError("Expected finite q0[9], two XY centers and two yaw angles")
-    q = _reference(model, q0, xy)
+    if type(ridge_drop_mm) is not float or ridge_drop_mm not in (0., .5, 1., 1.5, 2.5, 3., 3.5, 4.5, 5., 5.5):
+        raise ValueError("Unknown ridge descent")
+    q = _reference(model, q0, xy, ridge_drop_mm=ridge_drop_mm)
     yaw = _branch(q, q0, angles, model)
     cmd = np.column_stack([q, model["grip"]]).astype(np.float32)
     if not np.isfinite(cmd).all():

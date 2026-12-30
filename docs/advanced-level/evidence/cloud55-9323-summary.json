@@ -1,0 +1,234 @@
+{
+  "scope": "Paired development launches only. Prefix differences retained.",
+  "model_sha256": "db42e1aff668968ddee5a1b78780ea186867db9920cefd3dcc3ff388f6b1e1a1",
+  "seeds": [
+    9323
+  ],
+  "indices": [
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
+  "n": 24,
+  "trial_sha256": [
+    {
+      "seed": 9323,
+      "control": "c1d20506658a7700679e2e8acedb47460ccdd4314718928892e7aa6726e26be3",
+      "candidate": "990010afb4d30cd314c5a5783a54109fd89aedbbdba79575ec6169f45c7d1f10"
+    }
+  ],
+  "control_code": {
+    "rollout.py": "1ced317e8ae3505de165cec3fa02a3ff5b5f67739b4e4216e6632536fb383bfc",
+    "grasp_dwell.py": "59edaec5af4f30baf3c01829ac6eb21a3731f5178cdcd6b9d9a9dcd22250cdf0",
+    "house_yaw_commands.py": "f192ab9a9631916ebd136a2ec2473fa436bb198cd9bb8e6ee493ef8ba806fabf"
+  },
+  "candidate_code": {
+    "rollout.py": "3522cc87ed4219865c3cb25c4516ba6b389e45fe2728a705d9ede50c926d4c75",
+    "grasp_dwell.py": "7f11c346c47977c0e598d03c020ca3fe76a15ea19f82dfa3833b579ff4b0b440",
+    "house_yaw_commands.py": "08a4125af1238d3380b57d3c7b990af42bacf8c01a044a0e7480fcba363ebc73"
+  },
+  "placed": {
+    "control": 22,
+    "candidate": 23,
+    "gained": [
+      "9323-62"
+    ],
+    "lost": []
+  },
+  "stacked": {
+    "control": 20,
+    "candidate": 20,
+    "gained": [
+      "9323-62"
+    ],
+    "lost": [
+      "9323-69"
+    ]
+  },
+  "prefix_mismatches": {
+    "same_start": [
+      "9323-63",
+      "9323-65",
+      "9323-73",
+      "9323-74",
+      "9323-75",
+      "9323-76",
+      "9323-79"
+    ],
+    "same_prefix_command": [
+      "9323-63",
+      "9323-65",
+      "9323-66",
+      "9323-68",
+      "9323-69",
+      "9323-70",
+      "9323-71",
+      "9323-72",
+      "9323-73",
+      "9323-74",
+      "9323-75",
+      "9323-76",
+      "9323-78",
+      "9323-79"
+    ],
+    "same_prefix_state": [
+      "9323-63",
+      "9323-65",
+      "9323-66",
+      "9323-68",
+      "9323-69",
+      "9323-70",
+      "9323-71",
+      "9323-72",
+      "9323-73",
+      "9323-74",
+      "9323-75",
+      "9323-76",
+      "9323-78",
+      "9323-79"
+    ],
+    "same_front440": [
+      "9323-56",
+      "9323-57",
+      "9323-58",
+      "9323-59",
+      "9323-60",
+      "9323-61",
+      "9323-62",
+      "9323-63",
+      "9323-64",
+      "9323-65",
+      "9323-66",
+      "9323-67",
+      "9323-68",
+      "9323-69",
+      "9323-70",
+      "9323-71",
+      "9323-72",
+      "9323-73",
+      "9323-74",
+      "9323-75",
+      "9323-76",
+      "9323-77",
+      "9323-78",
+      "9323-79"
+    ]
+  },
+  "control": {
+    "gap_rejected": {
+      "observed": 24,
+      "cases": [
+        "9323-62"
+      ]
+    },
+    "gap_retry_executed": {
+      "observed": 24,
+      "cases": []
+    },
+    "extra_drop_applied_mm": {
+      "observed": 24,
+      "cases": []
+    },
+    "speed_only": {
+      "observed": 24,
+      "cases": [
+        "9323-60",
+        "9323-61"
+      ]
+    },
+    "preclose_roof_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "before_sustained_roof_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "lift_bridge_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "turn_bridge_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "finger_self_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "v4_hazard_ticks": {
+      "observed": 22,
+      "cases": []
+    }
+  },
+  "candidate": {
+    "gap_rejected": {
+      "observed": 24,
+      "cases": []
+    },
+    "gap_retry_executed": {
+      "observed": 24,
+      "cases": [
+        "9323-62"
+      ]
+    },
+    "extra_drop_applied_mm": {
+      "observed": 24,
+      "cases": []
+    },
+    "speed_only": {
+      "observed": 24,
+      "cases": [
+        "9323-60",
+        "9323-61",
+        "9323-69"
+      ]
+    },
+    "preclose_roof_ticks": {
+      "observed": 23,
+      "cases": []
+    },
+    "before_sustained_roof_ticks": {
+      "observed": 23,
+      "cases": []
+    },
+    "lift_bridge_ticks": {
+      "observed": 23,
+      "cases": []
+    },
+    "turn_bridge_ticks": {
+      "observed": 23,
+      "cases": []
+    },
+    "finger_self_ticks": {
+      "observed": 23,
+      "cases": []
+    },
+    "v4_hazard_ticks": {
+      "observed": 23,
+      "cases": []
+    }
+  },
+  "candidate_requested_extra_drop_mm": 4.0
+}

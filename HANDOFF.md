@@ -1,20 +1,72 @@
 # Physical AI 專案交接
 
+[回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
+
+**12/30 12:28（臺灣）｜[英文報告](docs/report/report.pdf)已完成。** 兩階段合為 15 頁，含 9 個資源連結。[報告與重算方式](docs/report/README.md)及[組內私有鏡像](docs/project-resources.md)都能取得相同的去識別版本。已從 Hugging Face 重新下載並核對完整檔案，PDF 的 SHA-256 開頭為 `09a8190a81d4`。另將 Git 中的報告程式與兩階段證據匯出至新目錄，離線重建得到相同的 PDF，報告生成程式 16 項測試通過。
+
+**開發題改善，新擺位未見提升。** [事前固定的 48 題](docs/advanced-level/house-side-transfer.md)中，A 和 G4 的放妥與原判定同為 40/48，8 題失敗完全重合。6 題未開始推，1 題推後仍側倒，1 題有承重卻偏移超標。另有 2 題通過但曾有手指碰橋。四批都在同一台 L40S 完成，已核對備份並釋放該機。[55 筆的開發題](docs/advanced-level/house-grasp-review.md#整合版實測)共 384 回合，A、B、G2、G4 各 96 題，放妥 90、92、95、96 題，含線速的原判定通過 86、87、90、90 題。
+
+**怎麼判讀。** [直立保留集](docs/advanced-level/house-heldout-v4.md) 30/30。G4 在 9322 的 58 平移指墊 6.436 mm 後成功。其餘三筆相對 G2 的原判定變動都未觸發此修正。[七筆示範模型](docs/advanced-level/house-seven-recheck.md)四版各 96 題。放妥 92、92、95、96 題，原判定通過 85、82、88、88 題。兩份模型各 384 回合，均從逐題表重算一致。歷史 89/96 使用較早的控制版本，不與新批相加。
+
+**雲端核對。** 最後兩台 L40S 的 8 份封存檔與 384 回合軌跡已逐份核對 SHA-256。三台臨時機的全時段用量依序為 3.310、1.310、1.300 Credits，合計 5.920，均已釋放。保留的常駐機另計。
+
+## 接續工作
+
+- 已完成兩份模型的四批對照和獨立新題。G2 的 [Windows 和雲端](docs/advanced-level/evidence/g2-platform-pairs.csv)回歸都是 90/96，6 題成敗不同。新題、兩份權重、不同平台各自報告分母。
+- 統一英文報告使用[組內私有資源](docs/project-resources.md)。依課程 §6.4，公開可讀連結是要求之一。本組保留私有，由組員處理助教存取、署名與貢獻百分比。另依校方公告確認影片與繳交平台。
+- 要重算歷史 21 題偏航補格，請使用 [#78](https://github.com/WildPig2077/physical-ai26-course-project/commit/e3c20af80bba54a9c29dbac65a594bc957a1864b) 的評測來源（`d3a3b2c1ed74`）。供直立保留集使用的後續 `--cases` 版本雜湊不同。
+
+<details>
+<summary>12/30 各階段紀錄與前一天的交接</summary>
+
 > **[12/30 實測進度與待驗收項目](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)**　看最新時間、抓取與扶正對照、接觸異常和雲端批次。實驗中的小批結果與下方已合併的 96 題分開統計。
 
 目前已接續 [#78 的七筆示範重建](https://github.com/WildPig2077/physical-ai26-course-project/pull/78)及 [#79 的抓取高度對照](https://github.com/WildPig2077/physical-ai26-course-project/pull/79)。[試驗分支交接](https://github.com/WildPig2077/physical-ai26-course-project/blob/codex/advanced-grasp-verified/HANDOFF.md)與[分段提交](https://github.com/WildPig2077/physical-ai26-course-project/pull/80/commits)保留回查資料。第 70 題能完成堆疊，但較深抓取曾有兩步左指碰桌。各版本分開驗收，勿將不同版本成功的題目合計為同一個模型的成功率。
 
 Entry [組內去識別版報告](https://huggingface.co/physical-ai26-course-project/physical-ai26-course-project/blob/e228a6d3f188b628e18d804dd9687abb51843c8a/docs/entry-level/report.pdf)已讀回比對，和 [GitHub PDF](docs/entry-level/report.pdf) 相同。Hugging Face 模型庫維持私有。
 
-## 12/29 歷史交接
+**12/30 11:23（臺灣）｜#78、#79 四批已齊。** 原 55 筆模型[96 對完整回讀](docs/advanced-level/house-grasp-review.md)共驗 3,822 張排程影像，承重 90/96 → 92/96，含線速的原判定 86/96 → 87/96。9322 額外重測分開保留。G4 在 9318 為 24/24，其餘待驗。另以 [`84fb202` 預先固定的 48 題](docs/advanced-level/house-side-transfer.md)在同一台 L40S 上開跑，目前不列分數。
 
-[回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
+**12/30 11:18（臺灣）｜新擺位試驗已事先固定。** 開發題仍在回歸，另外先存[48 題輸入及評測規則](docs/advanced-level/house-side-transfer.md)，在相同 L40S 上用原 55 筆權重比較 #78 與 G4。使用種子 9324、9325，每版各 24 個家族、每組兩個倒向。這份計畫不含結果。
 
-**2026-12-30 本機接續中。** 新批次進度見[接續工作](#接續工作)。
+**12/30 11:11（臺灣）｜側倒第 58 題與整批回歸。** [#78、#79、G2 同三批雲端實測](docs/advanced-level/house-grasp-review.md)的原判定分別為 64/72、65/72、68/72，承重 66/72、68/72、71/72。Windows 9318 另有 23/24 通過，77 超過線速門檻。已附[第 58 題的相機影像、曲線與三版補丁](docs/advanced-level/house-grasp-review.md#第-58-題的定向對照)。其餘種子、G4 與七筆模型待整批核對。所有交付資源保持私有，課程 §6.4 的公開可讀條件未滿足，組員自行處理助教授權。
+
+**12/30 10:57（臺灣）｜直立保留集已完成。** 原 55 筆 VisualIL v4 固定方向、只變初始 XY，[獨立 30 題全數達標](docs/advanced-level/house-heldout-v4.md)，重建命令與實際紀錄逐步相同。上次中斷的 17/18 另列，不能將兩批相加或據此調參。組員 #82 的七筆權重已核對，正另外複測側倒開發題。
+
+
+**12/30 11:01（臺灣）｜側倒開發題。** 原 55 筆版[三批配對](docs/advanced-level/house-grasp-review.md)的原判定 #78 為 64/72、#79 為 65/72。在 9318 和 9322 這 48 題相同情境，#78、#79、G2 分別達到 44、45、47 題。9322 第 58 題另以指墊平移成功，完整 G4 批次待核。
+
+**先前三階段紀錄｜抓取與扶正。** [最新進度看 #80](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)。原 55 筆 v4 固定權重，[GlowsAI 的 9322、9323 兩批](docs/advanced-level/house-grasp-review.md)比較 #78 與 #79。持續承重 44/48 → 46/48，含線速的原判定 42/48 → 43/48。新增 9322 的 70 和 9323 的 62，9323 的 69 承重但線速超限。70 左指碰桌 1 步，58 和 77 仍未能交接。9318、9321 未計入。
+
+**整合版前後對照。** [Windows 同順序的 8 題](docs/advanced-level/house-ridge-tracking.md)由 7 題通過稽核提高至 8 題。第 68 題接在第 56 題後，實測關節重建的最小淨空 4.535 mm，未達 5 mm。讓兩種側推都[重查第二次觀測](docs/advanced-level/house-pixel-margin.md)後提高到 6.671 mm，其他 7 題的實測軌跡雜湊均相同。選項預設關閉，尚待完整 96 題回歸。七筆 v4 和 55 筆 v4 各自報告。
+
+Entry 的[去識別版報告](https://huggingface.co/physical-ai26-course-project/physical-ai26-course-project/blob/e228a6d3f188b628e18d804dd9687abb51843c8a/docs/entry-level/report.pdf)已放入組內私有模型庫，讀回與 [GitHub 版本](docs/entry-level/report.pdf)相同。這是第一階段當時的交付狀態。12/30 已另行上傳[三份模型與四組訓練資料](docs/project-resources.md)，逐一核對內容及原手動集版本。倉庫皆需授權，未對外公開。
 
 **上一輪：2026-12-29 21:50（臺灣）收檔。** [視覺補推實測](docs/advanced-level/house-tip-assist.md#完整批次實測)已回讀，效果未定。 本輪已收檔，沒有排隊中的實驗。**要重現已發表的 96 題，請用 [#74 修正版](https://github.com/WildPig2077/physical-ai26-course-project/commit/550aaf4c9a745050f4368373f79a3f7e6aeb4061)**。若以承重完成為優先，首版仍值得保留。兩版使用相同的 VisualIL v4 權重。後續 [#75](https://github.com/WildPig2077/physical-ai26-course-project/pull/75) 和 [#77](https://github.com/WildPig2077/physical-ai26-course-project/pull/77) 的定向試驗均獨立記錄，未套用為預設控制器，也沒有重新訓練。
 
-## 接續工作
+**整批回歸先看版本。** [G1 在 L40S 的 9323](docs/advanced-level/house-grasp-review.md#整合版實測)承重 24/24，原判定 20/24。第 77 題翻正並完成。G2 在 Windows 的 9322 兩項均為 24/24，雲端第 58 題仍未翻正。兩台機器、兩個版本的數字分開報告。
+
+</details>
+
+### 組員交接的歷史快照
+
+下列「已停止」和「尚待」描述 #78、#79 當時的狀況。最新進度和不同權重的重測請看本頁開頭。
+
+**2026-12-30 抓取候選已整理（試驗分支，未合併）。**
+`feat/advanced-grasp-candidate` 從 `77dfe82` 依序套用既有搜尋、降爪與提前閉爪差異檔，
+[200 項離線測試通過](docs/advanced-level/house-grasp-candidate.md)。
+在這個分支使用 `--refined-handoff` 即採用新候選；原版對照須使用未套用差異檔的程式副本。
+尚待同批物理配對，不更新歷史 96 題主表。原教師與新資料錄製由另一分支獨立進行。
+新 v4 已在資料重建分支凍結；本候選已加入明確雜湊及控制時序核對，合併相關測試共 217 項通過，
+9322 第 68–71 題首次對跑，對照與原候選均成屋、承重 3/4；第 70 題候選最高只抬升 6.27 mm，
+失敗封包與 `9059cf1` 程式保留。原先成功的三題未退步。另提出預設關閉的額外降爪 2 mm，
+固定沿脊與閉爪時序，離線間隙通過。額外 2 mm 實測抬升至 176.98 mm，無兩指互碰，
+但開爪後移出橋面並側倒，仍未成屋。原失敗來源與封包保留；下一檔額外 4 mm 的離線間隙通過，
+270 項相關測試通過。額外 4 mm 單跑於 1,177 步成屋承重，已完整稽核；
+首批因 exit 143 缺整批摘要，保留為部分診斷；新的完整四題重跑 exit 0 並稽核通過，
+原判定與撤手承重皆 3/4 → 4/4，第 70 題補回、原成功三題未退步。
+9323 只完成對照（承重 3/4、原判定 2/4），候選尚未執行。本輪已停止，無排隊實驗。
+選項預設仍為 0，正式保留集與完整側倒回歸未執行。
 
 **2026-12-30 本機重建已開始（試驗分支）。** 歷史資料與權重未在本機指定位置，
 先以新批次重建資料流程。[環境與幾何驗證](docs/advanced-level/house-local-rebuild.md)
@@ -46,7 +98,9 @@ Entry [組內去識別版報告](https://huggingface.co/physical-ai26-course-pro
 |---|---|---|
 | Entry · BlockIL v1 | 公開場景 50/50 入盒。移盒診斷 54/54 入盒、52/54 通過額外穩定檢查。開爪位置幾乎不隨盒移動。 | [報告](docs/entry-level/report.pdf) · [公開逐題表](docs/entry-level/blockil/public50.csv) · [移盒逐題表](docs/entry-level/blockil/box54.csv) |
 | Advanced · 直立起步 | 固定方向 v4 在本機、GlowsAI 各 20/20。兩件都旋轉時，前視原版 47/48，另測覆蓋缺口 20/21。 | [固定方向](docs/advanced-level/house-assembly-baseline.md) · [方向泛化](docs/advanced-level/house-xy-yaw-d-seeds.md) · [補測](docs/advanced-level/house-xy-yaw-gaps.md) |
-| Advanced · 紅頂側倒，綠橋直立 | 48 個位置與偏航組合各測兩個倒向。原版到修正版，承重由 **79/96 增至 89/96**，原判定由 **75/96 增至 85/96**。5 題未翻正，2 題抓姿被拒。 | [完整判定、逐題證據與重現指令](docs/advanced-level/house-side-recovery.md) |
+| Advanced · 直立保留 | 55 筆 v4 在 30 個 XY 擺位上 30/30，中位 12.30 秒。未與開發題合計。 | [完整核對](docs/advanced-level/house-heldout-v4.md) |
+| Advanced · 側倒開發，本輪 | 固定 55 筆權重，A、B、G2 持續承重 90、92、95 題，原判定 86、87、90 題，各 96 題。 | [相機、接觸與批次稽核](docs/advanced-level/house-grasp-review.md) |
+| Advanced · 側倒開發，歷史版 | 48 個位置與偏航組合各測兩個倒向。原版到修正版，承重由 **79/96 增至 89/96**，原判定由 **75/96 增至 85/96**。5 題未翻正，2 題抓姿被拒。 | [完整判定、逐題證據與重現指令](docs/advanced-level/house-side-recovery.md) |
 
 **讀分數時先看分母。** 9321 原八題是先前未通過原判定的子集。原本兩題已承重，修正版補回六題，承重 2/8 → 8/8，原判定 0/8 → 7/8。四批 96 題為開發擺位，包含已看過的 9323。課程 §2.2、§6.4 要求自訂任務與改進評估，以下兩個判據由本組設計。
 
@@ -73,6 +127,7 @@ python -I -B -S scripts/analysis/house_tip_screen.py --check docs/advanced-level
 
 | 日期（臺灣） | 完成的工作 | 證據和版本 |
 |---|---|---|
+| 12/30 | 凍結 #78、#79，原 55 筆 v4 本機複測 8 對。修正原始碼環境啟動、補驗高度與版本紀錄。 | [9322](docs/advanced-level/evidence/target55-9322.csv) · [9323](docs/advanced-level/evidence/target55-9323.csv) · [幾何正反例](docs/advanced-level/evidence/launcher-source-geometry.json) |
 | 12/30 | 本機重建：八次嘗試保存七筆，回讀與物理重播均通過；新 v4 完成直立開發 20/20，完整 RGB 稽核通過。與歷史側倒 96 題分開。 | [本機重建與限制](docs/advanced-level/house-local-rebuild.md) · [七筆回讀](docs/advanced-level/evidence/local-rebuild-batch08.json) · [重播](docs/advanced-level/evidence/local-rebuild-batch08-replay.json) · [擬合](docs/advanced-level/evidence/local-rebuild-v4-training.json) · [20 題逐題表](docs/advanced-level/evidence/local-rebuild-v4-dev20.csv) |
 | 12/29 | 9321 新一批承重 24/24，原判定 22/24。第 75 題在第 269 步已翻正，整批未觸發補推。 | [完整批次](docs/advanced-level/house-tip-assist.md#完整批次實測) · [第 75 題紀錄](docs/advanced-level/evidence/tip-case-75.csv) |
 | 12/29 | 9323 第 60～63 題承重 3/4 → 4/4，原判定 2/4 → 3/4。第 62 題在另一次起步也完成，第 61 題仍超速。 | [雙向複測](docs/advanced-level/house-bridge-search.md#換成同批四題會怎樣) · [八份執行紀錄](docs/advanced-level/evidence/bridge-paired-9323.csv) |

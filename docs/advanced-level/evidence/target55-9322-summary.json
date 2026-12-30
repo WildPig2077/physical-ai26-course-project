@@ -1,0 +1,143 @@
+{
+  "scope": "Paired development launches only. Prefix differences retained.",
+  "model_sha256": "db42e1aff668968ddee5a1b78780ea186867db9920cefd3dcc3ff388f6b1e1a1",
+  "seeds": [
+    9322
+  ],
+  "indices": [
+    68,
+    69,
+    70,
+    71
+  ],
+  "n": 4,
+  "trial_sha256": [
+    {
+      "seed": 9322,
+      "control": "480a98537bebfcca9796398423da85364b16b5d9a8a903a295b891c5b31ab427",
+      "candidate": "94c46912ef4af8d74bfa344be966d15c224738755c5063c3dab4d7327bfb3629"
+    }
+  ],
+  "control_code": {
+    "rollout.py": "1ced317e8ae3505de165cec3fa02a3ff5b5f67739b4e4216e6632536fb383bfc",
+    "grasp_dwell.py": "59edaec5af4f30baf3c01829ac6eb21a3731f5178cdcd6b9d9a9dcd22250cdf0",
+    "house_yaw_commands.py": "f192ab9a9631916ebd136a2ec2473fa436bb198cd9bb8e6ee493ef8ba806fabf"
+  },
+  "candidate_code": {
+    "rollout.py": "3522cc87ed4219865c3cb25c4516ba6b389e45fe2728a705d9ede50c926d4c75",
+    "grasp_dwell.py": "7f11c346c47977c0e598d03c020ca3fe76a15ea19f82dfa3833b579ff4b0b440",
+    "house_yaw_commands.py": "08a4125af1238d3380b57d3c7b990af42bacf8c01a044a0e7480fcba363ebc73"
+  },
+  "placed": {
+    "control": 3,
+    "candidate": 3,
+    "gained": [],
+    "lost": []
+  },
+  "stacked": {
+    "control": 3,
+    "candidate": 3,
+    "gained": [],
+    "lost": []
+  },
+  "prefix_mismatches": {
+    "same_start": [],
+    "same_prefix_command": [],
+    "same_prefix_state": [],
+    "same_front440": [
+      "9322-68",
+      "9322-69",
+      "9322-70",
+      "9322-71"
+    ]
+  },
+  "control": {
+    "gap_rejected": {
+      "observed": 4,
+      "cases": [
+        "9322-70"
+      ]
+    },
+    "gap_retry_executed": {
+      "observed": 4,
+      "cases": []
+    },
+    "extra_drop_applied_mm": {
+      "observed": 4,
+      "cases": []
+    },
+    "speed_only": {
+      "observed": 4,
+      "cases": []
+    },
+    "preclose_roof_ticks": {
+      "observed": 3,
+      "cases": []
+    },
+    "before_sustained_roof_ticks": {
+      "observed": 3,
+      "cases": []
+    },
+    "lift_bridge_ticks": {
+      "observed": 3,
+      "cases": []
+    },
+    "turn_bridge_ticks": {
+      "observed": 3,
+      "cases": []
+    },
+    "finger_self_ticks": {
+      "observed": 3,
+      "cases": []
+    },
+    "v4_hazard_ticks": {
+      "observed": 3,
+      "cases": []
+    }
+  },
+  "candidate": {
+    "gap_rejected": {
+      "observed": 4,
+      "cases": [
+        "9322-70"
+      ]
+    },
+    "gap_retry_executed": {
+      "observed": 4,
+      "cases": []
+    },
+    "extra_drop_applied_mm": {
+      "observed": 4,
+      "cases": []
+    },
+    "speed_only": {
+      "observed": 4,
+      "cases": []
+    },
+    "preclose_roof_ticks": {
+      "observed": 3,
+      "cases": []
+    },
+    "before_sustained_roof_ticks": {
+      "observed": 3,
+      "cases": []
+    },
+    "lift_bridge_ticks": {
+      "observed": 3,
+      "cases": []
+    },
+    "turn_bridge_ticks": {
+      "observed": 3,
+      "cases": []
+    },
+    "finger_self_ticks": {
+      "observed": 3,
+      "cases": []
+    },
+    "v4_hazard_ticks": {
+      "observed": 3,
+      "cases": []
+    }
+  },
+  "candidate_requested_extra_drop_mm": 4.0
+}

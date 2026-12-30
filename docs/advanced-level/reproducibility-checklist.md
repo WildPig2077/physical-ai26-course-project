@@ -134,7 +134,8 @@ python scripts/store.py compare --store stores/house_assembly_iter1 \
 - [ ] Produce both A and B on the same host and GPU, each in its own directory. Verify the two JSONL files, two first-frame PNG files per case, `summary.json` and all NPZ traces. Inspect `paired_results.json` and `evaluation_summary.md`. Require a complete matched set before ranking.
 - [ ] Run the cases in frozen split order. The log may be sorted for display, but each episode index must still identify the same case in the split.
 - [ ] A shorter run or a partial list is diagnostic. The same checkpoint and horizon test repeatability. Compare different horizons only on development cases with the same checkpoint. Compare different models at the same horizon.
-- [ ] Freeze selected configurations before running the 30 held-out cases. Use the same paired evaluator with `heldout_cases.json`. Preserve failures and missing cases.
+- [x] Freeze the selected configuration and evaluate one model on the 30 held-out cases. See the [complete command and audit](house-heldout-v4.md). The original 55-demonstration v4 ran all cases in manifest order. Retain the interrupted 18-case run separately. These cases have now been observed.
+- A single frozen VisualIL evaluation has `rankable=false`. It provides no paired checkpoint ranking. Keep comparisons and tuning on the development split.
 - [ ] Keep any `scripts/rollout.py --task eval/house_assembly_eval.py` compatibility run separate. It samples its own scene distribution, uses a different reset sequence and requires a native LeRobot processor bundle.
 
 ## 6. Submission records

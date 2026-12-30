@@ -1,17 +1,19 @@
 # Physical AI · Robot Learning from Evaluation Feedback
 
-> **[12/30 實測進度與待驗收項目](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)**　看最新時間、抓取與扶正對照、接觸異常和雲端批次。實驗中的小批結果與下方已合併的 96 題分開統計。
+**[英文期末報告（兩階段，15 頁）](docs/report/report.pdf)** · [重建報告與實驗數據](docs/report/README.md) · [組內模型與示範](docs/project-resources.md)
 
-> **[專案交接](HANDOFF.md)**　Advanced 側倒扶正的 96 題開發實測中，有 **89 題**撤手後持續承重，**85 題**也通過原線速判定。<br>
-> **本機接續（試驗分支）**：[新資料重建與驗證](docs/advanced-level/house-local-rebuild.md)，逐段產物在 `outputs/advanced/local-rebuild/`。<br>
-> [下一步與待確認事項](HANDOFF.md#接續工作) · [逐階段紀錄](HANDOFF.md#實驗紀錄) · [免模擬驗算](HANDOFF.md#從哪裡開始重現) · [全部更新](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md)
+> **[Advanced 固定方向保留集](docs/advanced-level/house-heldout-v4.md)**　凍結 55 筆示範的模型，改變綠橋與紅頂的初始 XY，30 題全數通過，中位完成時間 12.30 秒。[逐題數據](docs/advanced-level/evidence/heldout-v4-episodes.csv) · [中斷批次差異](docs/advanced-level/evidence/heldout-v4-overlap.json)
+
+> **[專案交接](HANDOFF.md)**　[歷史修正版](docs/advanced-level/house-side-recovery.md)的 96 題側倒開發實測中，有 **89 題**撤手後持續承重，**85 題**也通過原線速判定。<br>
+> **[12/30 實測 · PR #80](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)**　原 55 筆模型重跑[四批側倒開發題](docs/advanced-level/house-grasp-review.md)，A → B → G2 → G4 持續承重 **90 → 92 → 95 → 96／96**，含線速的原判定 **86 → 87 → 90 → 90／96**。[第 58 題的相機與接觸曲線](docs/advanced-level/house-grasp-review.md#第-58-題的定向對照)顯示指墊平移能翻正。[48 題新擺位](docs/advanced-level/house-side-transfer.md)的 A、G4 同為 **40/48**，失敗的 8 題相同。<br>
+> [七筆示範重建](docs/advanced-level/house-local-rebuild.md) · [七筆模型的側倒複測](docs/advanced-level/house-seven-recheck.md) · [組內資料與權重](docs/project-resources.md) · [下一步與待確認事項](HANDOFF.md#接續工作) · [逐階段紀錄](HANDOFF.md#實驗紀錄) · [免模擬驗算](HANDOFF.md#從哪裡開始重現) · [全部更新](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md)
 
 | 階段與研究問題 | 從這裡開始 |
 |---|---|
 | **[Entry Level · 三顆積木入盒](#entry-level)**<br>積木換了位置，機械手臂還能把三顆都放進盒子嗎？ | [雙相機實測](#entry-level) · [視覺對照](#視覺對照) · [54 回合互動表](#收納盒位置實驗) |
 | **[Advanced Level · 紅頂小房子](docs/advanced-level/README.md)**<br>固定方向下，v4 在兩台機器各完成 20/20 個開發擺位。兩件同時改位置和朝向，[前視原版完成 47/48 個開發擺位](docs/advanced-level/house-xy-yaw-d-seeds.md)。 | [四張相機畫面](#advanced-level) · [堆疊實測](docs/advanced-level/house-assembly-baseline.md) · [方向實測](docs/advanced-level/house-xy-yaw-rollouts.md) · [倒放、扶正再堆疊](docs/advanced-level/house-righting.md) · [資料驗證](docs/advanced-level/README.md#資料驗證) · [重現清單](docs/advanced-level/README.md#重現清單) |
 
-[文件總覽](docs/README.md) · [安裝環境](docs/getting_started.md) · [課程框架](#course-framework) · [協作規則](AGENTS.md)
+[文件總覽](docs/README.md) · [資料與模型下載](docs/project-resources.md) · [安裝環境](docs/getting_started.md) · [課程框架](#course-framework) · [協作規則](AGENTS.md)
 
 ## Entry Level
 
@@ -154,9 +156,9 @@ BlockIL 直接求解回歸係數。圖中每一點代表一個正則化強度，
 
 ### 重現與協作
 
-[BlockIL 訓練與推論](scripts/blockil/README.md) · [Entry 報告（去識別版）](docs/entry-level/report.pdf) · [組內 Hugging Face](https://huggingface.co/physical-ai26-course-project)
+[BlockIL 訓練與推論](scripts/blockil/README.md) · [Entry 報告（去識別版）](docs/entry-level/report.pdf) · [組內 Hugging Face 報告（需權限）](https://huggingface.co/physical-ai26-course-project/physical-ai26-course-project/blob/main/docs/entry-level/report.pdf)
 
-自製資料集及權重尚待組織空間開放寫入。
+[組內示範與三份權重](docs/project-resources.md)已存入私有 Hugging Face，下載後逐檔核對。程式、資料與報告需有讀取權限。
 
 <details>
 <summary><b>小組工作索引與工程驗證</b></summary>

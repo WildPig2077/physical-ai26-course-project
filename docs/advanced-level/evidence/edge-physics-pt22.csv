@@ -1,0 +1,5 @@
+arm,seed,index,visual_yaw_deg,gate_step,first_command_difference,first_q_difference,first_force_difference,first_roof_center_difference,first_roof_rotation_difference,roll_step236_deg,highest_turn_deg,highest_turn_step,force_ticks,force_intervals,peak_pad_N,force_at236_N,first_upright,status,steps,before440_alarm,trace_sha256
+ph22,9322,58,36.1875,188,,,,,,9.06563,9.06689,235,42,219-255 297-301,1.007149,0.363942,,no_visual_handoff,440,0,af26aa8a593028cd6f7e48b65a2a38e628dccb7491ed88e3d864e715551b62dd
+pf22,9322,58,36.1875,188,267,267,288,288,288,9.06563,9.06689,235,66,219-255 288-316,0.823145,0.363942,,no_visual_handoff,440,0,f6682b568d460ce143702bcbe314ce022e12fbe47eb7f4c0447ff2206a043ad6
+pj22,9322,58,36.1875,188,237,237,237,237,237,9.06563,13.47746,270,59,219-277,0.682482,0.363942,,no_visual_handoff,440,0,2789e6596512bb032b4fcd7c41984706e5992c84a46c1bed2f43e1ea2c1bfa7a
+pt22,9322,58,36.1875,188,237,237,237,237,237,9.06563,90.0,300,49,219-267,0.682482,0.363942,298,sustained_stack,1178,0,4c7371e9003604552a4b1a141071a50a95dd7f17641598fe978ab1a81103f102

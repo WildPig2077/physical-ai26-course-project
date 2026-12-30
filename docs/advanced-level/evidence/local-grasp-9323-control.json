@@ -1,0 +1,36 @@
+{
+  "scope": "9323 control only; candidate not executed",
+  "seed": 9323,
+  "expected_model_sha256": "8437a65b151e9adfd69d22da01d4994c4d0d5e87a1602eb85c7c054f07c528fc",
+  "complete_launch": true,
+  "records": [
+    {
+      "index": 60,
+      "stacked": 0,
+      "placed": 1,
+      "speed_only": 1,
+      "trace_sha256": "2c711cdbf3ec79a7a0ad18ba732a5a71b38decccf4f783fcb5f24ae876a11f81"
+    },
+    {
+      "index": 61,
+      "stacked": 1,
+      "placed": 1,
+      "speed_only": 0,
+      "trace_sha256": "7cdba1a2e57fb74e5cca4450879dd5af64a165111492d79fccbdb6f570431d2d"
+    },
+    {
+      "index": 62,
+      "stacked": 0,
+      "placed": 0,
+      "speed_only": 0,
+      "trace_sha256": "a6991b899f816ea0902d13943e8ac609d285d5e0f12fc0e2101111fb83d6ad03"
+    },
+    {
+      "index": 63,
+      "stacked": 1,
+      "placed": 1,
+      "speed_only": 0,
+      "trace_sha256": "713f9d3d30751d32f42d028fc2e9093b06ed078398d3a1cca93afd0eebc7805b"
+    }
+  ]
+}

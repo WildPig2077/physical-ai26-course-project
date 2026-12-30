@@ -1,11 +1,20 @@
 # Advanced Level · 紅頂小房子
 
+[兩階段英文期末報告](../report/report.pdf) · [逐頁重算與核對](../report/README.md) · [取得示範與模型](../project-resources.md)
+
 [專案首頁](../../README.md) · [專案交接](../../HANDOFF.md) · [文件總覽](../README.md) · [Entry Level](../entry-level/README.md) · [課程新增任務指南](../adding_new_task.md)
 
-**機械手臂能把屋頂放穩嗎？** Franka 需要夾起紅色三角柱，對齊綠橋、開爪再撤離。同一批 20 個固定方向開發擺位，首圖模仿學生 v4 在本機與 GlowsAI 各完成 20/20。提高抓取高度後，獨立重播的閉爪前觸桌降至 0/20，放手附近卻有 15/20 案在一個取樣點量不到指力或支撐。這是開發集觀察，保留集尚未執行。
+**機械手臂能把屋頂放穩嗎？** Franka 需要夾起紅色三角柱，對齊綠橋、開爪再撤離。同一批 20 個固定方向開發擺位，首圖模仿學生 v4 在本機與 GlowsAI 各完成 20/20。提高抓取高度後，獨立重播的閉爪前觸桌降至 0/20，放手附近卻有 15/20 案在一個取樣點量不到指力或支撐。這些是開發集觀察。
+
+**固定方向的獨立保留集。** [30 題全部通過](house-heldout-v4.md)，完成時間中位數 12.30 秒。兩軸都達覆蓋要求的 11 題及至少一軸未達的 19 題均完成。先前的中斷批次完成 18 題，其中 1 題逾時，未與本批加總。
+
+**側倒起步。** 在[相同的 96 題開發情境](house-grasp-review.md#整合版實測)，原 55 筆 v4 加上 G4 控制後 96 題都能放妥、90 題也通過原判定。開發題、[七筆模型複測](house-seven-recheck.md)和[新抽取的 48 題](house-side-transfer.md)分開報告。新題的 A 與 G4 均為 40/48，[兩版失敗位置相同](evidence/side-results-55.svg)。
+
+[示範與權重](../project-resources.md) · [12/30 抓點與降爪對照](house-grasp-review.md) · [二次觀測與指尖間隙](house-pixel-margin.md) · [滑移時重新對準與追蹤](house-ridge-tracking.md)
 
 | 想知道什麼 | 直接查看 |
 |---|---|
+| 固定抓姿降低 4 mm，兩份模型都能改善嗎？ | [七筆模型重建](house-local-rebuild.md) · [固定抓姿試驗](house-grasp-candidate.md) · [獨立配對](house-grasp-review.md) |
 | 哪種學生完成任務？碰桌和逾時怎麼判讀？ | [固定方向實測](house-assembly-baseline.md) · [逐案紀錄](evidence/development.csv) · [閉爪前接觸](evidence/approach-contact.csv) · [離爪與支撐](evidence/release-summary.csv) |
 | 模型真的會根據橋位移動嗎？ | [綠橋平移 55 mm 的對照](house-visual-bridge.md) |
 | 兩件都換位置和方向，手臂如何轉正或扶正？ | [聯合泛化與 RL 決策](house-assembly-xy-yaw.md) · [80 場起步實測](house-xy-yaw-reset.md) · [逐案紀錄](evidence/xy-yaw-resets.csv) |

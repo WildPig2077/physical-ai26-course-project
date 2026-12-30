@@ -1,0 +1,128 @@
+{
+  "scope": "Seven-demo v4. Descriptive audit of issued actions, not a controlled 4 mm experiment.",
+  "model_sha256": "8437a65b151e9adfd69d22da01d4994c4d0d5e87a1602eb85c7c054f07c528fc",
+  "cases_file": "advanced7-cases.csv",
+  "cases_sha256": "87f6be5d9fecbdc1983b0478ea58ef19ff9b4b0cd44cffb59abfb4b462e4e473",
+  "B": {
+    "requested_extra_mm": 4.0,
+    "requested_episodes": 96,
+    "executed_followups": 92,
+    "extra_drop_applied_cases": [],
+    "by_seed": {
+      "9318": {
+        "requested": 24,
+        "executed_followups": 22,
+        "extra_drop_issued": 0
+      },
+      "9321": {
+        "requested": 24,
+        "executed_followups": 24,
+        "extra_drop_issued": 0
+      },
+      "9322": {
+        "requested": 24,
+        "executed_followups": 23,
+        "extra_drop_issued": 0
+      },
+      "9323": {
+        "requested": 24,
+        "executed_followups": 23,
+        "extra_drop_issued": 0
+      }
+    }
+  },
+  "case": "9322-70",
+  "family_seed": 2026484053,
+  "arms": {
+    "A": {
+      "trace_sha256": "1e1c8e315a06b9434b1972040609b8a2fab0967043572d6c5602dd91154a3914",
+      "command_1_440_sha256": "8cf8cb8b17bd9a525b58804f160ab3ae0252424c36a2e9ef39906d049f3dfb58",
+      "first_different_command_vs_A_steps_1_440": null,
+      "same_initial_state_as_A": true,
+      "same_prefix_physics_as_A": true,
+      "same_front440_as_A": true,
+      "same_pose_input440_as_A": true,
+      "extra_drop_requested_mm": 0.0,
+      "extra_drop_issued_mm": 0.0,
+      "recorded_rejections_before_retry": null,
+      "selected_shift_mm": null,
+      "total_drop_mm": null,
+      "planned_bridge_gap_mm": null,
+      "plan_violations": [
+        "approach_bridge_gap"
+      ],
+      "steps": 440,
+      "termination": "followup_plan_rejected",
+      "placed": false,
+      "stacked": false,
+      "table_ticks": 0
+    },
+    "B": {
+      "trace_sha256": "1e1c8e315a06b9434b1972040609b8a2fab0967043572d6c5602dd91154a3914",
+      "command_1_440_sha256": "8cf8cb8b17bd9a525b58804f160ab3ae0252424c36a2e9ef39906d049f3dfb58",
+      "first_different_command_vs_A_steps_1_440": null,
+      "same_initial_state_as_A": true,
+      "same_prefix_physics_as_A": true,
+      "same_front440_as_A": false,
+      "same_pose_input440_as_A": true,
+      "extra_drop_requested_mm": 4.0,
+      "extra_drop_issued_mm": 0.0,
+      "recorded_rejections_before_retry": null,
+      "selected_shift_mm": null,
+      "total_drop_mm": null,
+      "planned_bridge_gap_mm": null,
+      "plan_violations": [
+        "approach_bridge_gap"
+      ],
+      "steps": 440,
+      "termination": "followup_plan_rejected",
+      "placed": false,
+      "stacked": false,
+      "table_ticks": 0
+    },
+    "G2": {
+      "trace_sha256": "ea45fcde8d6b653c064bb117993fa5ac33087a45e62cec643e8ea32a5c53fcaf",
+      "command_1_440_sha256": "d802177ba8fef3fb261af524877c5e15ca871b9502c6e5fbf428f6d2f4bcc65c",
+      "first_different_command_vs_A_steps_1_440": 1,
+      "same_initial_state_as_A": true,
+      "same_prefix_physics_as_A": false,
+      "same_front440_as_A": false,
+      "same_pose_input440_as_A": false,
+      "extra_drop_requested_mm": 0.0,
+      "extra_drop_issued_mm": 0.0,
+      "recorded_rejections_before_retry": null,
+      "selected_shift_mm": -18.5,
+      "total_drop_mm": 0.5,
+      "planned_bridge_gap_mm": 5.628162772075035,
+      "plan_violations": [],
+      "steps": 1177,
+      "termination": "sustained_stack",
+      "placed": true,
+      "stacked": true,
+      "table_ticks": 0
+    },
+    "G4": {
+      "trace_sha256": "c275a4401f4290893203e67448526974225108de338465cd85329d25db1c3026",
+      "command_1_440_sha256": "8cf8cb8b17bd9a525b58804f160ab3ae0252424c36a2e9ef39906d049f3dfb58",
+      "first_different_command_vs_A_steps_1_440": null,
+      "same_initial_state_as_A": true,
+      "same_prefix_physics_as_A": true,
+      "same_front440_as_A": false,
+      "same_pose_input440_as_A": true,
+      "extra_drop_requested_mm": 0.0,
+      "extra_drop_issued_mm": 0.0,
+      "recorded_rejections_before_retry": {
+        "-18.5": "closing_clearance"
+      },
+      "selected_shift_mm": -19.0,
+      "total_drop_mm": 1.0,
+      "planned_bridge_gap_mm": 5.933690764798389,
+      "plan_violations": [],
+      "steps": 1177,
+      "termination": "sustained_stack",
+      "placed": true,
+      "stacked": true,
+      "table_ticks": 0
+    }
+  }
+}

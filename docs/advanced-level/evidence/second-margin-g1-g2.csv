@@ -1,0 +1,5 @@
+case,family_seed,generation,same_prefix_through_252,same_estimates_0_252,second_margin_checked,tilt_deg,nominal_min_mm,measured_min_mm,min_step,nearest_part,below5_ticks,arm_bridge_peak_N,roof_bridge_peak_N,placed_raw,stacked_raw,steps,audit_pass,audit_rejection,trace_sha256
+9318-68,676106733,G1,1,1,0,0.0,6.029055,4.5352,412,left,4,0.0,0.0,1,1,1178,0,vision ep068: measured hand clearance,015f1ba73522c6adb209469d0aafd62c2ed0e99c35da2da59dd1916791afffa1
+9318-68,676106733,G2,1,1,1,2.0,7.868153,6.671376,405,left,0,0.0,0.0,1,1,1178,1,,cf5bb45faf4f7be6556be481ee7099cde8313b4e65109368d4d6898159ee068e
+9321-66,580895522,G1,1,1,0,12.0,13.153008,14.243498,398,left,0,0.0,0.0,1,1,1178,1,,1f4096d894a2abdf66823b937900966638ded164936612e631d749c3a7da779e
+9321-66,580895522,G2,1,1,1,12.0,13.153008,14.243498,398,left,0,0.0,0.0,1,1,1178,1,,1f4096d894a2abdf66823b937900966638ded164936612e631d749c3a7da779e

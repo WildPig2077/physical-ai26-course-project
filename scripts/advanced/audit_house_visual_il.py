@@ -1,4 +1,4 @@
-"""CPU-only verifier of fixed-development student evidence, including lossless RGB."""
+"""CPU-only verifier of a frozen student split, including lossless RGB."""
 
 from __future__ import annotations
 
@@ -82,12 +82,26 @@ def _verify_row(directory, s, row, case, log, index, trace_only):
                     failure_mode=row["failure_mode"], **metrics)
 
 
-def audit(directory, model_dir, trace_only=False):
-    cases, split = evidence.read_cases(evaluation.DEV)
-    s = json.loads((directory / "summary.json").read_bytes())
-    check(s["cases_lf_sha256"] == split["cases_lf_sha256"] and s["seed"] == split["seed"]
+def _check_split(s, cases_path):
+    """Require an explicitly selected project split, including its exact order."""
+    cases, split = evidence.read_cases(cases_path)
+    name, _, frozen = summary._fixed_split(s)
+    check(name == cases_path.name, "unrecognized frozen split")
+    fields = ("cases_lf_sha256", "split_count", "seed", "split_task_id")
+    check(all(s[k] == split[k] == frozen[k] for k in fields)
+          and s["manifest_sha256"] == frozen["manifest_sha256"]
           and s["scene_seed"] == s["seed"] and s["planned_ids"] == [c["case_id"] for c in cases],
           "different split, seed or execution order")
+    check(s["complete"] is True and len(s["episodes"]) == s["valid_cases"] == len(cases)
+          and s["missing_cases"] == s["invalid_cases"] == 0, "incomplete fixed-split evidence")
+    check(all(all(row.get(k) == value for k, value in case.items())
+              for case, row in zip(cases, s["episodes"], strict=True)), "changed case list or order")
+    return cases
+
+
+def audit(directory, model_dir, trace_only=False, *, cases_path=evaluation.DEV):
+    s = json.loads((directory / "summary.json").read_bytes())
+    cases = _check_split(s, cases_path)
     check(s["policy"] in ("vision", "act") and s["task"] == evaluation.paired.TASK and s["num_envs"] == 1,
           "unexpected task or policy")
     check(s["actual_aa"] == 2 and s["requested_aa"] == "FXAA" and s["settle_steps"] == 30 and
@@ -95,8 +109,7 @@ def audit(directory, model_dir, trace_only=False):
           s["decimation"] == s["render_interval"] == s["num_start_renders"] == 1 and
           s["camera_period_s"] == {k: 1/30 for k in evidence.CAMERAS}, "scene or clock mismatch")
     check(s["action_horizon"] > 0 and (s["policy"] != "vision" or s["action_horizon"] == 1), "invalid horizon")
-    check(s["rankable"] is False and s["complete"] is True and s["valid_cases"] == len(cases),
-          "incomplete development evidence")
+    check(s["rankable"] is False, "unexpected ranking flag")
     settings = {k: s[k] for k in summary.PROTOCOL_KEYS}
     check(s["protocol_sha256"] == evidence.fingerprint({"settings": settings, "source": s["source_sha256"]})
           and s["eval_sha256"] == s["source_sha256"]["eval_house_visual_il.py"], "protocol digest mismatch")
@@ -127,11 +140,13 @@ def audit(directory, model_dir, trace_only=False):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--run-dir", required=True, type=Path)
+    p.add_argument("--cases", type=Path, default=evaluation.DEV,
+                   help="Frozen dev_cases.json (default) or heldout_cases.json used by the evaluator.")
     p.add_argument("--model-dir", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--trace-only", action="store_true", help="Skip bulky RGB archives. Still verify both first images.")
     args = p.parse_args()
-    result = audit(args.run_dir, args.model_dir, args.trace_only)
+    result = audit(args.run_dir, args.model_dir, args.trace_only, cases_path=args.cases)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("x", encoding="utf8") as f:
         json.dump(result, f, indent=2, allow_nan=False)

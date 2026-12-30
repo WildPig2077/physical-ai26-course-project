@@ -1,0 +1,187 @@
+{
+  "scope": "Paired development launches only. Prefix differences retained.",
+  "model_sha256": "8437a65b151e9adfd69d22da01d4994c4d0d5e87a1602eb85c7c054f07c528fc",
+  "seeds": [
+    9318
+  ],
+  "indices": [
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
+  "n": 24,
+  "trial_sha256": [
+    {
+      "seed": 9318,
+      "control": "084aadd9bcaaf048253d06b0cb1d70254f576b4f2cc3799c840d78cd39d85bf8",
+      "candidate": "2a9a3ab6ff1a240bb4cd7515e9de38897790a20f59b5732bdd64f27be03d7f02"
+    }
+  ],
+  "control_code": {
+    "rollout.py": "1ced317e8ae3505de165cec3fa02a3ff5b5f67739b4e4216e6632536fb383bfc",
+    "grasp_dwell.py": "59edaec5af4f30baf3c01829ac6eb21a3731f5178cdcd6b9d9a9dcd22250cdf0",
+    "house_yaw_commands.py": "f192ab9a9631916ebd136a2ec2473fa436bb198cd9bb8e6ee493ef8ba806fabf"
+  },
+  "candidate_code": {
+    "rollout.py": "3522cc87ed4219865c3cb25c4516ba6b389e45fe2728a705d9ede50c926d4c75",
+    "grasp_dwell.py": "7f11c346c47977c0e598d03c020ca3fe76a15ea19f82dfa3833b579ff4b0b440",
+    "house_yaw_commands.py": "08a4125af1238d3380b57d3c7b990af42bacf8c01a044a0e7480fcba363ebc73"
+  },
+  "placed": {
+    "control": 22,
+    "candidate": 22,
+    "gained": [],
+    "lost": []
+  },
+  "stacked": {
+    "control": 21,
+    "candidate": 21,
+    "gained": [],
+    "lost": []
+  },
+  "prefix_mismatches": {
+    "same_start": [],
+    "same_prefix_command": [],
+    "same_prefix_state": [],
+    "same_front440": [
+      "9318-56",
+      "9318-57",
+      "9318-58",
+      "9318-59",
+      "9318-60",
+      "9318-61",
+      "9318-62",
+      "9318-63",
+      "9318-64",
+      "9318-65",
+      "9318-66",
+      "9318-67",
+      "9318-68",
+      "9318-69",
+      "9318-70",
+      "9318-71",
+      "9318-72",
+      "9318-73",
+      "9318-74",
+      "9318-75",
+      "9318-76",
+      "9318-77",
+      "9318-78",
+      "9318-79"
+    ]
+  },
+  "control": {
+    "gap_rejected": {
+      "observed": 24,
+      "cases": []
+    },
+    "gap_retry_executed": {
+      "observed": 24,
+      "cases": []
+    },
+    "extra_drop_applied_mm": {
+      "observed": 24,
+      "cases": []
+    },
+    "speed_only": {
+      "observed": 24,
+      "cases": [
+        "9318-79"
+      ]
+    },
+    "preclose_roof_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "before_sustained_roof_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "lift_bridge_ticks": {
+      "observed": 22,
+      "cases": [
+        "9318-79"
+      ]
+    },
+    "turn_bridge_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "finger_self_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "v4_hazard_ticks": {
+      "observed": 22,
+      "cases": []
+    }
+  },
+  "candidate": {
+    "gap_rejected": {
+      "observed": 24,
+      "cases": []
+    },
+    "gap_retry_executed": {
+      "observed": 24,
+      "cases": []
+    },
+    "extra_drop_applied_mm": {
+      "observed": 24,
+      "cases": []
+    },
+    "speed_only": {
+      "observed": 24,
+      "cases": [
+        "9318-79"
+      ]
+    },
+    "preclose_roof_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "before_sustained_roof_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "lift_bridge_ticks": {
+      "observed": 22,
+      "cases": [
+        "9318-79"
+      ]
+    },
+    "turn_bridge_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "finger_self_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "v4_hazard_ticks": {
+      "observed": 22,
+      "cases": []
+    }
+  },
+  "candidate_requested_extra_drop_mm": 4.0
+}

@@ -1,0 +1,44 @@
+{
+  "task_id": "HCIS-HouseAssembly-SingleArm-v0",
+  "cases": {
+    "table_settle": {
+      "green_root_local_m": [
+        3.28,
+        0.86,
+        0.39983
+      ],
+      "red_root_local_m": [
+        3.46,
+        0.86,
+        0.364673
+      ],
+      "green_tilt_deg": 0.0,
+      "red_tilt_deg": 0.0,
+      "green_speed_m_s": 9.2e-05,
+      "red_speed_m_s": 0.000259,
+      "instant_stack_ok": false
+    },
+    "centered_stack": {
+      "span_offset_mm": -0.008,
+      "thick_offset_mm": 0.007,
+      "up_offset_mm": 36.951,
+      "nominal_dz_mm": 36.955,
+      "green_tilt_deg": 0.0,
+      "red_tilt_deg": 0.0,
+      "yaw_align_deg": 0.0,
+      "sustained_first_step": 31,
+      "final_sustained_ok": true
+    },
+    "shifted_22mm_negative": {
+      "span_offset_mm": 21.969,
+      "thick_offset_mm": -0.001,
+      "up_offset_mm": 36.96,
+      "nominal_dz_mm": 36.955,
+      "green_tilt_deg": 0.0,
+      "red_tilt_deg": 0.0523,
+      "yaw_align_deg": 0.0442,
+      "sustained_first_step": null,
+      "final_sustained_ok": false
+    }
+  }
+}

@@ -1,0 +1,137 @@
+diff --git a/scripts/diagnostics/house_righting/ridge_track.py b/scripts/diagnostics/house_righting/ridge_track.py
+--- a/scripts/diagnostics/house_righting/ridge_track.py
++++ b/scripts/diagnostics/house_righting/ridge_track.py
+@@ -1,9 +1,8 @@
+-"""Bound the common J1/J3 mode only for off-pad visual reseats.
++"""Re-centre a partially covered ridge or track an off-pad visual reseat.
+
+-At 236 use the observed ridge direction and the measured pad hull. When the
+-inner pad already covers the ridge, keep the complete reseat unchanged.
+-Otherwise track its existing references with a bounded common PD term. The
+-feedback has no object-state inputs and ends before lifting away.
++At 236 use the observed ridge direction and the measured pad hull. Try a
++translation along the observed ridge for a missed lower edge. Preserve the
++original attitude and normal stroke. Keep the guarded reseat as fallback.
+ """
+ from __future__ import annotations
+
+@@ -45,9 +44,42 @@
+     return dict(info, enabled=True, reason="off_pad", bounds=checks)
+
+
++def _pad_slide(stroke, leave, offset, q9, plan, initial, event):
++    """Move the distal-edge midpoint to the visual ridge line without twisting."""
++    obs = event["observation"]
++    u = push._axes(obs["yaw_change_deg"])[:2, :2].T @ plan["ridge_dir_xy"]
++    a = np.radians(obs["turn_deg"])
++    pivot = np.asarray(obs["xy_mm"]) + .5*u*(-seat.lift.HEIGHT_MM*np.cos(a)+seat.lift.WIDTH_MM*np.sin(a))
++    along = np.array([u[1], -u[0]])
++    lower = PAD & (push._FINGER[:, 2] > .053)
++    finger = push._hulls(q9)[1][int(plan["active"] == "right")][0, lower, :2]
++    shift = float((pivot-1000*finger.mean(axis=0)) @ along)
++    # Same ramp and exact rejoin as early_lift. Keep height and rotation.
++    n = len(stroke)-offset
++    ramp = min(12, n)
++    blend = np.r_[push.p.ease(ramp)[:, 0], np.ones(n-ramp), 1-push.p.ease(30)[:, 0]]
++    arm = np.vstack((stroke[offset:], leave))
++    seed = arm[:len(blend)].copy()
++    target, rotation = push.p.arm.forward(seed)
++    target += .001*blend[:, None]*(np.r_[shift*along, 0.] @ push._BASE)
++    try:
++        solved, error = seat.side_plan._solve(seed, target, rotation)
++        arm[:len(blend)-1] = solved[:-1]
++        checks = seat._check(q9, stroke[offset-1], arm, u, pivot, initial, plan["active"])
++    except (ValueError, np.linalg.LinAlgError):
++        return None
++    info = {k:event[k] for k in ("observation", "slide_mm", "z_mm", "face_mm", "lower_edge_miss_mm")}
++    return np.vstack((stroke[:offset], arm[:n])), arm[n:], dict(
++        info, applied=True, reason="pad_slide", pad_shift_mm=shift, ik_um=float(error*1e6), **checks)
++
++
+ def choose(stroke, leave, offset, q9, plan, initial, rgb, camera):
+     amended, withdrawal, event = seat.choose(stroke, leave, offset, q9, plan, initial, rgb, camera)
+     if event["applied"]:
++        if event.get("lower_edge_miss_mm", 0.) > 0.:
++            partial = _pad_slide(stroke, leave, offset, q9, plan, initial, event)
++            if partial is not None:
++                return partial
+         chain = np.vstack((amended[offset:], withdrawal))
+         event["tracking"] = _tracking(q9, stroke[offset-1], chain, plan, initial, event["observation"])
+     return amended, withdrawal, event
+diff --git a/tests/test_house_ridge_edge.py b/tests/test_house_ridge_edge.py
+--- a/tests/test_house_ridge_edge.py
++++ b/tests/test_house_ridge_edge.py
+@@ -26,20 +26,32 @@
+ @pytest.mark.parametrize("dx", [-7., 7.])
+ @pytest.mark.parametrize("roll", [-90., 90.])
+ @pytest.mark.parametrize("gate", [174, 192])
+-def test_partial_coverage_reuses_seated_stroke_and_all_guards(monkeypatch, dx, roll, gate):
++def test_partial_coverage_slides_on_ridge_without_twist_or_extra_push(monkeypatch, dx, roll, gate):
+     args = scenario(monkeypatch, dx=dx, roll=roll, gate=gate)
+     push, leave, offset = args[:3]
+     a, b, event = track.choose(*args)
+-    assert event["applied"] and event["reason"] == "ridge_reseat"
++    assert event["applied"] and event["reason"] == "pad_slide"
+     assert 0. < event["lower_edge_miss_mm"] < 2.
+-    assert event["tracking"]["reason"] == "covered" and not event["tracking"]["enabled"]
+-    assert event["stroke_mm"] == seat.STROKE_MM and event["slide_mm"] > lift.SLIDE_MM
++    assert "tracking" not in event and "stroke_mm" not in event and event["slide_mm"] > lift.SLIDE_MM
+     assert event["max_rate_ratio"] <= 1 and event["floor_mm"] >= 24.
+     assert min(event[k] for k in ("tool_bridge_mm", "nominal_roof_gap_mm", "passive_nominal_mm")) >= 5.
+     assert a.shape == push.shape and b.shape == leave.shape
+     np.testing.assert_array_equal(a[:offset], push[:offset])
+     assert not np.array_equal(a[offset:], push[offset:])
+-    np.testing.assert_allclose(b[-1], leave[-1], atol=2e-15, rtol=0.)
++    np.testing.assert_array_equal(b[29:], leave[29:])
++    start, R0 = seat.p.arm.forward(np.vstack((push, leave)))
++    finish, R1 = seat.p.arm.forward(np.vstack((a, b)))
++    delta = 1000*(finish-start) @ lift.push._BASE.T
++    u = np.array(args[4]["ridge_dir_xy"])
++    along = np.array([u[1], -u[0]])
++    np.testing.assert_allclose(delta[:, :2] @ u, 0., atol=.001, rtol=0.)
++    np.testing.assert_allclose(delta[:, 2], 0., atol=.001, rtol=0.)
++    np.testing.assert_allclose(R0, R1, atol=1e-5, rtol=0.)
++    np.testing.assert_allclose(delta[len(push)-1, :2], event["pad_shift_mm"]*along, atol=.001, rtol=0.)
++    lower = track.PAD & (lift.push._FINGER[:, 2] > .053)
++    finger = lift.push._hulls(args[3])[1][int(args[4]["active"]=="right")][0, lower, :2]
++    final_midpoint = 1000*finger.mean(0) + event["pad_shift_mm"]*along
++    assert abs((final_midpoint-event["observation"]["xy_mm"]) @ along) < 1e-6
+
+
+ @pytest.mark.parametrize("changes,reason", [
+@@ -63,3 +75,35 @@
+     assert not event["applied"] and event["reason"] == "reseat_rejected"
+     assert event["lower_edge_miss_mm"] > 0. and "clearance" in event["error"]
+     assert a is args[0] and b is args[1]
++
++
++@pytest.mark.parametrize("failure", ["ik", "clearance"])
++def test_slide_veto_preserves_entire_checked_reseat(monkeypatch, failure):
++    args = scenario(monkeypatch)
++    x, y, old = seat.choose(*args)
++    assert old["applied"]
++    check = seat._check
++    solve = seat.side_plan._solve
++    expected = np.vstack((x[args[2]:], y))
++
++    def only_reseat(q, before, arm, *rest):
++        if not np.array_equal(arm, expected):
++            raise ValueError("clearance")
++        return check(q, before, arm, *rest)
++
++    def refuse_translation(seed, target, rotation):
++        if len(seed) == len(args[0])-args[2]+30:
++            # The lift screen uses the same horizon but leaves the XY path intact.
++            xy = seat.p.arm.forward(seed)[0][:, :2]
++            if np.abs(target[:, :2]-xy).max() > .001:
++                raise np.linalg.LinAlgError("singular")
++        return solve(seed, target, rotation)
++
++    if failure == "ik":
++        monkeypatch.setattr(seat.side_plan, "_solve", refuse_translation)
++    else:
++        monkeypatch.setattr(seat, "_check", only_reseat)
++    a, b, event = track.choose(*args)
++    assert event["reason"] == "ridge_reseat" and not event["tracking"]["enabled"]
++    np.testing.assert_array_equal(a, x)
++    np.testing.assert_array_equal(b, y)

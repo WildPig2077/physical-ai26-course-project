@@ -1,0 +1,126 @@
+diff --git a/scripts/diagnostics/house_righting/ridge_track.py b/scripts/diagnostics/house_righting/ridge_track.py
+--- a/scripts/diagnostics/house_righting/ridge_track.py
++++ b/scripts/diagnostics/house_righting/ridge_track.py
+@@ -1,9 +1,10 @@
+-"""Bound the common J1/J3 mode only for off-pad visual reseats.
++"""Keep a turning roof on the lower pad, or track an off-pad visual reseat.
+
+ At 236 use the observed ridge direction and the measured pad hull. When the
+-inner pad already covers the ridge, keep the complete reseat unchanged.
+-Otherwise track its existing references with a bounded common PD term. The
+-feedback has no object-state inputs and ends before lifting away.
++inner face spans the ridge but the distal edge misses it, try to preserve
++the original push and rotate only J7. For a full miss use the existing PD
++term on the original reseat references. The feedback has no object-state
++inputs and ends before lifting away.
+ """
+ from __future__ import annotations
+
+@@ -45,9 +46,50 @@
+     return dict(info, enabled=True, reason="off_pad", bounds=checks)
+
+
++def _pad_turn(stroke, leave, offset, q9, plan, initial, event):
++    """Keep palm XYZ and the original clock. No second push or joint feedback change."""
++    obs = event["observation"]
++    u = push._axes(obs["yaw_change_deg"])[:2, :2].T @ plan["ridge_dir_xy"]
++    a = np.radians(obs["turn_deg"])
++    pivot = np.asarray(obs["xy_mm"]) + .5*u*(-seat.lift.HEIGHT_MM*np.cos(a)+seat.lift.WIDTH_MM*np.sin(a))
++    lower = PAD & (push._FINGER[:, 2] > .053)
++
++    def edges(delta):
++        q = np.asarray(q9, float).copy()
++        q[6] += delta
++        finger = push._hulls(q)[1][int(plan["active"] == "right")][0]
++        return (1000*finger[lower, :2]-pivot) @ [u[1], -u[0]]
++
++    # Follow only as much of the observed signed turn as centres the distal edge.
++    full = -np.radians(obs["yaw_change_deg"])
++    start = edges(0.).mean()
++    stop = edges(full).mean()
++    if start*stop > 0. or start == stop:
++        return None
++    angle = full*start/(start-stop)
++    final = edges(angle)
++    if not final.min() <= 0. <= final.max():
++        return None
++    n = len(stroke)-offset
++    ramp = min(12, n)
++    arm = np.vstack((stroke[offset:], leave))
++    arm[:n+30, 6] += angle*np.r_[push.p.ease(ramp)[:, 0], np.ones(n-ramp), 1-push.p.ease(30)[:, 0]]
++    try:
++        checks = seat._check(q9, stroke[offset-1], arm, u, pivot, initial, plan["active"])
++    except ValueError:
++        return None
++    info = {k:event[k] for k in ("observation", "slide_mm", "z_mm", "face_mm", "lower_edge_miss_mm")}
++    return np.vstack((stroke[:offset], arm[:n])), arm[n:], dict(
++        info, applied=True, reason="pad_turn", pad_j7_deg=float(np.degrees(angle)), **checks)
++
++
+ def choose(stroke, leave, offset, q9, plan, initial, rgb, camera):
+     amended, withdrawal, event = seat.choose(stroke, leave, offset, q9, plan, initial, rgb, camera)
+     if event["applied"]:
++        if event.get("lower_edge_miss_mm", 0.) > 0.:
++            partial = _pad_turn(stroke, leave, offset, q9, plan, initial, event)
++            if partial is not None:
++                return partial
+         chain = np.vstack((amended[offset:], withdrawal))
+         event["tracking"] = _tracking(q9, stroke[offset-1], chain, plan, initial, event["observation"])
+     return amended, withdrawal, event
+diff --git a/tests/test_house_pad_turn.py b/tests/test_house_pad_turn.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_house_pad_turn.py
+@@ -0,0 +1,52 @@
++"""Only the RGB fit is stubbed. Original reach, geometry and rate checks are active."""
++import numpy as np
++import pytest
++
++from scripts.diagnostics.house_righting import ridge_track as track
++
++
++def inputs(monkeypatch, yaw, direction=1):
++    home = np.r_[0., np.deg2rad(-34), 0., -3*np.pi/4, 0., np.pi/2, np.pi/4, .04, .04]
++    pose = dict(red_xy=[3.29, .845], red_yaw_deg=0., roll_deg=-90., green_xy=[3.45, .82], green_yaw_deg=0.)
++    paths, plan = track.seat.side_plan.path(home, **pose)
++    offset = 48
++    q = np.r_[paths["push"][offset-1], .04, .04]
++    finger = track.push._hulls(q)[1][int(plan["active"] == "right")][0, track.PAD, :2]
++    u = track.push._axes(yaw)[:2, :2].T @ plan["ridge_dir_xy"]
++    centre = 1000*finger.mean(0) - np.sign(yaw)*direction*6.7*np.array([u[1], -u[0]]) - 14*u
++    obs = dict(observed=True, mean_edge_error_px=.2, turn_deg=7., low_deg=5., high_deg=10.,
++               yaw_change_deg=yaw, xy_mm=centre.tolist())
++    monkeypatch.setattr(track.seat.lift.roof_observer, "estimate_turn", lambda *args, **kw: obs)
++    camera = dict(pos_m=None, quat_wxyz=None, intrinsics=None)
++    return paths["push"], paths["exit"], offset, q, plan, pose, None, camera
++
++
++@pytest.mark.parametrize("yaw", [-16., 16.])
++def test_turn_preserves_palm_and_original_timing(monkeypatch, yaw):
++    args = inputs(monkeypatch, yaw)
++    original = np.vstack(args[:2])
++    stroke, leave, event = track.choose(*args)
++    assert event["reason"] == "pad_turn" and event["lower_edge_miss_mm"] > 0.
++    assert -1. <= event["pad_j7_deg"]/yaw < 0. and not event.get("tracking")
++    target = np.vstack((stroke, leave))
++    np.testing.assert_array_equal(original, np.vstack(args[:2]))
++    np.testing.assert_array_equal(target[:, :6], original[:, :6])
++    np.testing.assert_array_equal(target[:args[2]], original[:args[2]])
++    np.testing.assert_array_equal(target[101:], original[101:])
++    np.testing.assert_allclose(track.push._hulls(np.column_stack((target, np.full((len(target), 2), .04))))[0],
++                               track.push._hulls(np.column_stack((original, np.full((len(target), 2), .04))))[0],
++                               atol=1e-9, rtol=0)
++    assert np.all(abs(np.diff(target, axis=0))*60 <= track.push.p.LIMIT)
++    assert event["floor_mm"] >= 24.
++    assert min(event[k] for k in ("tool_bridge_mm", "nominal_roof_gap_mm", "passive_nominal_mm")) >= 5.
++
++
++@pytest.mark.parametrize("yaw", [4., -4.])
++def test_insufficient_turn_keeps_existing_reseat(monkeypatch, yaw):
++    args = inputs(monkeypatch, yaw)
++    expected, withdrawal, old = track.seat.choose(*args)
++    assert old["applied"] and old["lower_edge_miss_mm"] > 0.
++    stroke, leave, event = track.choose(*args)
++    assert event["reason"] == "ridge_reseat" and not event["tracking"]["enabled"]
++    np.testing.assert_array_equal(stroke, expected)
++    np.testing.assert_array_equal(leave, withdrawal)

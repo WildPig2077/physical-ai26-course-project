@@ -57,13 +57,20 @@ USD 的相對引用在本次 UNC 路徑下無法解析 `Bridge.usd`，造成綠�
 pushd "\\wsl.localhost\DISTRO\path\to\physical-ai26-course-project"
 set "ACCEPT_EULA=Y"
 set "OMNI_KIT_ACCEPT_EULA=YES"
-set "PRIVACY_CONSENT=Y"
+set "PRIVACY_CONSENT=N"
 "C:\path\to\sim-env\Scripts\python.exe" scripts\diagnostics\run_windows_sim.py scripts/diagnostics/verify_house_assembly_geometry.py --headless --enable_cameras --device cuda:0 --out outputs/advanced/new-geometry/report.json "--kit_args=--/app/vulkan=false --d3d12 --/renderer/multiGpu/enabled=false"
 popd
 ```
 
 映射須維持到程序結束，輸出目錄每次選新路徑。啟動器會列出 Python、來源、
 資產根路徑與依賴版本，供回查。錄製前另外明確設定 `HF_LEROBOT_HOME`。
+
+若 Isaac Lab 和 LeIsaac 透過 `PYTHONPATH` 從原始碼載入，套件管理器可能沒有安裝紀錄。
+[啟動器](../../scripts/diagnostics/run_windows_sim.py)會從實際模組旁的
+`config/extension.toml` 和 `pyproject.toml` 讀取版本，避免在啟動 Kit 前匯入擴充套件。
+以原始碼版 Isaac Lab 0.54.3、LeIsaac 0.4.0 和 Windows 的 Isaac Sim 5.1.0.0
+[複測](evidence/launcher-source-geometry.json)，置中時第 31 步通過，偏移 22 mm 時未達標。
+這次驗證的是本機原始碼環境。上方 WSL 映射磁碟的結果由原執行者提供。
 
 ## 下一階段驗收
 

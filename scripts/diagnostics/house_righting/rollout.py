@@ -23,7 +23,7 @@ from scripts.diagnostics import house_xy_yaw_rollout as yaw, house_yaw_commands
 from scripts.diagnostics.house_righting import gate_adjust as trim, gate_lead, side_plan, side_reposition
 from scripts.diagnostics.house_righting import grasp_dwell, place_trim, release_guard
 from scripts.diagnostics.house_righting import controller as tracking, geometry, push as up, raised_push
-from scripts.diagnostics.house_righting import vision as fallen_vision
+from scripts.diagnostics.house_righting import early_lift as lift, ridge_reseat as reseat, ridge_track as track, vision as fallen_vision
 from scripts.diagnostics import house_visual_contact as probe
 reset, visual, paired, digest = yaw.reset, yaw.visual, yaw.paired, yaw.replay.digest
 PREFIX, WINDOW, CAP = 440, 30, 1200
@@ -39,6 +39,13 @@ def model_sha256_arg(value):
 def add_checkpoint_argument(parser):
     parser.add_argument("--model-sha256", type=model_sha256_arg,
                         help="Explicit pin for a rebuilt v4; omit to require the historical frozen checkpoint")
+
+
+def add_grasp_height_argument(parser):
+    parser.add_argument("--retry-ridge", action="store_true",
+                        help="Continue the three-point ridge search if depth or preclose fails.")
+    parser.add_argument("--ridge-extra-drop-mm", type=float, choices=(0., 2., 4.), default=0.,
+                        help="Opt-in lowered-grasp height probe after the original candidate wins; requires refined handoff")
 
 
 def check_checkpoint(weight, model_sha256=None, *, legacy=False):
@@ -60,6 +67,12 @@ def predict(rgb, cam):
     return yaw.native(fallen_vision.estimate(rgb, **{k:cam[k] for k in ("pos_m","quat_wxyz","intrinsics")}))
 
 def add_height_arguments(parser):
+    parser.add_argument("--ridge-track", action="store_true",
+                        help="Use bounded common joint feedback for off-pad --ridge-reseat attempts")
+    parser.add_argument("--ridge-reseat", action="store_true",
+                        help="At a flat sliding ridge, replace --early-lift with a centred second stroke")
+    parser.add_argument("--early-lift", action="store_true",
+                        help="Optional visual pad lift at step 236 during a single push; requires --refined-handoff")
     options = parser.add_mutually_exclusive_group()
     options.add_argument("--raise-push", action="store_true", help="Alias for --raise-mm 2")
     options.add_argument("--raise-mm", type=int, choices=(0, 2, 3, 4),
@@ -70,6 +83,8 @@ def add_height_arguments(parser):
                         help="With --recovery, refine pre-grasp clearance and release after lateral braking")
     parser.add_argument("--recovery", action="store_true",
                         help="Use the development recovery controller with --gate-trim, --kind vision and --raise-mm 3")
+    parser.add_argument("--pixel-margin", action="store_true",
+                        help="With --recovery, try a checked slide if contour residuals consume the tilted sweep margin")
 
 
 def height_mm(raise_push=False, raise_mm=None):
@@ -169,12 +184,19 @@ class WarmContacts:
 
 
 def trial(env, folder, kind, startup, success, instruments, model, spec, index, *,
-          raise_push=False, raise_mm=None, gate_trim=False, recovery=False, refined_handoff=False):
+          raise_push=False, raise_mm=None, gate_trim=False, recovery=False, refined_handoff=False,
+          ridge_extra_drop_mm=0., retry_ridge=False, pixel_margin=False,
+          early_lift=False, ridge_reseat=False, ridge_track=False):
     import torch
     from PIL import Image
     mm = height_mm(raise_push, raise_mm)
+    grasp_dwell.validate_extra_drop(ridge_extra_drop_mm, refined_handoff, retry_ridge)
     check(not recovery or gate_trim, "Recovery requires --gate-trim")
+    check(type(pixel_margin) is bool and (not pixel_margin or recovery), "Pixel margin requires --recovery")
     check(not refined_handoff or recovery, "Refined handoff requires --recovery")
+    check(not ridge_track or ridge_reseat, "Ridge tracking requires --ridge-reseat")
+    check(not ridge_reseat or early_lift, "Ridge reseat requires --early-lift")
+    check(not early_lift or refined_handoff, "Early lift requires --refined-handoff")
     check(not gate_trim or (kind=="vision" and mm==3), "Gate trim requires vision and +3 mm")
     folder.mkdir()
     constants=dict(green_block=(success.GREEN_CENTER_IN_ROOT,success.GREEN_SPAN_AXIS_R,0.),
@@ -192,12 +214,18 @@ def trial(env, folder, kind, startup, success, instruments, model, spec, index, 
                                  raise_mm=mm, recovery=recovery)
     hold=np.repeat(startup.home_action(env).cpu().numpy(),PREFIX,axis=0)
     row=dict(kind=kind,index=index,seed=start["seed"],input=pose,plan=details,gate={},frame_sha256={},
-             raise_push=bool(mm),raise_mm=mm,
-             reset_sha256=digest(folder/"reset.json"),initial_state_sha256=yaw.evidence.fingerprint(start),
+             raise_push=bool(mm),raise_mm=mm,ridge_extra_drop_mm=ridge_extra_drop_mm,retry_ridge=retry_ridge,
+             pixel_margin=pixel_margin,reset_sha256=digest(folder/"reset.json"),initial_state_sha256=yaw.evidence.fingerprint(start),
              planned_followup=False,executed_followup=False,stacked=False)
     if recovery:
         row["recovery"] = True
         row["refined_handoff"] = refined_handoff
+    if early_lift:
+        row["early_lift"] = lift.skipped()
+    if ridge_reseat:
+        row["ridge_reseat"] = True
+    if ridge_track:
+        row["ridge_track"] = True
     geometry_fn = side_plan.geometry if recovery else up.geometry
     corrector = gate_lead if recovery else trim
     success.reset_stability_counter(env)
@@ -251,7 +279,12 @@ def trial(env, folder, kind, startup, success, instruments, model, spec, index, 
         sample=samples[-1]
         q9=sample["joint_pos"].cpu().numpy().copy()
         v9=sample["joint_vel"].cpu().numpy().copy()
+        previous_ref=controller.ref
         cmd=controller.update(ref,q9,v9) if moving else hold[len(actions)]
+        if ridge_track and moving and not alarm and track.START <= len(actions) <= track.END:
+            cmd = track.adjust(cmd, previous_ref, ref, q9, v9, len(actions), row["early_lift"])
+            previous = actions[-1][:7].cpu().numpy()
+            check((abs(cmd[:7]-previous)*60 <= up.p.LIMIT).all(), "Ridge command rate")
         if correction:
             cmd = corrector.adjust(cmd, correction, len(actions))
         if gate_trim and moving and trim.START <= len(actions) <= up.GATE_END:
@@ -269,7 +302,8 @@ def trial(env, folder, kind, startup, success, instruments, model, spec, index, 
     row["push_started"]=False
     if gate_trim:
         row["gate_trim"] = {}
-    prepared = side_reposition.prepare(q0, pose, details) if recovery else None
+    camera = scene["cameras"]["front"] if pixel_margin else None
+    prepared = side_reposition.prepare(q0, pose, details, camera=camera) if recovery else None
     if prepared is not None:
         def observe(i):
             s = samples[i]
@@ -290,7 +324,7 @@ def trial(env, folder, kind, startup, success, instruments, model, spec, index, 
             return predict(rgb, cams["front"])
 
         info, targets, heights = side_reposition.run(
-            q0, pose, details, prepared, controller, observe, issue, recheck)
+            q0, pose, details, prepared, controller, observe, issue, recheck, camera=camera)
         row.update(info)
         moving, alarm = row["plan"]["ok"], row["alarms"]
     elif moving:
@@ -308,9 +342,19 @@ def trial(env, folder, kind, startup, success, instruments, model, spec, index, 
         print("GATE",row["gate"],flush=True)
         if row["gate"]["passed"]:
             row["push_started"]=True
-            for target in paths["push"]:
-                advance(target)
-            leave=paths["exit"]
+            stroke, leave = paths["push"], paths["exit"]
+            for j in range(len(stroke)):
+                if early_lift and len(actions) == lift.STEP:
+                    image236 = paired._rgb(env.scene["front"])
+                    check(sha(image236) == row["frame_sha256"]["step0236-front"], "Changed step 236 RGB")
+                    if alarm:
+                        row["early_lift"] = dict(applied=False, reason="alarm")
+                    else:
+                        stroke, leave, row["early_lift"] = (track if ridge_track else reseat if ridge_reseat else lift).choose(
+                            stroke, leave, j, samples[-1]["joint_pos"].cpu().numpy(),
+                            details, pose, image236, scene["cameras"]["front"])
+                    print("EARLY_LIFT",row["early_lift"],flush=True)
+                advance(stroke[j])
         else:
             leave=paths["cancel"]
         for target in leave:
@@ -341,7 +385,9 @@ def trial(env, folder, kind, startup, success, instruments, model, spec, index, 
             if recovery:
                 pose,commands,meta,row["grasp_guard"] = grasp_dwell.plan(
                     model, early["joint_pos"][-1], image, cameras["front"], grasp_dwell.reference(row),
-                    refine=refined_handoff)
+                    refine=refined_handoff,
+                    **({"retry_ridge": True} if retry_ridge else {}),
+                    **({"extra_drop_mm": ridge_extra_drop_mm} if ridge_extra_drop_mm else {}))
             else:
                 pose=yaw.from_image(image,cameras["front"],visible=False)
                 commands,meta=yaw.make_plan(house_yaw_commands.plan,model,early["joint_pos"][-1],pose)
@@ -397,7 +443,7 @@ def trial(env, folder, kind, startup, success, instruments, model, spec, index, 
     return row
 
 
-def source_files(model_file, raise_push=False, *, raise_mm=None, gate_trim=False, recovery=False):
+def source_files(model_file, raise_push=False, *, raise_mm=None, gate_trim=False, recovery=False, early_lift=False, ridge_reseat=False, ridge_track=False):
     """List the public program, scene, task, and model files used by this run."""
     here = Path(__file__).resolve()
     simulator = Path(yaw.__file__).resolve().parents[2]/"packages"/"simulator"
@@ -415,6 +461,15 @@ def source_files(model_file, raise_push=False, *, raise_mm=None, gate_trim=False
         check(gate_trim and raise_mm==3, "Invalid recovery protocol")
         modules.extend((gate_lead, side_plan, side_reposition, grasp_dwell.base,
                         grasp_dwell, place_trim, release_guard))
+    if early_lift:
+        check(recovery, "Early lift requires recovery")
+        modules.extend((lift, lift.roof_observer))
+    if ridge_reseat:
+        check(early_lift, "Ridge reseat requires --early-lift")
+        modules.append(reseat)
+    if ridge_track:
+        check(ridge_reseat, "Ridge tracking requires --ridge-reseat")
+        modules.append(track)
     return (here, *(Path(m.__file__) for m in modules), Path(model_file),
             tasks/"house_assembly"/"startup.py", tasks/"house_assembly"/"success.py",
             tasks/"house_assembly"/"house_assembly_env_cfg.py",
@@ -449,6 +504,7 @@ def build_parser():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-dir",type=Path,required=True,help="Folder containing the frozen v4 model.npz")
     add_checkpoint_argument(parser)
+    add_grasp_height_argument(parser)
     parser.add_argument("--out-dir",type=Path,required=True,help="New directory for this run")
     parser.add_argument("--indices",type=int,nargs="+",default=list(range(56,80)),
                         help="E indices 56 to 79 by default. 54 and 55 are separate calibration cases.")
@@ -472,15 +528,20 @@ def main():
     mm=height_mm(args.raise_push, args.raise_mm)
     check(not args.gate_trim or (args.kind=="vision" and mm==3), "Gate trim requires vision and +3 mm")
     check(not args.recovery or args.gate_trim, "Recovery requires --gate-trim")
+    check(not args.pixel_margin or args.recovery, "Pixel margin requires --recovery")
     check(not args.refined_handoff or args.recovery, "Refined handoff requires --recovery")
-    sources=source_files(model_file, raise_mm=mm, gate_trim=args.gate_trim, recovery=args.recovery)
+    grasp_dwell.validate_extra_drop(args.ridge_extra_drop_mm, args.refined_handoff, args.retry_ridge)
+    check(not args.early_lift or args.refined_handoff, "Early lift requires --refined-handoff")
+    lift_options = {key:True for key in ("early_lift","ridge_reseat","ridge_track") if getattr(args,key)}
+    sources=source_files(model_file, raise_mm=mm, gate_trim=args.gate_trim, recovery=args.recovery, **lift_options)
     check(len({p.name for p in sources})==len(sources), "Ambiguous source filenames")
     hashes={p.name:digest(p) for p in sources}
     out.mkdir(parents=True)
     trial_manifest=dict(scope="Development E. Pose estimates for the handoff use fresh front RGB.",
         kind=args.kind,indices=args.indices,seed=args.pilot_seed,dt_s=1/60,camera_hz=30,
         raise_push=bool(mm),raise_mm=mm,gate_trim=args.gate_trim,recovery=args.recovery,
-        refined_handoff=args.refined_handoff,task=paired.TASK,warmup_steps=5,
+        refined_handoff=args.refined_handoff,ridge_extra_drop_mm=args.ridge_extra_drop_mm,retry_ridge=args.retry_ridge,
+        task=paired.TASK,warmup_steps=5,pixel_margin=args.pixel_margin,**lift_options,
         prefix=PREFIX,cap=CAP,window=[PREFIX-WINDOW+1,PREFIX],source_sha256=hashes)
     if args.model_sha256 is not None:
         trial_manifest["expected_model_sha256"] = args.model_sha256
@@ -515,7 +576,9 @@ def main():
                 for index in args.indices:
                     result=trial(env,out/f"ep{index:03d}",args.kind,startup,success,instruments,model,
                                  cases[index],index,raise_mm=mm,gate_trim=args.gate_trim,recovery=args.recovery,
-                                 refined_handoff=args.refined_handoff)
+                                 refined_handoff=args.refined_handoff,
+                                 ridge_extra_drop_mm=args.ridge_extra_drop_mm,retry_ridge=args.retry_ridge,
+                                 pixel_margin=args.pixel_margin,**lift_options)
                     rows.append(result)
                     print("EROW",args.kind,index,result["plan"]["ok"],result["push_started"],
                           result["righting"]["passed"],result["termination"],result["steps"],flush=True)
@@ -523,7 +586,8 @@ def main():
                         print(json.dumps(yaw.native(result),allow_nan=False),file=log)
             save(out/"summary.json",dict(episodes=rows,seed=args.pilot_seed,kind=args.kind,indices=args.indices,physics_dt_s=env.physics_dt,
                 raise_push=bool(mm),raise_mm=mm,gate_trim=args.gate_trim,recovery=args.recovery,
-                refined_handoff=args.refined_handoff,aa=env.sim.get_setting("/rtx/post/aa/op"),success_source_sha256=digest(Path(success.__file__)),
+                refined_handoff=args.refined_handoff,ridge_extra_drop_mm=args.ridge_extra_drop_mm,retry_ridge=args.retry_ridge,
+                pixel_margin=args.pixel_margin,**lift_options,aa=env.sim.get_setting("/rtx/post/aa/op"),success_source_sha256=digest(Path(success.__file__)),
                 startup_source_sha256=digest(Path(startup.__file__)),protocol_sha256=digest(out/"trial.json")))
         finally:
             env.close()

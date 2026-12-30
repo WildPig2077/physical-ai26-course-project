@@ -69,7 +69,7 @@ def _frames(folder, row, scene, trace):
     return front, len(expected)+2*len(cams)
 
 
-def _prefix(row, q0):
+def _prefix(row, q0, camera=None):
     """Recompute nominal diagnostics, separately from measured force/velocity."""
     archived = "slide_gate" in row
     slide = row.get("reposition")
@@ -86,14 +86,14 @@ def _prefix(row, q0):
         stage = rollout.side_reposition
         first = row["slide_plan"] if archived else slide["first"]
         _same(row["original_rejection"] if archived else slide["original"], plan, "original", .0002)
-        paths, initial = stage.first(q0, pose, plan)
+        paths, initial = stage.first(q0, pose, plan, camera=camera if row.get("pixel_margin") else None)
         if archived:
             initial.pop("cancel_roof_mm")  # Field introduced after the standalone pilot.
         _same(first, initial, "slide", .0002)
         if not row["plan"]["ok"]:
             return  # audit_reposition.verify checks gate cancellation and second refusal.
         post = row["recheck"] if archived else slide["estimate"]
-        _, plan = stage.second(q0, post, initial, paths["exit"][-1])
+        _, plan = stage.second(q0, post, initial, paths["exit"][-1], camera=camera)
         if archived:
             plan["connector"].pop("cancel_roof_mm")
     _same(row["plan"], plan, "nominal push", .0002)
@@ -108,7 +108,9 @@ def _v4(row, q440, front, model):
     if row.get("recovery"):
         dwell = rollout.grasp_dwell
         _, _, plan, _ = dwell.plan(model, q440, front, row["new_cameras"]["front"], dwell.reference(row),
-                                   refine=row.get("refined_handoff", False))
+                                   refine=row.get("refined_handoff", False),
+                                   **({"retry_ridge": True} if row.get("retry_ridge") else {}),
+                                   **({"extra_drop_mm": row["ridge_extra_drop_mm"]} if row.get("ridge_extra_drop_mm") else {}))
     else:
         _, plan = rollout.yaw.make_plan(rollout.house_yaw_commands.plan, model, q440, row["pose_input"])
     _same(row["followup_plan"], rollout.yaw.native(plan), "nominal v4", .0002)
@@ -131,6 +133,6 @@ def verify(folder, row, trace, model):
     ):
         _same(row[field], rollout.yaw.native(expected), field)
     q = trace["joint_pos"]
-    _prefix(row, q[0])
+    _prefix(row, q[0], scene["cameras"]["front"])
     _v4(row, q[440], front, model)
     return count

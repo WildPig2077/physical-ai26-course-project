@@ -1,0 +1,78 @@
+{
+  "scope": "Diagnostics only. Strict batch verdict retained.",
+  "pilot_seed": 9318,
+  "indices": [
+    56,
+    68
+  ],
+  "denominator": 2,
+  "strict_batch_pass": false,
+  "rows": [
+    {
+      "index": 56,
+      "audit_pass": true,
+      "accepted_success": true,
+      "no_hazard_success": true,
+      "raw_stacked": true,
+      "trace_sha256": "0865ff76e7cdc6aec4180197d4bfbc5338f911e85f37d9b9623d6007074f0b63",
+      "verified_images": 20,
+      "prefix_bridge_N": 0.0,
+      "prefix_roof_bridge_N": 0.0,
+      "prefix_zero_force_table_ticks": 0,
+      "prefix_hazard_N": 0.0,
+      "prefix_hazard_ticks": 0,
+      "prefix_hazard_first": null,
+      "v4_bridge_N": 0.0,
+      "v4_zero_force_table_ticks": 41,
+      "v4_hazard_N": 0.0,
+      "v4_hazard_ticks": 0,
+      "v4_hazard_first": null,
+      "status": "passed",
+      "supported_30": true,
+      "complete_launch": 0
+    },
+    {
+      "index": 68,
+      "audit_pass": false,
+      "accepted_success": false,
+      "no_hazard_success": false,
+      "raw_stacked": true,
+      "trace_sha256": "015f1ba73522c6adb209469d0aafd62c2ed0e99c35da2da59dd1916791afffa1",
+      "audit_error": "vision ep068: measured hand clearance",
+      "verified_images": 22,
+      "prefix_bridge_N": 0.0,
+      "prefix_roof_bridge_N": 0.0,
+      "prefix_zero_force_table_ticks": 0,
+      "prefix_hazard_N": 0.0,
+      "prefix_hazard_ticks": 0,
+      "prefix_hazard_first": null,
+      "v4_bridge_N": 0.0,
+      "v4_zero_force_table_ticks": 33,
+      "v4_hazard_N": 0.0,
+      "v4_hazard_ticks": 0,
+      "v4_hazard_first": null,
+      "status": "clearance",
+      "violations": [
+        {
+          "phase": "push",
+          "target": "bridge",
+          "limit_mm": 5,
+          "minimum_mm": 4.535199623531147,
+          "link": "leftfinger",
+          "step": 412,
+          "ticks": 4
+        }
+      ],
+      "complete_launch": 0
+    }
+  ],
+  "trial_sha256": "65a688912b25f64146017c0859a67358e20d6ee08544ac676165dc1731dfb8bd",
+  "summary_sha256": "442cf1d4a33f2ab336864324edb27405b10661d0785a70a12acf5f31f8fc95ef",
+  "probe_sha256": "b6a4c3f081e9398d210b327629b3ae9a6e90685efc9c163ca733287b0d9875c8",
+  "episodes_sha256": "36c3d7d5f5f197fdb2d0c62e44d64683634155d382e5b9a06825a590a46692c8",
+  "batch_error": "vision ep068: measured hand clearance",
+  "audit_pass_count": 1,
+  "accepted_success_count": 1,
+  "no_hazard_success_count": 1,
+  "verified_launch": false
+}

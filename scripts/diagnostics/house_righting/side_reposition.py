@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from scripts.diagnostics.house_xy_yaw_vision import projection
 from scripts.diagnostics.house_righting import gate_lead as trim, side_plan
 
 up = side_plan.up
@@ -75,9 +76,45 @@ def compensate(qgate, chain):
     return chain
 
 
-def first(q0, pose, rejection):
-    if not pose["ok"] or "roof_bridge" not in rejection["violations"]:
-        raise ValueError("Repositioning requires a swept-roof rejection")
+def _rho_mm(pose, camera):
+    """Scale each contour residual at its fitted centre. This is a heuristic, not a bound."""
+    if camera is None:
+        raise ValueError("Missing fixed front calibration")
+    P = projection(camera["pos_m"], camera["quat_wxyz"], camera["intrinsics"])
+    rho = 0.
+    for colour, height, error in (("red", .017695, pose["red_edge_error_px"]),
+                                  ("green", .019277, pose["green"]["edge_error_px"])):
+        h = P @ np.r_[pose[colour+"_xy"], p.TABLE+height, 1.]
+        if not np.isfinite(h).all() or h[2] <= 0 or not 0. <= error <= 1.5:
+            raise ValueError("Invalid initial contour or depth")
+        jacobian = (P[:2, :2] - h[:2, None] * P[2:, :2] / h[2]) / h[2]
+        scale = np.linalg.svd(jacobian, compute_uv=False)[-1]
+        if not np.isfinite(scale) or scale <= 0:
+            raise ValueError("Invalid local image scale")
+        rho += 1000 * error / scale
+    if not np.isfinite(rho):
+        raise ValueError("Invalid visual scale")
+    return float(rho)
+
+
+def pixel_margin(pose, plan, camera):
+    if (camera is None or not pose.get("ok") or pose.get("reason") != "side"
+            or plan.get("ok") is not True or plan.get("violations") != []
+            or plan.get("tilt_deg") not in (12., 14., 16.)
+            or plan.get("original_violations") != ["tool_bridge"]
+            or not plan["roof_bridge_mm"] >= 5.):
+        return None
+    rho = _rho_mm(pose, camera)
+    remaining = plan["roof_bridge_mm"] - rho
+    if not np.isfinite(remaining):
+        raise ValueError("Invalid visual margin")
+    return dict(version=2, rho_mm=rho, remaining_margin_mm=float(remaining), below_pad=bool(remaining < 5.))
+
+
+def first(q0, pose, rejection, *, camera=None):
+    margin = pixel_margin(pose, rejection, camera)
+    if not eligible(pose, rejection) and not (margin and margin["below_pad"]):
+        raise ValueError("Repositioning requires a swept-roof rejection or insufficient visual margin")
     home = np.asarray(q0[:7], float)
     red = np.array(pose["red_xy"])
     d = np.r_[rejection["ridge_dir_xy"], 0.]
@@ -96,6 +133,11 @@ def first(q0, pose, rejection):
     active = "left" if rejection["active"]=="right" else "right"
     stats = _first_safety(q0, paths, pose, d, active)
     stats["cancel_roof_mm"] = _withdraw(paths, pose)
+    if margin is not None:
+        stats["pixel_margin"] = margin
+    elif camera is not None:
+        # A rejected roof sweep also needs the second-view guard when enabled.
+        stats["check_second_margin"] = True
     return paths, dict(ok=True, violations=[], stage="slide", active=active, hand_yaw_deg=yaw,
                        ridge_dir_xy=(-d[:2]).tolist(), push_dir_xy=d[:2].tolist(),
                        palm_start_m=(start+shift).tolist(), palm_end_m=(start+shift+(p.GAP+SLIDE)*d).tolist(),
@@ -104,7 +146,33 @@ def first(q0, pose, rejection):
                        **stats)
 
 
-def second(q0, pose, previous, hover):
+def _guard_spare_finger(q0, pose, refs, plan, camera):
+    """Choose the smallest whole-degree wrist tilt restoring the second-view reserve."""
+    rho = _rho_mm(pose, camera)
+    gap = plan["tool_bridge_mm"]
+    if gap-rho < 5.:
+        if "tilt_deg" in plan:
+            raise ValueError("Insufficient margin on a tilted second push")
+        # Rebuild the unraised reference. _candidate applies +3 mm exactly once.
+        flat, base = up.path(q0, **{key: pose[key] for key in FIELDS})
+        if not base["ok"] or base["violations"]:
+            raise ValueError("Unsafe flat reference for the second push")
+        base["push_raise_mm"] = plan["push_raise_mm"]
+        for deg in range(1, int(PRE_TILT_DEG)+1):
+            try:
+                refs, plan = side_plan._candidate(q0, flat, base, pose["red_xy"], pose["green_xy"],
+                                                  pose["green_yaw_deg"], float(deg))
+            except ValueError:
+                continue
+            if plan["tool_bridge_mm"]-rho >= 5.:
+                break
+        else:
+            raise ValueError("No second push with spare finger clearance")
+    return refs, dict(plan, second_margin=dict(rho_mm=rho, original_tool_bridge_mm=gap,
+                                               remaining_margin_mm=plan["tool_bridge_mm"]-rho))
+
+
+def second(q0, pose, previous, hover, *, camera=None):
     if not pose["ok"] or pose["reason"] != "side":
         raise ValueError("No new clear front estimate of a side-resting roof")
     d = np.r_[previous["push_dir_xy"], 0.]
@@ -118,6 +186,8 @@ def second(q0, pose, previous, hover):
         raise ValueError("Second swept-roof or tool rejection")
     if np.dot(plan["ridge_dir_xy"], d[:2]) < np.cos(np.deg2rad(10.)):
         raise ValueError("Unexpected change in image orientation")
+    if "pixel_margin" in previous or previous.get("check_second_margin"):
+        refs, plan = _guard_spare_finger(q0, pose, refs, plan, camera)
     # Use the already validated entry pose at the original gate. This time the
     # arm starts from the post-slide hover, with a validated reverse exit.
     # Use the same 2:1, 30-tick shaper as the original approach to reduce
@@ -130,6 +200,8 @@ def second(q0, pose, previous, hover):
                  cancel=cancel)
     stats = side_plan._check(hover, check, pose["red_xy"], np.r_[plan["ridge_dir_xy"], 0.],
                              pose["green_xy"], pose["green_yaw_deg"])
+    if "second_margin" in plan and stats["tool_bridge_mm"]-plan["second_margin"]["rho_mm"] < 5.:
+        raise ValueError("Insufficient connector finger clearance")
     stats["cancel_roof_mm"] = _withdraw(check, pose)
     milestones = np.vstack((approach[-1], refs["push"][-1]))
     z = side_plan.geometry(np.column_stack((milestones, np.full((2, 2), p.OPEN))), plan)[:, 0]
@@ -147,12 +219,12 @@ def eligible(pose, rejection):
                 and rejection["roof_bridge_mm"] < 5.)
 
 
-def prepare(q0, pose, rejection):
-    """Return None on ordinary starts and failed preflight. Keep the original refusal."""
-    if eligible(pose, rejection):
+def prepare(q0, pose, rejection, *, camera=None):
+    """Leave the original plan intact if no slide is warranted or its preflight fails."""
+    if eligible(pose, rejection) or camera is not None:
         try:
-            return first(q0, pose, rejection)
-        except ValueError:
+            return first(q0, pose, rejection, camera=camera)
+        except (ValueError, np.linalg.LinAlgError):
             return None
     return None
 
@@ -185,7 +257,7 @@ def contact_alert(forces, fingertips, allowed):
             float(max(roof.max(), left, right, bridge, f[:, 1].max(), f[:, 6:].max()))]
 
 
-def run(q0, pose, rejection, prepared, controller, observe, issue, recheck):
+def run(q0, pose, rejection, prepared, controller, observe, issue, recheck, *, camera=None):
     """Run exactly 440 calls to issue(cmd8). Call recheck() only at elevated step 252.
 
     observe(completed_steps) supplies q9, qd9, normalized robot force magnitudes
@@ -262,7 +334,7 @@ def run(q0, pose, rejection, prepared, controller, observe, issue, recheck):
         if not row["alarms"]:
             updated = info["estimate"] = recheck()
             try:
-                following, plan = second(q0, updated, active, paths["exit"][-1])
+                following, plan = second(q0, updated, active, paths["exit"][-1], camera=camera)
             except ValueError as exc:
                 # The first action is already withdrawn to its checked hover.
                 info["status"] = "hover_after_refusal"

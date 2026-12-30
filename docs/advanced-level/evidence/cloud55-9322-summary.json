@@ -1,0 +1,220 @@
+{
+  "scope": "Paired development launches only. Prefix differences retained.",
+  "model_sha256": "db42e1aff668968ddee5a1b78780ea186867db9920cefd3dcc3ff388f6b1e1a1",
+  "seeds": [
+    9322
+  ],
+  "indices": [
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
+  "n": 24,
+  "trial_sha256": [
+    {
+      "seed": 9322,
+      "control": "047be7dc3474b378cc58eea59c146ee050bb0a81fa61bcc55363563559fc207f",
+      "candidate": "1eb53043bf8e6902ab0ecad9f8da9bd38b7ca2bec123f6233f170048b36035c2"
+    }
+  ],
+  "control_code": {
+    "rollout.py": "1ced317e8ae3505de165cec3fa02a3ff5b5f67739b4e4216e6632536fb383bfc",
+    "grasp_dwell.py": "59edaec5af4f30baf3c01829ac6eb21a3731f5178cdcd6b9d9a9dcd22250cdf0",
+    "house_yaw_commands.py": "f192ab9a9631916ebd136a2ec2473fa436bb198cd9bb8e6ee493ef8ba806fabf"
+  },
+  "candidate_code": {
+    "rollout.py": "3522cc87ed4219865c3cb25c4516ba6b389e45fe2728a705d9ede50c926d4c75",
+    "grasp_dwell.py": "7f11c346c47977c0e598d03c020ca3fe76a15ea19f82dfa3833b579ff4b0b440",
+    "house_yaw_commands.py": "08a4125af1238d3380b57d3c7b990af42bacf8c01a044a0e7480fcba363ebc73"
+  },
+  "placed": {
+    "control": 22,
+    "candidate": 23,
+    "gained": [
+      "9322-70"
+    ],
+    "lost": []
+  },
+  "stacked": {
+    "control": 22,
+    "candidate": 23,
+    "gained": [
+      "9322-70"
+    ],
+    "lost": []
+  },
+  "prefix_mismatches": {
+    "same_start": [
+      "9322-74",
+      "9322-75",
+      "9322-76",
+      "9322-79"
+    ],
+    "same_prefix_command": [
+      "9322-69",
+      "9322-71",
+      "9322-72",
+      "9322-73",
+      "9322-74",
+      "9322-75",
+      "9322-76",
+      "9322-78",
+      "9322-79"
+    ],
+    "same_prefix_state": [
+      "9322-69",
+      "9322-71",
+      "9322-72",
+      "9322-73",
+      "9322-74",
+      "9322-75",
+      "9322-76",
+      "9322-78",
+      "9322-79"
+    ],
+    "same_front440": [
+      "9322-56",
+      "9322-57",
+      "9322-58",
+      "9322-59",
+      "9322-60",
+      "9322-61",
+      "9322-62",
+      "9322-63",
+      "9322-64",
+      "9322-65",
+      "9322-66",
+      "9322-67",
+      "9322-68",
+      "9322-69",
+      "9322-70",
+      "9322-71",
+      "9322-72",
+      "9322-73",
+      "9322-74",
+      "9322-75",
+      "9322-76",
+      "9322-77",
+      "9322-78",
+      "9322-79"
+    ]
+  },
+  "control": {
+    "gap_rejected": {
+      "observed": 24,
+      "cases": [
+        "9322-70"
+      ]
+    },
+    "gap_retry_executed": {
+      "observed": 24,
+      "cases": []
+    },
+    "extra_drop_applied_mm": {
+      "observed": 24,
+      "cases": []
+    },
+    "speed_only": {
+      "observed": 24,
+      "cases": []
+    },
+    "preclose_roof_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "before_sustained_roof_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "lift_bridge_ticks": {
+      "observed": 22,
+      "cases": [
+        "9322-76"
+      ]
+    },
+    "turn_bridge_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "finger_self_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "v4_hazard_ticks": {
+      "observed": 22,
+      "cases": []
+    }
+  },
+  "candidate": {
+    "gap_rejected": {
+      "observed": 24,
+      "cases": []
+    },
+    "gap_retry_executed": {
+      "observed": 24,
+      "cases": [
+        "9322-70"
+      ]
+    },
+    "extra_drop_applied_mm": {
+      "observed": 24,
+      "cases": [
+        "9322-70"
+      ]
+    },
+    "speed_only": {
+      "observed": 24,
+      "cases": []
+    },
+    "preclose_roof_ticks": {
+      "observed": 23,
+      "cases": []
+    },
+    "before_sustained_roof_ticks": {
+      "observed": 23,
+      "cases": []
+    },
+    "lift_bridge_ticks": {
+      "observed": 23,
+      "cases": [
+        "9322-76"
+      ]
+    },
+    "turn_bridge_ticks": {
+      "observed": 23,
+      "cases": []
+    },
+    "finger_self_ticks": {
+      "observed": 23,
+      "cases": []
+    },
+    "v4_hazard_ticks": {
+      "observed": 23,
+      "cases": [
+        "9322-70"
+      ]
+    }
+  },
+  "candidate_requested_extra_drop_mm": 4.0
+}
