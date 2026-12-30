@@ -18,7 +18,7 @@ data/*
 !data/.gitkeep
 checkpoints/*
 !checkpoints/.gitkeep
-outputs/
+/outputs/visual-explainer/
 
 # Workspace member outputs
 packages/simulator/**/output/
