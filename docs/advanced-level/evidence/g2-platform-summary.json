@@ -1,0 +1,88 @@
+{
+  "canonical_trials_zero_seed": {
+    "linux": "152e6d5d4f7f0fdf3b9e3e77f3b88c3cc88901de21a42f3a7f1d779aeb3a141f",
+    "windows": "15738dfcbb2bf669127ad35a71cf3107c0f102ebd26e0214ca39ecbde842d5b9"
+  },
+  "csv_sha256": "d405b887757249697c1b35032c1275a41dec63951c80efa02373cc5a654091ad",
+  "differences": {
+    "first_front_mae_rgb8": {
+      "maximum": 0.7407150607638889,
+      "maximum_case": "9322-71",
+      "median": 0.552373046875
+    },
+    "first_wrist_mae_rgb8": {
+      "maximum": 0.7909418402777778,
+      "maximum_case": "9322-56",
+      "median": 0.1538308376736111
+    },
+    "peak_arm_1_236_rad": {
+      "maximum": 0.047159165143966675,
+      "maximum_case": "9323-65",
+      "median": 0.0018969178199768066
+    },
+    "peak_arm_237_440_rad": {
+      "maximum": 0.399092435836792,
+      "maximum_case": "9322-58",
+      "median": 0.002007998526096344
+    },
+    "step5_max_center_gap_mm": {
+      "maximum": 1.114249152166666,
+      "maximum_case": "9323-71",
+      "median": 0.00026089218685601664
+    },
+    "step5_max_orientation_gap_deg": {
+      "maximum": 3.1571262819262444,
+      "maximum_case": "9323-71",
+      "median": 0.00030684712092348646
+    }
+  },
+  "pair_counts": {
+    "both": 87,
+    "linux_only": 3,
+    "neither": 3,
+    "windows_only": 3
+  },
+  "pairs": 96,
+  "scope": "G2 development E, paired nominal scenes, no identical observation or command requirement",
+  "source_fingerprints": {
+    "9318": {
+      "linux_candidate_csv_lf": "4b72736865af1ba1a98c5cfad6cd9632d0a4f7fd951772713c1d9b8964d42ee8",
+      "linux_summary": "49aaeb00a0c4fa49694a988f6abff60aaf58d85fd5001624a13cbd4ef674b8d6",
+      "windows_diag_canonical": "245438a1c7009efbaa97592200d0ce7a79f72e9bb47e095695d816ce3b71889b",
+      "windows_summary": "7bef53f6b8d1540d1d230617f9c43708769d762490bf399a06f6c2d5c4266a88"
+    },
+    "9321": {
+      "linux_candidate_csv_lf": "5c417a925239d800a31a3d14195e3c19e823141dda09c16cdce152df5ba36e4d",
+      "linux_summary": "a1d037e64246a9091ccfeefee3162278ce811ad3b1ccfec4bc3d75c278641b92",
+      "windows_diag_canonical": "04f85d8fca4cd1b744112a58f4a739bd17e31599c47c4375abdcaeac7746a414",
+      "windows_summary": "b078b74477a36080dcfd9f63c1ee4000c13f8ab95b5eca81142c6ae9971235e5"
+    },
+    "9322": {
+      "linux_candidate_csv_lf": "80dcbe1fa5ff807080759aeb3bb514ffe9fcc0b9f535ca63b7a7867f60ecebab",
+      "linux_summary": "b80a143b2954720250f89a6f79353d632bf8a9eae1ab2c2bcb7d3782fe1144a8",
+      "windows_diag_canonical": "c4d9c53ca4f6c582717d84d91de6629f5d506ed4198392cbf04990fe5ee21412",
+      "windows_summary": "2f296fc65510540c39b03c38117206d66dd0b79c8630e07ceda16f6f720f262b"
+    },
+    "9323": {
+      "linux_candidate_csv_lf": "2711ba7291fa2e46ddf228197da8bf9e119395bdf33d6e0585826728029e69bb",
+      "linux_summary": "2099bb1e44d24818dd7c1ce72d73dbf9dc46b63744547d4a8b9c0f988b519f43",
+      "windows_diag_canonical": "1febb752267d1021bfe6a675b0a4e17285caec253bb0c57749b49a87f08035e7",
+      "windows_summary": "4aa9a77ffbb3888768fbac2ff183315fee9c5a23be7fc1f4de1a9211bb11fc3e"
+    }
+  },
+  "totals": {
+    "linux_only_red_speed_blocks30": 5,
+    "linux_righted": 95,
+    "linux_stacked": 90,
+    "linux_supported30": 95,
+    "same_first_front": 0,
+    "same_first_wrist": 0,
+    "same_prefix": 0,
+    "same_prefix_grip": 96,
+    "same_warm_state": 0,
+    "windows_only_red_speed_blocks30": 6,
+    "windows_righted": 96,
+    "windows_stacked": 90,
+    "windows_supported30": 96
+  }
+}
