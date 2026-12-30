@@ -262,6 +262,7 @@ def main():
     parser.add_argument("--policy", required=True, choices=("vision", "act"))
     parser.add_argument("--model-dir", type=Path, required=True)
     parser.add_argument("--out-dir", type=Path, required=True)
+    parser.add_argument("--cases", type=Path, default=DEV, help="Case split JSON (defaults to dev_cases.json).")
     parser.add_argument("--action-horizon", type=int)
     parser.add_argument("--max-cases", type=int, default=0, help="Positive limits are diagnostic only.")
     AppLauncher.add_app_launcher_args(parser)
@@ -276,7 +277,7 @@ def main():
     args.rollout_log = args.out_dir / "rollout.jsonl"
     if args.out_dir.exists() and any(args.out_dir.iterdir()):
         parser.error("Specify an empty output path to preserve previous evidence")
-    cases, split = evidence.read_cases(DEV)
+    cases, split = evidence.read_cases(args.cases)
     cases = cases[:args.max_cases or None]
     launcher = AppLauncher(vars(args))
     try:

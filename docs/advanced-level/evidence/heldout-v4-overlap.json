@@ -1,0 +1,96 @@
+{
+  "note": "Repeated subset only, never added to the independent 30-case run.",
+  "prior_cases": 18,
+  "prior_succeeded": 17,
+  "updated_overlap_succeeded": 18,
+  "new_batch_cases": 30,
+  "changed_case_ids": [
+    "held_gap_closure_left_04"
+  ],
+  "prior_sha256": "aef4b5643544db73cd004556674c3be5fd1d0aa0e117e36504fc762e75157a0a",
+  "new_sha256": "9f8fd4a70ee9bab2739d5794cd587b7ec53f8075c9bc251b7606e18ed1eb3540",
+  "protocol_sha256": "3824fd6c954847d0d5ae9cd87e2a23bc771278ee55339197002569678ecf1726",
+  "frozen_sha256": "c4ca03b40cf3cb250f6c8e20e251748ab2bb52aaf566c8763dcd2a2a731d9878",
+  "counts": {
+    "start_match": 18,
+    "front_exact": 0,
+    "common_grip_equal": 18,
+    "commands_equal": 1,
+    "trace_equal": 1,
+    "all_rgb_equal": 0,
+    "status_equal": 17
+  },
+  "split_distances": {
+    "heldout_to_train": {
+      "pairs": 1650,
+      "min_max_distance_mm": 22.3164023869645,
+      "within_10mm": 0
+    },
+    "dev_to_train": {
+      "pairs": 1100,
+      "min_max_distance_mm": 21.456726754193458,
+      "within_10mm": 0
+    },
+    "dev_to_heldout": {
+      "pairs": 600,
+      "min_max_distance_mm": 21.645322820415554,
+      "within_10mm": 0
+    }
+  },
+  "rows": [
+    {
+      "episode": 13,
+      "case_id": "held_gap_closure_left_04",
+      "prior": {
+        "succeeded": false,
+        "steps": 1200,
+        "support_steps": 30,
+        "trace_sha256": "f276098002f1ccca966e80a15c4844df1ea185624422907e20e89cb89b354a8c",
+        "start_sha256": "0a51ec7ba3c07615a6bb258fd49a254aae2fdaabc83381f256fc79df0dd245a5",
+        "front_sha256": "018ff48f2b66049a6e59e61efa92b78ea2ab2ed0d90ae3c02c01f583cf67384d",
+        "yaw_align_deg": 0.6296287775039673,
+        "planar_error_mm": 6.664360873401165,
+        "red_speed_peak_mm_s": 16.55401848256588,
+        "red_speed_violations": 10,
+        "green_speed_peak_mm_s": 2.45875446125865,
+        "green_speed_violations": 0,
+        "other_violations": 0,
+        "instant_pass_steps": 20,
+        "max_consecutive_pass": 2,
+        "red_speed_min_mm_s": 4.91992712020874,
+        "red_speed_median_mm_s": 7.2920637130737305
+      },
+      "new": {
+        "succeeded": true,
+        "steps": 738,
+        "support_steps": 30,
+        "trace_sha256": "90dee1b09a2fca4cfcb392d0cb16015e4cc382427be6af9bd18e5c1f25172f17",
+        "start_sha256": "0a51ec7ba3c07615a6bb258fd49a254aae2fdaabc83381f256fc79df0dd245a5",
+        "front_sha256": "971ea7fe64f57fa368b00f4c6b76c7b438d068e467e25a89a4c0cc28530fb462",
+        "yaw_align_deg": 0.8677294850349426,
+        "planar_error_mm": 6.379384547472,
+        "red_speed_peak_mm_s": 7.434670813381672,
+        "red_speed_violations": 0,
+        "green_speed_peak_mm_s": 0.8017875952646136,
+        "green_speed_violations": 0,
+        "other_violations": 0,
+        "instant_pass_steps": 30,
+        "max_consecutive_pass": 30,
+        "red_speed_min_mm_s": 7.414145469665527,
+        "red_speed_median_mm_s": 7.4243574142456055
+      },
+      "shared_commands": 738,
+      "start_match": true,
+      "front_exact": false,
+      "front_mae_u8": 0.38506618923611113,
+      "front_changed_pixels": 194751,
+      "max_common_joint_error_rad": 0.00014829635620117188,
+      "common_grip_equal": true,
+      "commands_equal": false,
+      "trace_equal": false,
+      "all_rgb_equal": false,
+      "status_equal": false
+    }
+  ],
+  "rows_include": "differing outcomes only"
+}

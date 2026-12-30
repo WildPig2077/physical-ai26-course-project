@@ -1,5 +1,8 @@
 # Physical AI · Robot Learning from Evaluation Feedback
 
+> **[Advanced 固定方向保留集](docs/advanced-level/house-heldout-v4.md)**　凍結 55 筆示範的模型，改變綠橋與紅頂的初始 XY，30 題全數通過，中位完成時間 12.30 秒。[逐題數據](docs/advanced-level/evidence/heldout-v4-episodes.csv) · [中斷批次差異](docs/advanced-level/evidence/heldout-v4-overlap.json)
+
+
 > **[專案交接](HANDOFF.md)**　Advanced 側倒扶正的 96 題開發實測中，有 **89 題**撤手後持續承重，**85 題**也通過原線速判定。<br>
 > **[12/30 進度 · PR #80](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)**　原 55 筆模型的[雲端兩批配對](docs/advanced-level/house-grasp-review.md)中，承重由 44/48 提高到 46/48，含線速的原判定由 42/48 提高到 43/48。另在本機重測 8 道開發題，[補上第二推的間隙檢查](docs/advanced-level/house-pixel-margin.md)後由 7 題通過稽核提高至 8 題。[七筆示範重建模型](docs/advanced-level/house-local-rebuild.md)分開報告。<br>
 > [下一步與待確認事項](HANDOFF.md#接續工作) · [逐階段紀錄](HANDOFF.md#實驗紀錄) · [免模擬驗算](HANDOFF.md#從哪裡開始重現) · [全部更新](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md)
