@@ -17,7 +17,7 @@
 
 以下指令從倉庫根目錄執行，使用 Bash 和新的輸出路徑。先按[課程安裝文件](docs/getting_started.md)建立一般驗證環境與模擬環境。模擬採 Python 3.11、Isaac Sim 5.1.0、Isaac Lab 與 LeIsaac。各節使用不同環境，切換 shell 後請重新設定路徑變數。不要在模擬環境升級訓練依賴。
 
-先依[下載與核對](docs/project-resources.md#下載與核對)用獲授權帳號下載並比對 SHA-256。組內 GitHub、HF 資料與 HF 模型各需讀權。資料集預設頁面只有原始手動示範，教師示範要用指定版本。不要將 token 放入命令或 Git。
+先依[下載與核對](docs/project-resources.md#下載與核對)用獲授權帳號下載並比對 SHA-256。組內 GitHub、HF 資料與 HF 模型各需讀權。資料集總表連到各個版本，預設分支保存原始手動示範，教師示範請用下載範例的指定版本。不要將 token 放入命令或 Git。
 
 ```bash
 D="$PWD/outputs/reproduction/dataset/project-data"
@@ -102,4 +102,4 @@ git -C ../advanced-transfer-t apply "$P/side-transfer-seeds.patch"
 
 在兩個目錄分別按[轉移實驗的執行與回讀](docs/advanced-level/house-side-transfer.md#重跑)跑 9324、9325，各 12 組擺位乘兩個倒向，每版 48 題。兩版皆使用 `$M/advanced/visual-il-v4-55`。開發四版的 9318、9321、9322、9323 各 24 題另按[來源與控制參數](docs/advanced-level/house-grasp-review.md)及[七筆版複測](docs/advanced-level/house-seven-recheck.md)核對，不把早期控制器或局部探針併入。
 
-**驗證界線。** 本次整理在 CPU 端重算兩批 Entry 覆蓋、29 筆教師命令與篩選、原移盒軌跡的 54 筆結果。新增的教師錄製與移盒入口尚未重跑 GPU。原始大體積物理軌跡及所有中間影像未隨 Git 提供，公開場景與移盒的影像或接觸可能因設備而異。無 GPU 時可核對逐題資料及報告，不能藉此宣稱再次取得相同成功率。
+**驗證界線。** 本次整理在 CPU 端重算兩批 Entry 覆蓋、29 筆教師命令與篩選、原移盒軌跡的 54 筆結果。在本機 Isaac Sim 重錄教師最小批次 proof01，兩筆都通過篩選，詳見[回讀與限制](scripts/blockil/README.md#6-自訂教師與錄製)。其他教師批次與新移盒入口尚未重跑 GPU。原始大體積物理軌跡及所有中間影像未隨 Git 提供，公開場景與移盒的影像或接觸可能因設備而異。無 GPU 時可核對逐題資料及報告，不能藉此宣稱再次取得相同成功率。

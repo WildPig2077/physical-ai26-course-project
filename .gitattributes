@@ -1,5 +1,7 @@
 packages/simulator/assets/scenes/living_room/objects/Bridge/BridgeCompound.usda text eol=lf
 docs/entry-level/report.pdf binary
+docs/entry-level/paired-audit/*.csv text eol=lf
+docs/entry-level/blockil/public-*.jsonl text eol=lf
 docs/report/report.pdf binary
 docs/report/assets/*.csv text eol=lf
 docs/report/assets/measurements.json text eol=lf
