@@ -9,7 +9,7 @@
 
 **整合版前後對照。** [Windows 同順序的 8 題](docs/advanced-level/house-ridge-tracking.md)由 7 題通過稽核提高至 8 題。第 68 題接在第 56 題後，實測關節重建的最小淨空 4.535 mm，未達 5 mm。讓兩種側推都[重查第二次觀測](docs/advanced-level/house-pixel-margin.md)後提高到 6.671 mm，其他 7 題的實測軌跡雜湊均相同。選項預設關閉，尚待完整 96 題回歸。七筆 v4 和 55 筆 v4 各自報告。
 
-Entry 的[去識別版報告](https://huggingface.co/physical-ai26-course-project/physical-ai26-course-project/blob/e228a6d3f188b628e18d804dd9687abb51843c8a/docs/entry-level/report.pdf)已放入組內私有模型庫，讀回與 [GitHub 版本](docs/entry-level/report.pdf)相同。這份副本未包含模型或資料，內文第 10 頁記錄製作當時的交付狀態。
+Entry 的[去識別版報告](https://huggingface.co/physical-ai26-course-project/physical-ai26-course-project/blob/e228a6d3f188b628e18d804dd9687abb51843c8a/docs/entry-level/report.pdf)已放入組內私有模型庫，讀回與 [GitHub 版本](docs/entry-level/report.pdf)相同。這是第一階段當時的交付狀態。12/30 已另行上傳[三份模型與四組訓練資料](docs/project-resources.md)，逐一核對內容及原手動集版本。倉庫皆需授權，未對外公開。
 
 **上一輪：2026-12-29 21:50（臺灣）收檔。** [視覺補推實測](docs/advanced-level/house-tip-assist.md#完整批次實測)已回讀，效果未定。 本輪已收檔，沒有排隊中的實驗。**要重現已發表的 96 題，請用 [#74 修正版](https://github.com/WildPig2077/physical-ai26-course-project/commit/550aaf4c9a745050f4368373f79a3f7e6aeb4061)**。若以承重完成為優先，首版仍值得保留。兩版使用相同的 VisualIL v4 權重。後續 [#75](https://github.com/WildPig2077/physical-ai26-course-project/pull/75) 和 [#77](https://github.com/WildPig2077/physical-ai26-course-project/pull/77) 的定向試驗均獨立記錄，未套用為預設控制器，也沒有重新訓練。
 
