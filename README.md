@@ -1,6 +1,6 @@
 # Physical AI｜換個位置，機械手臂還能放對嗎？
 
-**[下載互動版 · HTML](https://github.com/WildPig2077/physical-ai26-course-project/raw/refs/heads/main/docs/showcase/explore.html)**　·　[英文報告 · 15 頁](docs/report/report.pdf)　·　[模型與資料](docs/project-resources.md)　·　[重現方法](#重現與協作)　·　[交接](HANDOFF.md)
+**[下載互動版 · HTML](https://github.com/WildPig2077/physical-ai26-course-project/releases/download/showcase-20261230/explore.html)**　·　[英文報告 · 15 頁](docs/report/report.pdf)　·　[模型與資料](docs/project-resources.md)　·　[重現方法](#重現與協作)　·　[交接](HANDOFF.md)
 
 我們在 Isaac Sim 5.1.0 讓 Franka Panda 做兩件事。先學會把三顆積木收進盒子，再試著把紅色屋頂放上綠橋。**把物件和目的地分開移動，才看得出手臂在跟著什麼走。**
 
@@ -11,7 +11,7 @@
 
 [實測影像來源與靜態圖](docs/showcase/media/SOURCE.md)　左為獨立展示回合，3 倍速。右為保留集第 0 回合，1.4 倍速。表內為模擬時間，兩個任務的判分不同。
 
-**自己試試看**　點動畫跳到實驗，或直接[切換查看 54 次移盒結果](#收納盒位置實驗)、[檢查扶正失敗的 8 題](#側倒的屋頂)。[離線版](docs/showcase/README.md)可暫停影片、換倒向、切換判分規則。用瀏覽器開啟下載的 6.7 MB 檔案即可。
+**自己試試看**　點動畫跳到實驗，或直接[切換查看 54 次移盒結果](#收納盒位置實驗)、[檢查扶正失敗的 8 題](#側倒的屋頂)。[離線版](docs/showcase/README.md)可暫停影片、換倒向、切換判分規則。下載後用瀏覽器開啟 `explore.html`（6.7 MB）。如果沒有開始下載，請到[版本頁](https://github.com/WildPig2077/physical-ai26-course-project/releases/tag/showcase-20261230)的 **Assets** 點選同名檔案。
 
 ## 把條件換掉，結果怎麼變？
 
