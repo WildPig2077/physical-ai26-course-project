@@ -6,7 +6,7 @@
 
 | 要找的內容 | Entry Level · 三顆積木入盒 | Advanced Level · 自訂任務 |
 |---|---|---|
-| 快速了解 | [BlockIL 操作展示](../README.md#entry-level) · [54 回合互動表](../README.md#收納盒位置實驗) | [任務設計與目前狀態](advanced-level/README.md) |
+| 快速了解 | [BlockIL 操作展示](../README.md#entry-level) · [54 回合互動表](../README.md#收納盒位置實驗) | [任務與進度](advanced-level/README.md) · [側倒案例](../README.md#側倒的屋頂) · [逐題相機圖](showcase/media/transfer/SOURCE.md) |
 | 如何判定成功 | [官方評測](../eval/toy_blocks_collection_eval.py) · [本組驗收矩陣](entry-level/validation-matrix.md) | [成功條件與邊界測試](advanced-level/README.md#任務設計) |
 | 資料如何驗證 | [交接清單](entry-level/dataset-handoff.md) · [位置取樣](entry-level/position-sampling-proposal.md) | [驗證工具擴充與規格檔](advanced-level/README.md#資料驗證) |
 | 如何重現 | [訓練與推論](../scripts/blockil/README.md) · [實驗流程](entry-level/experiment-protocol.md) | [環境、切分與評測清單](advanced-level/README.md#重現清單) |

@@ -2,6 +2,8 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
+**12/30 12:34（臺灣）｜[兩階段報告與實驗](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)已合併。** [首頁](README.md)將 Entry 公開設定、Advanced 直立保留集、側倒新擺位分開說明。兩段[前視相機動畫](docs/showcase/media/SOURCE.md)附逐幀來源。[G4 診斷圖](docs/showcase/media/transfer/SOURCE.md)涵蓋新擺位所有 8 題失敗與 2 題短暫碰橋。可在首頁展開各版本的定義，點選 54 個移盒回合查閱雙相機末幀。
+
 **12/30 12:28（臺灣）｜[英文報告](docs/report/report.pdf)已完成。** 兩階段合為 15 頁，含 9 個資源連結。[報告與重算方式](docs/report/README.md)及[組內私有鏡像](docs/project-resources.md)都能取得相同的去識別版本。已從 Hugging Face 重新下載並核對完整檔案，PDF 的 SHA-256 開頭為 `09a8190a81d4`。另將 Git 中的報告程式與兩階段證據匯出至新目錄，離線重建得到相同的 PDF，報告生成程式 16 項測試通過。
 
 **開發題改善，新擺位未見提升。** [事前固定的 48 題](docs/advanced-level/house-side-transfer.md)中，A 和 G4 的放妥與原判定同為 40/48，8 題失敗完全重合。6 題未開始推，1 題推後仍側倒，1 題有承重卻偏移超標。另有 2 題通過但曾有手指碰橋。四批都在同一台 L40S 完成，已核對備份並釋放該機。[55 筆的開發題](docs/advanced-level/house-grasp-review.md#整合版實測)共 384 回合，A、B、G2、G4 各 96 題，放妥 90、92、95、96 題，含線速的原判定通過 86、87、90、90 題。
