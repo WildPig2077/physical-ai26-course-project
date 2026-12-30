@@ -17,7 +17,7 @@
 |:---|:---|:---|
 | [移除積木的位置資訊](#視覺對照) | **12/12 → 3/12** | 同一份模型、同一批起點，位置特徵讓手臂多完成 9 題。 |
 | [把收納盒平移 60 mm](#收納盒位置實驗) | 開爪位置只移了 **0.229 mm** | 手臂能容忍盒子移動，但開爪位置幾乎不變。 |
-| [讓紅頂一開始就側倒](#側倒的屋頂) | 開發題 **86 → 90／96**<br>新題 **40 → 40／48** | 改良版多通過 4 個開發案例，換到新擺位，兩版通過的題目完全相同。 |
+| [讓紅頂一開始就側倒](#側倒的屋頂) | 開發題 **86 → 90／96**<br>新題 **40 → 40／48** | 開發題淨增 4 題（新增 7 題、退步 3 題）。新擺位通過的 40 題完全相同。 |
 
 <details>
 <summary><b>哪些動作是從示範學到的？哪些靠程式控制？</b></summary>
@@ -75,7 +75,7 @@
 |---|---|
 | ![起步紅頂倒臥](docs/showcase/media/transfer/9324-56-step0000.jpg) | ![第 1200 步屋頂在橋上但沒有居中](docs/showcase/media/transfer/9324-56-step1200.jpg) |
 
-另有兩題通過，但曾經碰橋。[9324-65](docs/showcase/media/transfer/9324-65-step0662.jpg) 右指峰值 0.587 N，[9325-68](docs/showcase/media/transfer/9325-68-step0662.jpg) 左指峰值 0.710 N。兩張圖都是**接觸結束後**的第一張存檔，接觸力取自[物理紀錄](docs/advanced-level/evidence/transfer55-diagnostics.csv)。[14 張圖與時間對照](docs/showcase/media/transfer/SOURCE.md)
+另有兩題通過，但曾經碰橋。[9324-65](docs/showcase/media/transfer/9324-65-step0662.jpg) 右指峰值 0.587 N，[9325-68](docs/showcase/media/transfer/9325-68-step0662.jpg) 左指峰值 0.710 N。兩張圖都是**接觸結束後**的第一張存檔，接觸力取自[物理紀錄](docs/advanced-level/evidence/transfer55-diagnostics.csv)。[14 張圖與時間對照](docs/showcase/media/transfer/SOURCE.md) · [全部 48 題的 371 張前視存檔](docs/showcase/media/strips/SOURCE.md)
 
 </details>
 

@@ -1,0 +1,2125 @@
+{
+  "width": 480,
+  "height": 360,
+  "columns": 3,
+  "cases": {
+    "9324-56": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081,
+        1200
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541,
+        601
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080,
+        1200
+      ],
+      "end_step": 1200,
+      "sha256": "0bab5f7c099a14da52cb6cee61b5c8b43eb339d2c40ee88e7938f8f41fa1a769",
+      "source_rgb_sha256": [
+        "c6daea9f5221ca8aa30baa2841e30dc4741b112e2729fe39886166e0aafda187",
+        "dc9005061213402d7caabae56416133390e73ca49aafb74d12c30f20b6a0d5b2",
+        "621ca7b61085e89ad33c9aa0f987b6f6a45f593bea783646621cfb71b274a161",
+        "fca8330e68270b009d2d7a789c8610fe4c3722ab388c255625e136a71813ce8e",
+        "67db19a8a4d9c260e0e20c5bba9070ae870666b3326eadf77551d3d0b75fb73a",
+        "4854b976d8f10af31884531335ab7930bf579008c07ca95a3913ba3b06819809",
+        "444610226c8778f5a0b25e60e14bdb149a62fc842da643d10a6da7a3786ea58c",
+        "04c6e54d3486802c3cd3f654fddda69fae8a1785a73a5ac3890304fc87a17877",
+        "7ec9b6a9591f5d32b055df8b8ff16b8f4e4ef0b43a4748791bd0ae24272c49c6"
+      ],
+      "trace_sha256": "2da4e90719bed81aab1a5485136435471ea8fdea73ff2f7dbb4101602a97f568"
+    },
+    "9324-57": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "901b2590f6ed7b7b48695686e64247efa409eb646f7770a4681410561fb67276",
+      "source_rgb_sha256": [
+        "c6bcf560f5b02c0131cbc0313d33196c13b14c8bfe611eaf3d0943ca054f2561",
+        "e8a93d31f69cbc0c4b820ad0e26af6ed40f9f3362d1f7e0a2383893abc2a771b",
+        "de5098088b32cd097154036814e7b463af7e55f9f20b3ae9ab36e4c9e662477d",
+        "fab8d68121c2501665c9feed095e4b52eec851a8ce0ce521f414a98a5f282951",
+        "eecb1a94908778d9a4ac718754438dadf583ee4a525e1bdfeb8bcad3eeba284e",
+        "779049d1269cdfd38e22349bb9c58fe47a7d4cc57e276ea087189e2361503791",
+        "03c8bbea7acb2b474c55b803f4a8ddc15baa4194ca1c82f95cd00a294add33f8",
+        "44c97c587c926d59983115387b89de1eb4f3cde05868237d5b4a3d42a7936da1"
+      ],
+      "trace_sha256": "88ae11c3b042a228f85516c5b766bf9d7aeab4ddf14d4f95aa35e30d6b917331"
+    },
+    "9324-58": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "7601441517b8269ec46cdff577225f912448162092d04ec80f784c152eb50428",
+      "source_rgb_sha256": [
+        "f4e62b8f9cc5b91a396d75d4721dd7e275b49c2e216ae713e315611b41519536",
+        "4bde168597934c87bec76f974325d560c747a6261436d145fb09876d6b170bce",
+        "4e3582461f80176c44bd223f80f4763045222e122e8a485235e1b9be25f1e0d8",
+        "922613b2d27d9f042e780c6223b1273ad1651dd5ff28765fd6ff0f6070b46a09",
+        "6588d6484f7d342fe0a8d59ad9560ead1b0441986798531a7a798192a70a0231",
+        "507888d63de664f4948d80cb57a98e676e1e4386762d4fc8025ca65cf3e1714a",
+        "96c5d7542bdd5f7846a10dd2e5ca011fe6dfe98aa54b87a102cc7568358a8dd3",
+        "6ae7e24b21f65e527def804cbc12c8417bba069592c6eef72a25f848c11904f3"
+      ],
+      "trace_sha256": "a9d60a1969a709baae2849b3f95837909e1c06e4938e24f23e1b9d565b5be732"
+    },
+    "9324-59": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "4c1912f01986c11b7dc4249845584d068c3a90691491510944ceb7368cf08374",
+      "source_rgb_sha256": [
+        "11d7d33d2aff95343ff5f5f3555f19c44f9a6276b8128581e1eca6fa7dc0c6b5",
+        "1e4077605db262e58e7e967d1b2229cc897b40c620a78b42a652c04f91dbaad1",
+        "7ae718d1a844be318b0ee742ce03fd6c4c27861dcf46440e966f6e35048010e0",
+        "eabd989cbe2cbdc7e6a6721cc8c662a4c3a1b7c155248ee73c4f5bcedbb15b2a",
+        "62edf1a4db1cfcc7281031462f856fe662e61cad1d5a6ba3c895b7bccd6c6cc7",
+        "cf672cb041e32f518918dd768909cb9bf95092110784f9444303477607e115fb",
+        "80e922fc0d6cd22e964c17f83a1d10f1ff4427e24dfcf874ad240b8981adf6c7",
+        "c43013c116683316d18c8899c38ff235985fd31273ec503f3e216e154864b36f"
+      ],
+      "trace_sha256": "bc01905035ec970caae7a8b145cbbf3da564bd7799638d5d5381fc54b1bd6ae3"
+    },
+    "9324-60": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "f6296250d116d4852d825e0e18dbc19e5346290af057fe975a851e9d597628e0",
+      "source_rgb_sha256": [
+        "b0601113ef4f15e76fd42a91752ae55d874fe9086b68cc2e56770d54fbcac7ce",
+        "09436b670f7a8de8be769a8ee4cf86fcaa73568d454a25e003817f875c095073",
+        "95f8a353f049dddb2cdd8d830aa5fdcbfc137c0b75c61de67c2fffb6f3037f81",
+        "dff9e2af593edf70bcc2531196c4e696ce9bf17968025605a888c132f4b90684",
+        "b5b3c914302b7763b084c9a12043541ba1b48d5728bd37ed0ae68b32031dbd3d",
+        "319cc7783de88aea6ebf6e081a5eb19e81388eef451ffb86e479b55803afcf2b",
+        "9b01f8dc1e09b155aeef8a47bd0e73ddaf644721b2f42b627259278b3cbeb6da",
+        "1e02a40827f97eb99bb7dab8fb07fb021a029c1ea2ab6acc331877426b29ef00"
+      ],
+      "trace_sha256": "ba9a3ac587443b336def5c8f9e06bda5182acbeae28be288172ab86f6115e46a"
+    },
+    "9324-61": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "ea3dbad39c32993add165a28177ec58067fa0290c40c2ca42194e7381a505ba9",
+      "source_rgb_sha256": [
+        "9e07f7c9e570158e43dd22960202fa7ab83dab1cccf72ee73915d9f4602766c8",
+        "70f65c938bc119bd981f14278e6187bad634186737ff78016d257de332a688dd",
+        "6a7e774c646c1becbe00168f1ec62dfa8176314b48d73d9b9e416b148f094c78",
+        "ffe6df67fca76cb17b694cfcb301280d93e295f28ad4efa882a878006e9de7ca",
+        "1968bef295ae9680c8ae5f58649c89eee8d6c4d462ad6ae7ac49d9cb9c40feb6",
+        "73a1a1a6afcbe81eb29380637664927abd8521bea30a9c5ece37fe1d695f3376",
+        "e3f9717ca88c7746d5f71b495cd3dca1dcf210f84c1917d36219ca143c24678d",
+        "c977ef962f37a163e8eb7f9694d8a780a815afad189ed226753c20cf5e367f69"
+      ],
+      "trace_sha256": "a603238e8368efd3aa3dca012dce10413e87ebbbb7840917b145bd557157bcec"
+    },
+    "9324-62": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "a8ec3d4da262d3b90061ce2618fcbe3c76f9a43f22945020a21ee1e9043b8822",
+      "source_rgb_sha256": [
+        "d4289b2b293072399967109c7b8c7946f8fa1f07f5ffb26e3755be67f9b6add5",
+        "ad85acf4b6f57a2084f3ca188798f93f2d6aca332868145e9382b8aa3430f0b6",
+        "376737087d79d6cc355964475a42b28a892c78bfceeb70df6ae5c98771de58ba",
+        "1987de2ec12c8cb6e7ac94f1250564f4510d394a0fee436bcfdbedd646cb3d26",
+        "b112bec5e2dcfc686416ec8d5cca78d73aee60e3a63a5f50beabc16e0a82dd86",
+        "a7bb0011210207dad57e30f5dc5eea74e9b0140f1decbbbc9a581a738ebaae96",
+        "b401326a1e5cf61dd8bc6d8714f8a17c6fec5092f6b2937c404f7a6511d2b668",
+        "1e86aca0d56c842e138bcb9ac0478cafecf67eacde261dcea29ec0383c1d1fb3"
+      ],
+      "trace_sha256": "e53e19256b29ad7f64d977b3312ee9232967aecdd552bc9ace1fd0ef5fc4bd1c"
+    },
+    "9324-63": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "9bfdf98400ec8701372bd6a68309702e4c9d031d16c4b8a76249fcc2784ac15b",
+      "source_rgb_sha256": [
+        "7a09dcf8cab5aacdcb1be908028218cd02f80ef7ef5b06dd9b62a41e049c1d70",
+        "9b046aaf8b2709b67d5b7cf5a34b67e0c3939e51762bde7e3b722f26b2062b7d",
+        "9d7990f933c3b2902d11b9335cd8a09ace5fb8026562da43db978b9de8fe7f6c",
+        "7b23079bd10e9126eebac490cb08d7b69d147f59703d6e5893b44d8bdc93f66f",
+        "98dd3f91cd6743106608510727c8a20d2f6988acce0500e7efa4b8c687a2c3b3",
+        "002f03cea19c623b51e9fbc99914427c6d6846221a62df1cc0898fce47752a39",
+        "46d521f548aa1c36258ade0bc47136e369246299a6943bd7fbc9406e522be953",
+        "e1ef5b5b023d8cc5bcda21d80110534bf57b6be3daada8b7a76dcd9b2c16220d"
+      ],
+      "trace_sha256": "9fa79ec5c70f566c4fee321b28aa67d8de6d5d3aedc438159fc2165e6f6c5386"
+    },
+    "9324-64": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "3d6b639522c1b3192050f932eff4754c14cec159ace46e74cdfb4de3a1251018",
+      "source_rgb_sha256": [
+        "d29b1a3070deb7399137ee5a949ee3ce667aae4aa68e4bdf0a76768f86060528",
+        "0d69aec1d3b04de6dae7666714e514824cf87e218d5798740405b1c4d1a18a38",
+        "8a8eacc13a712247ee2f3a9037382c10e5136c8ea1d0cf3236032d7670173e9e",
+        "63f78a3320623b899a33c65d25be372b35d1581080bc301d9944826a2c93a1b0",
+        "19f5677536683a465f67c8725dcc5439ba7695d50240cda5919dd6d33670e320",
+        "ad469b717ab697a0c39e0b7c3ace717c5708f78efbe6f75e23c61c50b2a29783",
+        "63e6d0f2976e77a3dfb16dc53bd791e4ed83782faf5ae565809e2d4e51e79083",
+        "c566dd0129a84ece147b68b39c45f73d3043a9e5e27118433e7124c5bc4464ce"
+      ],
+      "trace_sha256": "a69e0e69aab926f7bb58111372d3a4bc43a39ea4e6133e9e3a4800faa260b003"
+    },
+    "9324-65": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "3504d99cfe17b6d56acf229027f81f769068240392d18d3e0b29c0d0f1a59608",
+      "source_rgb_sha256": [
+        "6f7770d1873b3e45e4e985b9d4e7b4e95b6ccc8ccc00618dbdd9d94d91b09a97",
+        "b778e46f82ee07f9ab9e0fbe5aba6442ba755905906d7fd72d290cc2317865ae",
+        "a286489630c42c1b12ab3fae368093eabb5a427ed970edc392bd57ec1b204793",
+        "d45159da9be360dc0e338d97a1976f08a871a5eb33d18451bed127329d2e11e9",
+        "c98f8436f137b30140d375a558abf9db83ab026fd7e35fa49378140ad763b91b",
+        "300d238f9d7c6152bf242a2b24393be6136905552edb6bdb168515e93f5e4f4a",
+        "d4f0c6b055ac2b94de93d1c2c56a41e7b6bd0515167e06eae4d4ca54be1ccdb0",
+        "f6a54d652c7da4c2388ce36e6550286371e616a2d5ce85f6a7f11887600d3f9d"
+      ],
+      "trace_sha256": "cbc9666a78cb0fc455f3fdcafb4a686b193066547c5133886d63fa3cc3800102"
+    },
+    "9324-66": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "604c373c37da0ae5593dff90f917975fa8c703524b0e69c49fe7900da5358d78",
+      "source_rgb_sha256": [
+        "6bd6f445e7a47658113ba1b4c7390240d007d32dd67284d3fd9e0d745ce28ea6",
+        "95e94f5e85c11f4eb1e4b966794447c65e1416ee0d732503544fb0bfc4134ae9",
+        "3feb24d1652ed0fae9c761529accc056648e2dc1c4d3314c671c360036d48bf9",
+        "e17f0f14946d869cb9c3ca5aa6199d54cb97d51a0f414ab8efc96728ff5641df",
+        "a59ebf7c14dc864db139d0342cc4728125fd6cd51044711bfcce9fb22bb33a5d",
+        "b3b2065b6b68c1b50132d23099121f544e89fd08cf0bd64721faad6712f03a68",
+        "8052ac24c5a1f770cf3dcae7efc2566a61cd40411bd7867e44bd3adb0c0742be",
+        "5b4d2f9334ce1753634121026d5dbd6bf0d62ec2a9b059971814cec2dffdc712"
+      ],
+      "trace_sha256": "b1ade47bcee3d08aca0b7d394538b0b111caa35a283398e3bb884b732b8b9541"
+    },
+    "9324-67": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440
+      ],
+      "end_step": 440,
+      "sha256": "2c4379ff5f6af08083c0c9216d8cfd5444c31f15b9083d4eff7a9fc016214689",
+      "source_rgb_sha256": [
+        "06e750e1f0768ac2153f39ccab562f9792a6888be85fc21491b045d6661c2bb7",
+        "27e1ca13332102ec066b4a85251c38cceb6c51ace05b3b8770ba3c88a89ec2ed",
+        "3a56e876f8ca856aca4ee01ff518158804b829694edcf62f04d1b79b33b4b5e4",
+        "58413ac6cdc547d3339b43a3301f4e072540dc754b9bd557d1e9056526b94d7e",
+        "5437d8a033170650c0964ea4b3c343034b0aaf71c306dadbf467a706728f7663",
+        "e81dea2e83f3b669c085b31cbf08988ef31f4b068bd8dc78248a8c673e066686"
+      ],
+      "trace_sha256": "469f2b0c6c5ba2f69dc847b0ac623b2bb30dbfd2e4d84fb1b76350f05a49fbb7"
+    },
+    "9324-68": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440
+      ],
+      "end_step": 440,
+      "sha256": "03e2097bb1557741f7f0b810d9bf7dcd4c6c9c657b2bfd747c5d379a34d1f510",
+      "source_rgb_sha256": [
+        "7b4917b7bcceeb9fc40ce3aba6bb4acd700fd4071cb6d5913f37b7e535c9bb3f",
+        "b36c1a351338995c2549149a94924e98895c750ceaa60f8fbb92b8715c2d69c5",
+        "7b33a29291aae913227438752f8aed2f2fe8dba4397521bc2c0b0844fa8e7fb8",
+        "870274cc770b3279599ee770257f4ceac611fe06c8da837d2f7af88672a5ba76",
+        "022da6760b10170c12211acb1c2a5221ab9ad02f87e0d7e2a5e390de6e74af0e",
+        "e77ca8c0a22fc9a13a10c22f93e8af6c38abe95d0fffab645cccef940957f601"
+      ],
+      "trace_sha256": "aec9743a42f95366c4f54152ff06d5d902ce8b1e82a4d5dc8e443fdca3e7f028"
+    },
+    "9324-69": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "94ab88de6e33545f0c719e583e33b2bd5a5defaec8ea6638a99d956c1873a127",
+      "source_rgb_sha256": [
+        "473b941fbea13f046c89fa6446d60184fc9e9a6c76ed7304b476658d167842ff",
+        "506376b18bf54945d37b1d980b6749123c2529b458134fd1b543e83bf87be6c5",
+        "22c76e2edd171ad54ab92960d2bdcf9ab22c02098ba1846bb952b497f1bcdf4b",
+        "0d48751da43b48f8a0517d6aa1b2d9855fa3fd1428bee8a0d5d9b0cac5632ecc",
+        "618c4c49201c398ce5f31ed6ed44cb7818ef6824b4022483cebd7009f7aaa823",
+        "d867f6b5f3da14625a5c01c4591b515b0e240a017f508469a53cf25107fc878d",
+        "a91a6ea5011f66ba8c7428c817575c32777358f232c0218b90488e75573754ed",
+        "0d5c48d3aca7ad057b3b8268053145e48607067a6e94ec7a35c5b83110c5bd99"
+      ],
+      "trace_sha256": "bf5af2b8aeaaee35d933ec38ce3c460cdb044444734023c5ed022bd07be6a57d"
+    },
+    "9324-70": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "cdae0cd87e8f16d5db9a24d162f7def1a8bdea5a1630a9fd2491dacc7330da25",
+      "source_rgb_sha256": [
+        "11940197fae6a9793fb165735b36e216d721f652fd986610f834243299d85135",
+        "c75adc4a77fa03720617e4525a1f3fc86eb6d49b759f6980a6fcdccccad27c1b",
+        "5c4456ffdf84d8395ce9ecd48ec5d2c44a9d46429c3c9b7ac2099baf372d052a",
+        "d9c68259b73d176e5aef01d7e88b14effcf77d9f4c92aaa6dfdd41735404815d",
+        "ec20363bea27847ac42a927e2e32aec42557ac1d6532390779def6f0e18b200d",
+        "dc561f82c6c26078a3e44d84a7a148985dfd5cbe5cd6866fed3e0002ef179c90",
+        "a3c3884ade594d08928a767e1c357147e5f3e90b611481fe76a22e0694cc5672",
+        "400600190b1df0c0a8922fa99b272fc7fec3699bf66eb8c221379516cfb4dcb6"
+      ],
+      "trace_sha256": "2c85c2d0a2a5dd1cb2f6b54b12575b61962a692efd6de78af9f6dd464f0b0ea9"
+    },
+    "9324-71": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "d7179999a1012b16ed658f9b5ee4c5cd35c7d6d3679ba5d35f12a9bf50a8ee85",
+      "source_rgb_sha256": [
+        "b85d3c3fdcc52ba8b0990c4ea16ac6527f17757a95c140a0e41b4112a4ae7d06",
+        "a9226966be0a077d027b2a8de80695a8be48e1424fb823f170f3600d277dabb3",
+        "550f5270fd94700c9ad874326bdf3177e23e95fff02daf07739728192dcec640",
+        "5d3c00dec04a7510978c6093d47ab1a71a6b8640e6c8d193f694d9df0abc79b3",
+        "67859de2691ef2dc1784d2e459f6b5f5b8224f28c3bcd1292f16716bff4b40c8",
+        "7882bddf3700646f5a929524f799480754d22cc68e62df43b9913ec463682dba",
+        "10ee01898a2379df964d88e8a60eaa4b2721f3ddc842e6ab021eb2b91dfc27a4",
+        "db83527d87308973e17e531ad002831958c79608220868988dc407416aa480c8"
+      ],
+      "trace_sha256": "e35cb064589fec6974dbe18f8361ab1dc2228dba6940057865dec0f963e385ed"
+    },
+    "9324-72": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440
+      ],
+      "end_step": 440,
+      "sha256": "188c6c893e3a8b05bd390faf74e0fc35e9a0cbdb338ccefa77e8f87d63dd61a0",
+      "source_rgb_sha256": [
+        "76fda450be7d26547890128975c6e76c25e6adb44be6ce00e405a7b092632e06",
+        "334693bc1206a3483287f54f6a7ec6559f02eddcfd83abb8177c1381d1081fc1",
+        "d4f5f8a1a1642440dd539ba9ccf9a4fd81183b3e6bcd84c40c520146ead924c8",
+        "f8674163d1b15639da0d80fe721b5a99cefe665d52996741ca62505ec425f304",
+        "29c3ed4ccaaaca2469f576324f5ecf1a3f263cd68ce3833c736d040776a679c3",
+        "98535494f597a054082a40e084f75502495f673322599398c03352756c8d44e1"
+      ],
+      "trace_sha256": "a955210ee2e87a1cf6560636f58acb76daaf206fcbeda7a31f3e9b6a5f07e7b4"
+    },
+    "9324-73": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440
+      ],
+      "end_step": 440,
+      "sha256": "2df551207891a9cc8309774a4d049c11414ff371666aadd910418caf69f5e857",
+      "source_rgb_sha256": [
+        "b19c25d771c714502dd2f88e664aec0b39d9d4232fa2f88aad8057e4acf5f8b9",
+        "3bf455f480b64331e8a768cbafbffa5f72caad6aa86fc7484a975decbe8d3087",
+        "8459f58a432906c410f8b12c91e8182c80809ec360ae1395ac26ccaed3291b32",
+        "ddfa7f2c44c7e2cdd454f718b0958949ef6cb9a15a56835aa0aa681b66cf5bd3",
+        "fdd717bcfa08f0e153d152b035a63c3c10662267feeb79a3fd8e94b645a4a38b",
+        "c433be20fc4a1c2385bab32b7287e4ffb5a4f43862bfe80f726a9566bb99b819"
+      ],
+      "trace_sha256": "5ced756400e6d7e0a0fe200674bdaa77eba7d1f23c8f508e7644a04c44f1b4e7"
+    },
+    "9324-74": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "86c16603ffa7b139cc07ded13e8853fa3e6130a7ec903ded45207dd6740b9262",
+      "source_rgb_sha256": [
+        "a0259754ea5d0e2fdf2a07c6038e3b9e6855dd1ba07312836f9efd1332b40272",
+        "3b5be8424de2462b657430947a9e561201517c147e68afd8e91bbcc1337fbf48",
+        "a08af6c70dd9dad962a37771faf24d54a9f69089f6772b05278b938357ae1d84",
+        "09cc4a8731c734718cafc0ff0400c5e7ad249e3b35df68ce90eee4f8fa4db55a",
+        "9da49e3bea6fa57b040426598e4d6920f6a1769cc3e3779f693ba76b53916a5c",
+        "ce57ecaf20c9b29ed182b4ab3d0037f099247ba0ba0e5e02b48e4f617f3de2b9",
+        "4d2a25cab4cc5015c33335444476eb0ee8b41b01ebc4595b739ea5d58ff50cc3",
+        "9dac29fd5593503050b4a0cfea9cc78580ad87e8ed82aa012be137cf7829f512"
+      ],
+      "trace_sha256": "9e76a7ba2f6eb00587425268b2beaf868ad7de0f58aa001bf7734e1310e6606b"
+    },
+    "9324-75": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "c8bf7362a17b734cdf80a52bc5a0cc8d6f55fd226878b3b549d72429852b9040",
+      "source_rgb_sha256": [
+        "e00ef902d6593f73f04556b4d912cb8cdd0fb093e6713d26338e923fe92c2ede",
+        "fc9237d08366f5085f72adb59e2d6a5fee38cf9c8daf45f8dacbe6821a4419f8",
+        "048f7c19274276425aaa21beb1fbe01ae0c770d0a532c94f80bfb0d62019ec9e",
+        "a764912f018f1fd35c7bba0c60ef2db8bf3ebe16995daed593a8d7cfef760f47",
+        "4a985f312bb78d045192fa853d039180ceea6d69c671d45aa180a11cbee53703",
+        "42188f2dfaafda275d0d90490e9101dccbfe0b7ce39a3ab5e1c0b30342995de7",
+        "0c21ff796e5e4901016b9ec0830a0cd72cbfb7ffac2409c7b55098888156a35a",
+        "f6676e3311161cb2d16d382b3df19ba30b503210d094a329c908e149b3c0b265"
+      ],
+      "trace_sha256": "033ef72a496dfd39b9e5f0663204b12d189ae3a64550dc223d995e6070e741cc"
+    },
+    "9324-76": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "38964e998b4d6a6b13e78f8c85b5ea23f68fe84e51975b6eb4016aa6c4e86fd1",
+      "source_rgb_sha256": [
+        "820eef8263f5b3a47e57d0b0d09928d8e058cc9ad8901bd73d58a93bccb94049",
+        "c0eb12116646315bc1b69cd60023818cbe77ddb4c380c3c31a01a25534bed888",
+        "8f3c38c7148babf6db58b5c74f4b78ae617a9e8305b39eb6d541e39afa88eb7a",
+        "c5d574e1b51f64b223a3cb49e3984b40d37c0480d85bcb4a14d8812dc602fe7c",
+        "171124be6a68b7bc87ebaba4f337f6f18abe4d6da55c9f9fde6e64bb7af73902",
+        "077d92c81320f430539178f23a65196a604a7692d35077d3777397fda8982173",
+        "e7c7f54e8a101c8c9830aa628242265d88797292c7f3955f735c50acd91eae9c",
+        "79b16ba7b5757cb3a8acb3193af978f6e371fe558b4784f3770e5b11583ae4d8"
+      ],
+      "trace_sha256": "f1b880462f67d41f0726732a158310b2de437ae1cc701c7fdf8bbc5fcc76ba8a"
+    },
+    "9324-77": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "4d6a2eea709f591fbd7675700530e331bd727a29e4ef3282e7cdc6c0efcfc943",
+      "source_rgb_sha256": [
+        "f7e6abc5a19fcdd0c740bba51deb75160c4d417c7f1c30d50dfd9785eb697e7d",
+        "35c0bb96824bd2b4d720739e2ee6b1520db1c3e5fb36e705f391f1c0cffd2eac",
+        "ed3efe7c06a5f5e95898fd22d5121836fc63117f52a1948e228faa93b79396b8",
+        "d254a868e04a9a40cc6b42e681230349e9f44b62daf41bedf857c067d3b3e98e",
+        "1971ba68311702e81ea706d7bf56f50cbb8b69216635377ca78abba347a36200",
+        "55e83ab8108ba4b5e2fe5d82ce3ebeb5ada8592dd4c391d25f8fdadcca11b7aa",
+        "8c6e0a8dcb5b1c5aa61c1b650402bde8d4a2a0ef512f99c1e4035b64aa575cdd",
+        "66a4fce50d27f3e6671d530f67ff1efee56bd15a022a23c8bb144e67fd4029b1"
+      ],
+      "trace_sha256": "47708c71090d8c965d5c04990e30c770feef11ce1cb4576e3c98918c574bb08a"
+    },
+    "9324-78": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "0882da615922e148b2af1f436723677f16fcfa183abf09b82d963ba861946c0c",
+      "source_rgb_sha256": [
+        "c7f9db806ad2e2e1de887b56d4f4cb6f4993d3015ac2e37a5d3643370aab3020",
+        "b460068e6cd1a5da98d21ee871371a5bfac957a80b28e605367f0389517a5ae3",
+        "f03d96ec15a15b8684e8497ec4d77f17be51efe54d49ef94b59fe1dcffedaf29",
+        "bdf7ad7b48075237f28027b1bdacb6f7a51a465ea138cf802faaf8e31a48ba04",
+        "eece64a2cef7dac61e94b271da59d72a565c0c6436e8dc61c71375921e6bc36b",
+        "630131a1f18a125c07a7112bc18dc5495bc8f4bc73ee64fc324a5f5b77036acc",
+        "9013e4a53d83e43708b29bae7516aca633d8411a3514a5ccb8c71b008aa7dd42",
+        "a6dbcabc3196588d3716eb297834d664ff933fa61cd39a8282eee0bc38316688"
+      ],
+      "trace_sha256": "e8511513feedc8dfa1dadbd4af354e76b472b0946536ca62f154fa9bf5da5df6"
+    },
+    "9324-79": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "53a91976b603757e1d2c91606ce85e318901b686fed9a40fdd9f05c10046b34d",
+      "source_rgb_sha256": [
+        "cacb8c2eb3cfcb135f55c6814108ccbd49f705e5537f710cfe691ee018fb844c",
+        "4a68cc414a8bfb0ff1efce4a9770f811eb51e183e87f95fb557476f5c9f8b7e0",
+        "f65b595bf240a4948750ea97f2cefbe112927700d19ac12044e4643e4c2a9a23",
+        "cbe4b845ed5ab571c0b5858077c02c9c05f306339159e38b75d434bbda331d9c",
+        "8bd1296d35eed8c494f2bcb4d5f0338bb8bdcdc9e28dc1058f849c385433f5ca",
+        "8f55cffb495951dcadcf2498ff448483de0f4100fcf8707ac87b7ae656382297",
+        "2c07351c29855c2a1b33680ceab54a10f8a2579a3369db81d605002cd7d477f2",
+        "5d04af987e3b6ad764828f9f74bc711f0dac7db04a9d174a4cb6fd3fc43e90e7"
+      ],
+      "trace_sha256": "f4bfa4ed12033df99cb870304dfbac910fa426da377812556babeb9020f6a973"
+    },
+    "9325-56": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440
+      ],
+      "end_step": 440,
+      "sha256": "16daee4a757fba4d4d3c9c70ac5786a4ec08e9c5022f6bc4a33e9769b18f52de",
+      "source_rgb_sha256": [
+        "8e1a99d2d714f9027c117c5b9af24f21e3aa76224e85da23093dd33f5045a37b",
+        "b218318534362d1f15ebd548b566e0fa98421bc9401da9fe6efbd06c37f59edc",
+        "23cb59957afb18acfacbd37fcd748aa48919428a27c02a57e499b11f4598f532",
+        "aa9a88e59eaed4551dee4b409c9858430f1d9e0f1e85b65e9bb5e90e014b7845",
+        "a3056908ab986d4dfc6747b64fb58e5c03ec74b75b06f851ef169d9fda9d0f3c",
+        "9af432aab0c982b36af83e1590c79ceda6393c21729273b1da49472704edf41f"
+      ],
+      "trace_sha256": "1bf19edd95a570135216513d14415685bc5e7473c2ec3664502d40aa1002832a"
+    },
+    "9325-57": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "8c6e242a5b42520e63b7bdb12360ecfbf254a2dcd99868485bbeccda2b6fabac",
+      "source_rgb_sha256": [
+        "077ac4c326ed1df78dbe0027d4af0dca507fe6533bb0bade18c04a8f6056ad6d",
+        "862372abf1b257904279998ccf2c1c7e4ccbdd7c1920ee64829138b607a2a36b",
+        "cacffe8f4e84cbe177c0612c03fab4ad4daacef10ea5186ae246b14d6bf72ca3",
+        "1353eba61c759f1781f648df2057043b4776ad24b276fc85c185f29dee6f2300",
+        "d9bdefe981ecf46257394d9483ebc3fc8fed74faa516fe5440a1c458b64c44b2",
+        "5004ff1cfbcd6bc521ef2771fe7026999ada9e2f5dc44df108e7c3e96e33fcda",
+        "25dcfdfc70597edadbe66e8f8bd7c8028d30b4082c01a8159d6eedde17c94a1d",
+        "5152c8456bd7b170a853d7b0a822d6161e3116587a2036502555e8adb3960935"
+      ],
+      "trace_sha256": "2aae0c432b954eaf3aef2152b6154d7fc4b8c634c9129d48915e63be23ebc4ec"
+    },
+    "9325-58": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "fd5f7cc9a2aacdbaf1ce706e7cbcf46804a2675af83a3ea0377b5dde7cefd6af",
+      "source_rgb_sha256": [
+        "d1126d9e919b87782346869fc7101fbf12624eb5a7c864ecffa220b127025d5f",
+        "1048625030ae725f8e7fe67db25aa860fa9ec50899b0ea0bdcd32015c3729dd6",
+        "b3253ddb64a98577b855183cf8322a8be6011c84a926747270d65239490955ef",
+        "6ea962df08df84d3e324fc9cadce16193a6da588110da775e7e2019340cd0c05",
+        "c994f313b81de8700ec877760b66ca20ef55ed28491ad01d820770488b2bf957",
+        "b90cf1a2ef483d9d8251cbbe6ec57490b5b8c4b069d456f9cb70f9d51294e116",
+        "0d79b1aa62a05ff59564e5c245e9269dbc3a843176c6846d7c80cc31c7e02755",
+        "ba996db6bad2f31af1cc201dc80ea10208c5545b5a103655c4791e4004364844"
+      ],
+      "trace_sha256": "828b1c164dba820c7883d870702e8829ed4eacc6c72acae7e1e78ff4cee81304"
+    },
+    "9325-59": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "fdd28d7047edb74c19f4a22dc2f560aee7d755ffe4fb606b8ce560c2d96f814f",
+      "source_rgb_sha256": [
+        "30e8f0ccd58fcef917fc49592b378d2d2edfa8edb02573efc28f519395202d86",
+        "ac082ffedc020c06f3be02c5c1e079f576d00d3574d3b8596b712d481b1de5ff",
+        "fafee427cd8fa8ababba43555438e18587edad2e24b7b0b03f9a0ecf4cbb848f",
+        "7e975b14562a92574a660a2e6b77d726dd78686c7e003c490f8eb1c2bddced8f",
+        "db88c1bcc918a54246d367fda74ba10046188adfa2fd14fb718b967f0034bd37",
+        "6c31ebe35e9d645b2ef053b9f4aefbd7c5fadf0f30027c03d71cb8c6c6f43404",
+        "809e611c2f072ad3b276015ad4afa7ead6eefd62ece0f71d71adc14869dd4c6b",
+        "b3b0ebec65186be4cba88ff3712c6fbd644818239744f22a5fa4be13afd16f78"
+      ],
+      "trace_sha256": "cf4c2b5134c5cf5ce8ef993ef55b5816a5824c6bd5f127e631158d04dd627b71"
+    },
+    "9325-60": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440
+      ],
+      "end_step": 440,
+      "sha256": "e0d26326ef38a200934879836a63c0b7fd88abe508ae1bc2fe6d45a1c1e0d9fe",
+      "source_rgb_sha256": [
+        "07eba5a0075625e135197bf0743e9255aec7f7bc42b881ddfc551c622262f481",
+        "e80b80e87098b75094af6873522b7e79881714fdbb8099144108b7bc16316833",
+        "49343cc533b73da38ee8c946a22fe67bb5c9ad3920f6de46e5c8de42cf497790",
+        "0393dd2fb8e62cf895b473bffa15ea00888af527521478a2c4c0eb6615a268a8",
+        "ce913e0389a56406d4ce30598f41eaabffe4881e42b9ef5ed530b97c8d3395e5",
+        "7124a73f8d8caec53616ef39854db0ce85016fa7831805768ffffdef2ebd61de"
+      ],
+      "trace_sha256": "631b89171a21e80e509a90f99e6c4b48153120d73316377a7a5c9f73e1b3a7af"
+    },
+    "9325-61": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "5af3c5a9f93955de399cd4d94ca0c86999d06d1d32d6780ec4788e199591ba12",
+      "source_rgb_sha256": [
+        "a087ac24c00290f1c6692fbef1981f07ce5b7f03f19fce6cecdc29ba9d126941",
+        "ba1cd72e3dd451ab370eb947e41d83be11883bb5bf1ab61240c5f56080663ec1",
+        "8c0143b1547f0c81b8bf9fe29734f39c7b7e2b22db3dfd5f8fbb5f4488540a4f",
+        "098dbaafae75f701544ebe0d5e347ec0e153fbcadf170261cf0fb0002322764b",
+        "451e77b974c1ffbf3601f7025b794af17c1f94eda364a1cbf5e1fcec6f1c4824",
+        "fe49af96bd4eebe36421571dc4f35969ca189722b73ee74c467257b9699dc99b",
+        "41559996abe7a877f25bc3efb31f9cefbeac6d0c9d137e7dfba5900476a519e5",
+        "565362d7f1d84dcc0d2a2169267896ada355510b12f43bff3fb59dc7258106db"
+      ],
+      "trace_sha256": "1944f32ae95d4ec962a6ac58f3bda620aa105ea337158d78ec87a33939bcc1cc"
+    },
+    "9325-62": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "e9f0fed4e0faaa964c28dac0d361dc2fb6d56a1923d6a930f9658ebe667d9087",
+      "source_rgb_sha256": [
+        "e8a78d2ae830a24ef7291f84ccd5dea63a7efd11f5e7ae6cf5c35ffbd26c4460",
+        "e3be69771be1961dd9670f70795b19be83ceefcfe417de6423ac341a9b22ef12",
+        "9bdb86c71ee4b9206bd0df83235870aa94dcee500994335410f32e21caeb587b",
+        "409b2b33f6e45d2273fa71c409844ad480e1e7f441e5eb357baf925abb8375f1",
+        "c2de6c0aed018791fa22b74d11d60a09d445fc70ddf73f52ed71ce1b0d9c5000",
+        "c655f32862134d784759906040c107e71b6085242e169f1bda02128a15367700",
+        "66f706fccee1706ac48383e457e71d352e1790e4290659b63f987023ec5e6932",
+        "7882215cfae12c6adb757a5392ed1b8440afb82e3289f661281638faaec26fd8"
+      ],
+      "trace_sha256": "2843da2faf18026e39900a01c6f6f4249ae4d994579f8ed367d3a63b9898fd9a"
+    },
+    "9325-63": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "d448a5195646486670b9cf2f5ce7145d622b7833a435fa56ac05bb0aa6f1a8f7",
+      "source_rgb_sha256": [
+        "7d72fb3d2e4992dbc98ac55208c90c052270fe7afe843a094a3d16995bb9fd9d",
+        "f42b4bd2ba3598de675f49c6012ec2336236215eab49038f5e5094414b4073c5",
+        "5b671bb543ada9189f888c22cfff731d386f35548019f5dd608c18e5bab639ed",
+        "dae133e71fbcec33b2102872646dd1b043cdcea79b9061295009c8c5cd4d64de",
+        "e0c9faf99a9576cf52f0cf695a04fcb0bbc5c459e4192ea10296b0820e8a88e2",
+        "c99f96417765271d39f3372971f0460b3187851694e886cfbe8c276dbb768ce3",
+        "7bff30ca9e6de26f4ce9353620fceb226c86bde9db63636f804c5c7abf11e3f3",
+        "a89ba8dd09e064a98fec12f5c7ad9351b4c64fb94e9509eccbe385cd9fcb553d"
+      ],
+      "trace_sha256": "452889875ad806ec653897ed880bbda890c5072caf7e0bfa072b2606876326c5"
+    },
+    "9325-64": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "cf7396e894bab8d6515b6b92ff13c8d54812e04cf809e68634a05e89bf5f1565",
+      "source_rgb_sha256": [
+        "351e1f5286873bf0b004bd096a15f4dbf9224145e0cb2d48c5cce32261d8bc7d",
+        "473dac61de3f50a0196ab1acaa099b193edec5c4fd82bbc96186a24da72fd89f",
+        "1b8a053d92b2e1e528c2228e423308b848123d0049d3247b21df710882b88957",
+        "1af86a7b0dddbf5e686567b03b524c00496d1f78bc155164ef95e6a24a1de69b",
+        "da4da418759b18b1ff29ce61e31a2bb3ab15d760a88d9e951cfa4e0a639a9e0f",
+        "e47b2f9766eaabd2101ce17ac3da51191c967f2ba92d6eb38642cf8ba683dc68",
+        "b63c6cbb93d4b9ecb6bfa0fa52d9c78e4e58dcfbfa9f217e24ad0164a6223690",
+        "a8d8303d9bc66e29039e34a1e586448b3e3b00f3fb10b24d284a64bd36c7e047"
+      ],
+      "trace_sha256": "9b60fd32cbcccdfd2efd277b790e09952d580dbaa2b538870213e8177ed6cb81"
+    },
+    "9325-65": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "7ecc826282e2bc5e8326a3577e665ccc3b73edbdb968dcb2a3755460b4906c8f",
+      "source_rgb_sha256": [
+        "a03f45999a94c35be9c54f72739575f3f73bccd7b040631570850e40057fa4b5",
+        "4e184e646b354e5e104f152a8a32af4c3564b12a4952b87aed8a82bb2b8b68dc",
+        "8906980555480ac5a3a50d536fee4de74c97b735f61b241282162212e1430aa6",
+        "da59c40bfbd71e35f13ade48ddb920d4106dcf3a2166a9924abe2b4be4be9028",
+        "38a4d11ace7e22abae793e54d4704c27aed6584ff17fd71e90e7651b20083271",
+        "2db61c5801462330eb9454885ebedc2aae3b60135037e714b7c84d062a7095ce",
+        "536ba8f721f25f330bf2f70fe09c5612f2ae66b7bb73d735d59fd788ca2f519e",
+        "9096c8d3eff2db831a76a187a47f8c97c7fd76e7783bbc9b1aea22d82dee097f"
+      ],
+      "trace_sha256": "47e07e13880e120cd783f43bd32aa32b7763ef610a1247e894703b2fa8ba3a28"
+    },
+    "9325-66": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440
+      ],
+      "end_step": 440,
+      "sha256": "b68de868908065e18601590e59d319e183b79a77ca4338c6f57e02ff50c9aa9f",
+      "source_rgb_sha256": [
+        "244d89f64876b27a05e9bbe28f0af66fe51bd399da8fef694f9a8bfa3caa607f",
+        "8fecac7a8e137901a2efa01439eb0bb26fffcc586691aef7c4b7bbedaca80463",
+        "6bd2a9197f93783e0e3f1d5edab7e9139b255ac191b0c219034649e48ac4975c",
+        "46c39a1cb44b702a2471c2fab3a41f8390ca08ca5718294aced4a8b0d1703ba3",
+        "9547189e08927194e6d627887175345a296359e010fcbc94abe3e9095cbe4f14",
+        "c32b3e4364c664c4c14b48d6f86c0d0beecca6347455768bdc5439ce77ebb6a0"
+      ],
+      "trace_sha256": "9c89e79052938f320e1336773ae4c206545c2ae1e7da42946e1c81b986496ca3"
+    },
+    "9325-67": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "983037bcb972b83f5df70d30bd9a04c366fa95fa46c4cc82d6ae4ca886c7607c",
+      "source_rgb_sha256": [
+        "290d53db4b1fcc12d33fc30febfd5e41ca0415c3ec8d8c05243285e63664ffbd",
+        "961a3b9a96cfdb21bbf937026d60ddf44889bf7c10a2d725c7004bb49a51c614",
+        "be4a43b04cc6b346b11e309b54c1effb02a4101989aef5c530f733fb3fca6021",
+        "85a3a14c7b6d4896bd4048a9b0f2ba7dab8c787060bf042307f3a0bccef06f9c",
+        "91842661e89a51d3fddb56b8f3bd2ef269b522ac43000568d6ebe6e7e90121d4",
+        "3376829df285e48aebc1d9c09a5538758359baa9fae5723f5bf223f7bd28e0c7",
+        "4519056e8e02da3cb4fd4a69007e3cd384a77c50dca68405f0e5b3f0e4085520",
+        "a0cb41b8123b8d8ca6e1dc3a4b27c6c6af9764d3ab570913a5edd4cd831ef104"
+      ],
+      "trace_sha256": "33974bafc87072439a912d49ef344c9a9ee18b8156fd48e83bc0f61d0203bd49"
+    },
+    "9325-68": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "49bfe72778e53d5a2f2ecf713f472707f294cb1ef98e39a743a296f61903c4c0",
+      "source_rgb_sha256": [
+        "911b90bc289daba40195ab233173483f4da78c58c4031ca1e521e0bbda0985a3",
+        "c8302b866bbe82a355b3a323d875c02e114d7504e71c60c68bfb7767984fc45b",
+        "b16dbfa81df912b7cdf21baaa22f69fb31d3242304c051eb2096c6eeb53af5ad",
+        "425672237aeefe80deac1a7931075f64b1b4e2fc33d97f5160bc1d6bdd763e05",
+        "d40017c562db2a7da4b08939687155a7ec8ef0ad8467d1c664d96c4c17516d03",
+        "a2a45beba19c99f012d3862d0be910f7aa6e9e0b729eae1f2ec289cf3e636575",
+        "0dd28d8f77b154b47dabdf635427cd21142de667516f124e321e637862f59a4f",
+        "b655d1a365ded6b7bbe78df24b1082c5a3aa181e2c9e942ff5626870409d8e26"
+      ],
+      "trace_sha256": "b873a0753a06b570aa3bdb9240dcf4cbedd0ef45b06e55ee43ae7d76796817fd"
+    },
+    "9325-69": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "efb4479ae5d50b8454caa808aa25fdc8fe8ab2e2d11ae31d8788b6e5680f2525",
+      "source_rgb_sha256": [
+        "5fed395555bdea85c9a9d08c21b3451eae4e776ac8e6b5ba80b0ead8fe13afc6",
+        "a1c3cb8023575c0eafb4f4e08becdb248d0d313714e4f8bb3ed389a25c87da6d",
+        "8acf8704b3c773637b77363e228b09e4f8629ad05a2e88517e102741df8fc9b9",
+        "d7f16cd0d76c42d0795527a36c706c3d3043e747b729979b8e738c5bb4aff0f2",
+        "665d47932b4c4fc1fff47abd98edef8d70e5d45888c9874c10968dc36b8a2532",
+        "54679705f5f2e21d26e83803bfbfa163ca25b7229e8ff38487c446a7bd60a9b6",
+        "1324157b7e70b8648ce52dea707ea8914aab43d536670cb6f0d91a8e0274de12",
+        "7a8cc3605d6c3bfc14c56eeea3b096c38c97875febd19fef48d69d3abe3ec133"
+      ],
+      "trace_sha256": "700f27e3adb813ea0cb55fcf44474fe874a778b07dc0373993b3f02479353f63"
+    },
+    "9325-70": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "7e67efc643cfa78efeaecf586a39ef5d6e76b81776d0422fe47b09cffe06b5f9",
+      "source_rgb_sha256": [
+        "50497b4f772cc3bae1b13a04fd7d662ef4ecd70a1818e3e37222345588a2ebb8",
+        "8285dd5c775a3b10a23fd9e145f05c4cb75fee6e73302ed1ba366724e77292ac",
+        "6d38c11a5c760b7a9a73ac35bba76a04d1fd3ea3f9b245f84964ebcf20b800e6",
+        "bc90d115c70b31ee09e2429747af1911c9a258cbc1215d8b98f35a110ffcfa96",
+        "7fd0f9ca514e19e897528815f6b1f466b119c34cb919c810dd88ad64f2f2bfc9",
+        "9379ecb4fe83b9dd52073c721d99a2fc01f240afb198f6387ee887b7013589a3",
+        "48f60252a4135416cfcdf4f98575c5f3e34c949eb37176b8cfb744546589a34b",
+        "74fe6d107c280b602308b68500055fb9c0152308b7400852efd4fa84a8bdce6a"
+      ],
+      "trace_sha256": "ecfba4b2b5bbc8162dac646d36f1bdb2f5c8cb7feaab3f1640cbba1a392a8150"
+    },
+    "9325-71": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "1b50ea25722544b4bc267e8d35f3c73dca9b068e0613f2dbfcfcc951d633a661",
+      "source_rgb_sha256": [
+        "d99e13464e734f16593c9aae1ec4576c77189ea0f482e4bce3a43f82b64ae131",
+        "5eb9ea9b69a5f84de74a2475b616b45f7f1b2c2b24afe9dcd6b598810d130aa9",
+        "4a368e2cefe16ac9a29dfb29d36499716641840f568d81a205fb698f6623b100",
+        "3fbf4c1afd1322b91b126b0445d293a74510ed16c56b715715746024eb7835a9",
+        "0581a5efda66a3c5cce4eff18ec0da9d17b9d1e95a2389c79bdd10a8022d2677",
+        "dc724e6c89ff6ac4e16c1417acb834d4881a050bee513367c76b8f22670066d3",
+        "26d8675175755c21c1787597458839110b783cf202d96288664573c1b152fa31",
+        "5e318de91b255b03161d838e797cbd734e80ae4c9e78014a23c0e9f2b59c5ef9"
+      ],
+      "trace_sha256": "545f2b56cf6c09fb52e37f2dbdfa018029557ecf5b4058f78c7dc2e586c5c519"
+    },
+    "9325-72": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "379155e215f1775c0d89949df4657bc159a162558b823b6dfb272fea9cb2c15d",
+      "source_rgb_sha256": [
+        "09115b739781220255d5c9be7be642f6009b02fdef69e44965c83124ab8b0062",
+        "c09298398d842b382e8613f0929143becaf18f329dbd124dacc040db51dcea70",
+        "e0089e6efa5777b6fb6c43f097774491df970b642f698bf9d48e6fb4bd7655cf",
+        "68fa0b0c6e3c62a11acbd0e54aca24d6cda1a53f998c1d2fcf43e803a5574b99",
+        "9b419abf01413cbcae5cb00fc1f10903d0919cf03925d3a3a41c08c6f14fbd84",
+        "1c95377cf7af1e1008e23f8f184a18c7a3ec2669f3434a9a9d0139541f169b0a",
+        "cac60f88546a90501525269870d4b665a67a45d120c7841866c94277a9747822",
+        "c47a5e3626e5d5c6c617ab41a27d90b763042d0ec745219ea647a5e8698825b6"
+      ],
+      "trace_sha256": "519f78af14f05e57b37893fde0495d03e7a0388e56bd91e139aeb836f8ae7fec"
+    },
+    "9325-73": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "b069bfb545bd1a8e97efe4f77f2c6bfeb0218ad37ba8cd2b6a1e1a18f42be5ea",
+      "source_rgb_sha256": [
+        "1c88bc1621caa06495441cd13b659d3ddf18745266db1547b535554c3190cf25",
+        "6c90a301c5d06f8489232844295ff1a257202bd680dd7fbf9375d0d014f08bd0",
+        "3b321d6543925078ad77532a63d1894c6fa12e8a462594aaf0d30ad4279908ee",
+        "ec85ac02ffadf113d48d1af98151faff267eedf65d0da3f173e476540409fe81",
+        "2001636ea0b1c1e7c3e82362ab3b53b51eb6fac10e3a4822a66c6c9c5ea32adb",
+        "99501d91cde3f38b307f71d92fb5a7dcc93c62514304debdfbed79d1ae25a388",
+        "5c1ae57a5b5a6fc40b621d58f572dd548e7a91d91be3c04f04ad382b288fa9d9",
+        "d9d7c96b85263c122735f66df3d13c7854f38c76613eb8b0f9e842502c0c1261"
+      ],
+      "trace_sha256": "17c694c3c876c3d8c5122514e7590850a8eadde84efb428d1bbcdb8b6b5b41af"
+    },
+    "9325-74": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "695e3d27ec117c6ca76ed3b25481b8a8c706833a2eff6c12f71e2619c11fe705",
+      "source_rgb_sha256": [
+        "69f14fb37228c84e5c356829a15191620e6c545f713feac6d5817d71ccad4cc3",
+        "d60dee32955e80d4b5a4419fb7a60f93c8a3122220148556b6f5fc8f5470c7b5",
+        "6e7d17dfb814ecad8490a8ebafafd067c270056581f1f39f06a8d43fa49c63b9",
+        "f3b4b971a1522b638696181e18f9b05917a26c4eaa295cd8697dedf0672a8a7f",
+        "fdb83f77a136effcc4176bf2a68313a4795919c9b4f2fc5a5f952873ca07dcd2",
+        "54d8de7f44b8a919a7dfefb1869d00041a1340f528564f8ef002afd553bb1c97",
+        "685e1cb19f118dc10f9a07a0e9e06a5525beeb9b0a10b3d36cd15e6538ec8851",
+        "32786196faa7063f482d5ac36026574ab7211b8d9c5606b9bc70bb900c25dbc8"
+      ],
+      "trace_sha256": "c4be1297a828e4e017232613c993b34139778de96a38b7aa0fcaeff328f92774"
+    },
+    "9325-75": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "b845253a9d6de2ad8aa418e6a3b5ecf9613aece0f5cde04eeaf65f4bd88276e5",
+      "source_rgb_sha256": [
+        "348e3c036261cc888fcdb464bbfcb5c70247a73f0895a0797b57dfcbd1c7677e",
+        "08effd59de57c4cda5f442823cd869f0b6b20326b18c77c0b2b3743522f2d5c3",
+        "880f0f48a40747bbdfa3b6e0492acdebf040e8191c133483a566956e8a94f549",
+        "a31a4598244518827f830bb3c952b435bd465ef77518b622885d5a3ac9d2a949",
+        "811cd0c65d49ff3f09e8f67e38e9f0ef110f2338061b069f0ba08deb83a83411",
+        "baca92a9eb9b3d63779a18ac76adfa734213ec4f160d3565efd93bda890bb67d",
+        "54a7ad7b2c1add9b73279e6e1fc4daff1a9864779d423adddb0e70cb59c7b46d",
+        "9eae98f108436a7474e9442a45b230b443ac937e46863fb79e8857b6bfb5ce7b"
+      ],
+      "trace_sha256": "01898d89549c84b658aac7668d0f9a5ab498f32d2e31c5cfff79ff63e4caf9cc"
+    },
+    "9325-76": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "169b0a988b57be84d3efcaba119532af1598040fa46f8c81bfa30b19f3ea3fed",
+      "source_rgb_sha256": [
+        "89d7c304d881127d3a716d3fcae6f27be997365a2e8d7a328db3e2927a3bc253",
+        "2e8a32fc624964ff0702c1dc20660070a8c79b7f55f1a42c0c2f9f38b9fe0db8",
+        "3b60a721915fe8cecaf07a24f6140efd638d8984fd40f3e8f318e5b3ab77e247",
+        "10a1e4d1e9814306960396ff50430d76b1e67bff03bb047e0fb1d9afca072488",
+        "d0f7aa4c4dcafa5c38369d74358cda530eaf257c5c0dd8e1dd863eb7a2a5a91e",
+        "2dd53e12889c4c97daca872cc7d74567a485b754f21dd27683e86cfa868fa560",
+        "8eb7c3e1d000a353d3e919eb9be277f3dfe491be4519a3bf9f98392d62b2caee",
+        "e552c28e85bc9f76ebf5d95f643f0c9bdc6ee389efff8d2a8ec1f87cf546fabd"
+      ],
+      "trace_sha256": "79d377b43208f6a00c2a685e5b474d79384ce8a309923645dd045bb3724f505b"
+    },
+    "9325-77": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "dfd81c29d8aefae022e354e16b2f98e9f8488c18d0e09458611c34357b2c153a",
+      "source_rgb_sha256": [
+        "c128596a42120bb7ce391ee5b629302d022ddd4a454fdf6c03faded3f71aae7a",
+        "aa4fc134988063a495634122d765cdb5b34e641461cb214ec975f300082114f4",
+        "dc3081a72c5c968fddad543d2e195850ef44831de7fde4ae3b4899f28175e367",
+        "aa1e4b38198b4a1244e1055471bf3fc4727190b61adb2430d73d3c67419a3e79",
+        "6770d99a7d6711122332a381362d7b8537fd109a441318fdea43ea1d5d48062e",
+        "68ced556f84460abdd7bb0e72cc0f346a94059527475ede40f6bd86b3436dd31",
+        "cbaeb5a195cd27db1bdcaf5835bb4fdb98e892ba698b57db62e087db77cf8c3c",
+        "a7b4b50b0c6ed7984a9a14987e104b2d76e5fe665e6f3ad0bc3e580ef5d799e2"
+      ],
+      "trace_sha256": "a84b9638e80e87933004e3846092be4a2d3062bdf44389a4bf880767c7ee94c3"
+    },
+    "9325-78": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "963a69c92fd7971d7c2f988304d6aade830ed77b6b0d82acaa2df92c50814a2e",
+      "source_rgb_sha256": [
+        "4c37f087bc4ddc83b10a0768bdc8fcb974a4921ddec2e98f5d62d7bdb82ba90c",
+        "b000b651bc9825a64dc53204bb8c5d4e975f6ac030513203a56d138362e59b3d",
+        "9139af9371d4a813237c2b372df6d46d46e38c6443e7cd0393bb3b54844161aa",
+        "830707090b9a9545fc2a7efffc77182907af4a79fccb0e14e170b00093820d9e",
+        "0073dfde48e485689bac49357dc0829ba5db5e26bdd13f9facb9da2ab607f936",
+        "b881d67860bb3d1d06b32098262b7d33434d018d0ab5bcbde34020253bf2397c",
+        "e7ff8869437e0bfcab8c8131aa1dd1f3b7fbdee42505542c7a82ba9445d0b739",
+        "7b7aa853286f502678a7bb751ec7e8e51724e9270a138da8465546491a560bfa"
+      ],
+      "trace_sha256": "7b003657e2b1f005b447ce472892e67591c24eb5ae681add80f4283f52fcd5b4"
+    },
+    "9325-79": {
+      "steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1081
+      ],
+      "camera_frames": [
+        1,
+        88,
+        103,
+        119,
+        136,
+        221,
+        332,
+        541
+      ],
+      "capture_steps": [
+        0,
+        174,
+        204,
+        236,
+        270,
+        440,
+        662,
+        1080
+      ],
+      "end_step": 1178,
+      "sha256": "27a26c527be6aebf09f8602733f26ae16e3d5555935ba36f211d352edfec1de0",
+      "source_rgb_sha256": [
+        "08f99e209d71c3f36eda75ab803f5fcb53259bc5ae5bc92374144cb69167fded",
+        "ee2824a047d17aed8b04f8d1a010db09a358461aaf2196a305532815b584ba1a",
+        "76492b1ffe33aacd633ca80c70df72757402b5c46ebf47685e466693a1f4dfca",
+        "a0051ae14d1e1846d04b27d15708d69c915f0a697c9949322ff617a8109a8426",
+        "d435425ea38f737c588975f037017cad31e5e3558a3546b3994c83111adeeeb3",
+        "db92559d6f9c45a72e9fbe62415ea08c142a89cdcf7d8ec802c995525d5d74d5",
+        "a7a2b9e0446052655b6d84394ad04d16db986fb1e4629fd6c0e242ae072229ec",
+        "b5ef698f17772879675f3763f71aeb961f6416a3a16c72014766e854ed289891"
+      ],
+      "trace_sha256": "3ef446dcd9834e37d2747b23dae5aab2adc8d0e7624005990afe48caf8e40f22"
+    }
+  },
+  "step_hz": 60,
+  "camera_hz": 30,
+  "webp_quality": 86,
+  "libwebp": "1.5.0",
+  "schedule_sha256": "99cb373011b49829e8dc08a8fae1441d16f2edcb959970adca192b521652e3f4",
+  "model_sha256": "db42e1aff668968ddee5a1b78780ea186867db9920cefd3dcc3ff388f6b1e1a1",
+  "trial_sha256": {
+    "9324": "43cc021ad85a50411d6f7d96c8e39a54e1856949190a76da8abd4cfb340d3ea2",
+    "9325": "ea2111644fd052b3078518268a29268091766d7279e6cb3e7ac574f2e0abcbc4"
+  }
+}

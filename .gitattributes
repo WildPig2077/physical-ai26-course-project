@@ -17,6 +17,8 @@ packages/simulator/src/simulator/tasks/house_assembly/*.py text eol=lf
 docs/showcase/*.html text eol=lf
 docs/showcase/media/*.csv text eol=lf
 docs/showcase/media/transfer/*.csv text eol=lf
+docs/showcase/media/strips/*.json text eol=lf
+
 docs/showcase/media/*.json text eol=lf
 scripts/showcase/*.py text eol=lf
 scripts/showcase/*.html text eol=lf

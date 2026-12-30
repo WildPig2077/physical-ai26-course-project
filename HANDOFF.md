@@ -2,6 +2,8 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
+**12/30 12:41（臺灣）｜[48 題逐步影像](docs/showcase/media/strips/SOURCE.md)** 共 371 幀，從 55 筆 G4 實測讀回，存檔步與相機更新步分開記錄。40 題在第 1,178 步通過，最後的影像只反映第 1,080 步，終局判定以物理紀錄為準。兩個版本的成敗比較已確認開發題新增 7 題、退步 3 題。
+
 **12/30 12:34（臺灣）｜[兩階段報告與實驗](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)已合併。** [首頁](README.md)將 Entry 公開設定、Advanced 直立保留集、側倒新擺位分開說明。兩段[前視相機動畫](docs/showcase/media/SOURCE.md)附逐幀來源。[G4 診斷圖](docs/showcase/media/transfer/SOURCE.md)涵蓋新擺位所有 8 題失敗與 2 題短暫碰橋。可在首頁展開各版本的定義，點選 54 個移盒回合查閱雙相機末幀。
 
 **12/30 12:28（臺灣）｜[英文報告](docs/report/report.pdf)已完成。** 兩階段合為 15 頁，含 9 個資源連結。[報告與重算方式](docs/report/README.md)及[組內私有鏡像](docs/project-resources.md)都能取得相同的去識別版本。已從 Hugging Face 重新下載並核對完整檔案，PDF 的 SHA-256 開頭為 `09a8190a81d4`。另將 Git 中的報告程式與兩階段證據匯出至新目錄，離線重建得到相同的 PDF，報告生成程式 16 項測試通過。

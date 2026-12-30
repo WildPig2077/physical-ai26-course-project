@@ -108,7 +108,7 @@ def render(groups, demos):
     section(148, "Development layouts", DEV_SEEDS, ARMS)
     if demos == 55:
         section(661, "New layouts fixed before evaluation", TEST_SEEDS, PAIRED)
-    text(28, height-21, "A = reference   |   B = deeper grasp   |   G2 = revised grasp and push   |   G4 = G2 with optional pad shift", 15)
+    text(28, height-21, "A = reference   |   B = wider search, optional 4 mm drop   |   G2 = revised grasp and push   |   G4 = G2 with optional pad shift", 15)
     put("</svg>")
     return "\n".join(elements) + "\n"
 
