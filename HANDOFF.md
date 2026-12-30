@@ -2,6 +2,8 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
+**12/30 11:37（臺灣）｜#78 合併，G2 完成 96 題。** [三版同題驗證](docs/advanced-level/house-grasp-review.md)中，A、B、G2 持續承重 90、92、95 題，原判定通過 86、87、90 題。G1 的 9318 未通過整批淨空稽核，G4 三批已核對，七筆版仍在執行。#78 的七筆重建已合併至 `c33c96c`。Entry 的[兩筆固定開發示範](docs/project-resources.md)已補到組內私有 HF，6,460 幀逐一對照原影像，未重新編碼，未加入訓練。
+
 **12/30 11:23（臺灣）｜#78、#79 四批已齊。** 原 55 筆模型[96 對完整回讀](docs/advanced-level/house-grasp-review.md)共驗 3,822 張排程影像，承重 90/96 → 92/96，含線速的原判定 86/96 → 87/96。9322 額外重測分開保留。G4 在 9318 為 24/24，其餘待驗。另以 [`84fb202` 預先固定的 48 題](docs/advanced-level/house-side-transfer.md)在同一台 L40S 上開跑，目前不列分數。
 
 **12/30 11:18（臺灣）｜新擺位試驗已事先固定。** 開發題仍在回歸，另外先存[48 題輸入及評測規則](docs/advanced-level/house-side-transfer.md)，在相同 L40S 上用原 55 筆權重比較 #78 與 G4。使用種子 9324、9325，每版各 24 個家族、每組兩個倒向。這份計畫不含結果。
