@@ -2,7 +2,7 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
-**2026-12-30 抓取與扶正。** [最新進度看 #80](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)。原 55 筆 v4 固定權重，[GlowsAI 的 9322 全批](docs/advanced-level/house-grasp-review.md)由 22/24 提高到 23/24。第 70 題成功但左指碰桌 1 步，另做固定輸入對照時，額外降爪 0 mm 也能完成且未碰桌。第 58 題仍未能交接。
+**2026-12-30 抓取與扶正。** [最新進度看 #80](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)。原 55 筆 v4 固定權重，[GlowsAI 的 9322、9323 兩批](docs/advanced-level/house-grasp-review.md)比較 #78 與 #79。持續承重 44/48 → 46/48，含線速的原判定 42/48 → 43/48。新增 9322 的 70 和 9323 的 62，9323 的 69 承重但線速超限。70 左指碰桌 1 步，58 和 77 仍未能交接。9318、9321 未計入。
 
 **整合版前後對照。** [Windows 同順序的 8 題](docs/advanced-level/house-ridge-tracking.md)由 7 題通過稽核提高至 8 題。第 68 題接在第 56 題後，實測關節重建的最小淨空 4.535 mm，未達 5 mm。讓兩種側推都[重查第二次觀測](docs/advanced-level/house-pixel-margin.md)後提高到 6.671 mm，其他 7 題的實測軌跡雜湊均相同。選項預設關閉，尚待完整 96 題回歸。七筆 v4 和 55 筆 v4 各自報告。
 
