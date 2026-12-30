@@ -1,7 +1,7 @@
 # Physical AI · Robot Learning from Evaluation Feedback
 
 > **[專案交接](HANDOFF.md)**　Advanced 側倒扶正的 96 題開發實測中，有 **89 題**撤手後持續承重，**85 題**也通過原線速判定。<br>
-> **12/30 複測**　[七筆示範的重建模型](docs/advanced-level/house-local-rebuild.md)完成直立開發題 20/20。[原模型的兩組抓取對照](docs/advanced-level/house-grasp-review.md)分開記錄擴大搜尋和額外降爪的效果。<br>
+> **12/30 複測**　[七筆示範的重建模型](docs/advanced-level/house-local-rebuild.md)完成直立開發題 20/20。[原模型的抓取對照](docs/advanced-level/house-grasp-review.md)中，9322 四題改試下一個抓點後由 3/4 提高至 4/4，其中一題有兩步指尖碰桌。<br>
 > [下一步與待確認事項](HANDOFF.md#接續工作) · [逐階段紀錄](HANDOFF.md#實驗紀錄) · [免模擬驗算](HANDOFF.md#從哪裡開始重現) · [全部更新](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md)
 
 | 階段與研究問題 | 從這裡開始 |
@@ -152,7 +152,7 @@ BlockIL 直接求解回歸係數。圖中每一點代表一個正則化強度，
 
 ### 重現與協作
 
-[BlockIL 訓練與推論](scripts/blockil/README.md) · [Entry 報告（去識別版）](docs/entry-level/report.pdf) · [組內 Hugging Face](https://huggingface.co/physical-ai26-course-project)
+[BlockIL 訓練與推論](scripts/blockil/README.md) · [Entry 報告（去識別版）](docs/entry-level/report.pdf) · [組內 Hugging Face 報告（需權限）](https://huggingface.co/physical-ai26-course-project/physical-ai26-course-project/blob/main/docs/entry-level/report.pdf)
 
 自製資料集及權重尚待組織空間開放寫入。
 

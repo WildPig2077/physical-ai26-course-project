@@ -1,4 +1,4 @@
-"""The deeper probe changes only the height of the first valid lowered grasp."""
+"""Keep the fixed-height probe separate from the opt-in bounded retry."""
 import hashlib
 import json
 
@@ -34,8 +34,8 @@ def harness(monkeypatch, *, reject_deeper=False):
     monkeypatch.setattr(gd, '_original', lambda *a: prior)
     monkeypatch.setattr(gd.base.planner, 'plan', planner)
     monkeypatch.setattr(gd, 'sweep', sweep)
-    return prior, calls, lambda extra=0.: gd.plan({'grip': grip}, None, None, None, 0.,
-                                               refine=True, extra_drop_mm=extra)
+    return prior, calls, lambda extra=0., **kw: gd.plan({'grip': grip}, None, None, None, 0.,
+                                                       refine=True, extra_drop_mm=extra, **kw)
 
 
 @pytest.mark.parametrize('extra', [2., 4.])
@@ -58,6 +58,82 @@ def test_new_height_must_pass_clearance_without_trying_a_new_lateral_point(monke
     assert [v[2] for v in calls if v[2]] == [.5, 1., 1.5, 3.5]
 
 
+@pytest.mark.parametrize('failure', ['height_clearance', 'closing_clearance', 'height_ik', 'height_plan'])
+def test_retry_only_examines_next_existing_point_after_a_real_refusal(monkeypatch, failure):
+    prior, calls, run = harness(monkeypatch)
+    planner = gd.base.planner.plan
+
+    def patched(*args, **kwargs):
+        cmd, meta = planner(*args, **kwargs)
+        if cmd[0, 0] == 4.5:
+            if failure == 'height_ik':
+                raise np.linalg.LinAlgError('unreachable')
+            if failure == 'height_plan':
+                meta['selected_yaw_deg'] = [180., 90.]
+        return cmd, meta
+
+    def sweep(q, cmd, pose, heading):
+        drop = cmd[0, 0]
+        if drop == 4.5:
+            if failure == 'height_clearance':
+                return 5.499, 9., 9.
+            if failure == 'closing_clearance' and cmd[211, 7] < 0:
+                return 6., np.nan, 9.
+        return (5.5 if drop else 4.), 9., 9.
+
+    monkeypatch.setattr(gd.base.planner, 'plan', patched)
+    monkeypatch.setattr(gd, 'sweep', sweep)
+    assert run(4.) is prior
+    calls.clear()
+    _, cmd, meta, guard = run(4., retry_ridge=True)
+    assert meta['ok'] and guard['ridge_shift_mm'] == -19.
+    assert guard['rejected_before_retry'] == {'-18.5': failure}
+    assert [c[2] for c in calls if c[2]] == [.5, 4.5, 1., 5.]
+    assert (cmd[:, 0] == 5.).all() and np.flatnonzero(cmd[:, 7] < 0)[0] == 211
+    assert guard['nominal_gap_mm'] == 5.5
+
+
+def test_retry_exhaustion_keeps_original_failure_and_never_issues_a_command(monkeypatch):
+    prior, calls, run = harness(monkeypatch)
+
+    def sweep(q, cmd, pose, heading):
+        drop = cmd[0, 0]
+        return (6. if 0. < drop < 2. else 4.), 9., 9.
+
+    monkeypatch.setattr(gd, 'sweep', sweep)
+    pose, cmd, meta, guard = run(4., retry_ridge=True)
+    assert cmd is None and meta is prior[2] and pose is prior[0]
+    assert guard['rejected_before_retry'] == {v: 'height_clearance' for v in ('-18.5', '-19.0', '-19.5')}
+    assert [c[2] for c in calls if c[2]] == [.5, 4.5, 1., 5., 1.5, 5.5]
+
+
+def test_retry_without_height_retests_close_but_never_uses_a_lower_grasp(monkeypatch):
+    prior, calls, run = harness(monkeypatch)
+
+    def sweep(q, cmd, pose, heading):
+        drop = cmd[0, 0]
+        unsafe = not drop or (drop < 1.5 and cmd[211, 7] < 0)
+        return (4. if unsafe else 6.), 9., 9.
+
+    monkeypatch.setattr(gd, 'sweep', sweep)
+    assert run() is prior
+    calls.clear()
+    _, cmd, _, guard = run(retry_ridge=True)
+    assert [c[2] for c in calls if c[2]] == [.5, 1., 1.5]
+    assert guard['ridge_drop_mm'] == 1.5 and 'extra_drop_mm' not in guard
+    assert guard['rejected_before_retry'] == {'-18.5': 'closing_clearance', '-19.0': 'closing_clearance'}
+    assert cmd[211, 7] < 0
+
+
+@pytest.mark.parametrize('retry', [None, 0, 1, 'true'])
+def test_retry_flag_is_strictly_boolean(monkeypatch, retry):
+    _, _, run = harness(monkeypatch)
+    with pytest.raises(ValueError, match='retry'):
+        run(4., retry_ridge=retry)
+    with pytest.raises(ValueError, match='ridge retry'):
+        audit.check_ridge_height(dict(ridge_extra_drop_mm=4., retry_ridge=retry), 4., 'trial', retry_ridge=True)
+
+
 @pytest.mark.parametrize('bad', [-2., 1., 3., True, 2])
 def test_unapproved_height_is_rejected_before_perception(monkeypatch, bad):
     monkeypatch.setattr(gd, '_original', lambda *a: pytest.fail('must reject before perception'))
@@ -68,6 +144,8 @@ def test_unapproved_height_is_rejected_before_perception(monkeypatch, bad):
 def test_extra_height_requires_refined_handoff():
     with pytest.raises(ValueError, match='refine'):
         gd.plan(None, None, None, None, 0., extra_drop_mm=2.)
+    with pytest.raises(ValueError, match='refine'):
+        gd.plan(None, None, None, None, 0., retry_ridge=True)
 
 
 def test_both_parsers_default_to_original_height():
@@ -75,6 +153,8 @@ def test_both_parsers_default_to_original_height():
                             (audit.build_parser(), ['run', '--out', 'new.csv'])):
         args = [*request, '--kind', 'vision', '--model-dir', 'v4']
         assert parser.parse_args(args).ridge_extra_drop_mm == 0.
+        assert not parser.parse_args(args).retry_ridge
+        assert parser.parse_args([*args, '--retry-ridge']).retry_ridge
         assert parser.parse_args([*args, '--ridge-extra-drop-mm', '2']).ridge_extra_drop_mm == 2.
         assert parser.parse_args([*args, '--ridge-extra-drop-mm', '4']).ridge_extra_drop_mm == 4.
 
@@ -108,7 +188,7 @@ def test_zero_height_cannot_be_omitted_or_replaced_with_false(tmp_path, monkeypa
     monkeypatch.setattr(rollout, 'source_files', lambda *a, **k: (weight,))
     monkeypatch.setattr(audit, 'load_side_model', lambda _: None)
     flags = dict(seed=9322, kind='vision', indices=[56], raise_push=True, raise_mm=3,
-                 gate_trim=True, recovery=True, refined_handoff=True, ridge_extra_drop_mm=0.)
+                 gate_trim=True, recovery=True, refined_handoff=True, ridge_extra_drop_mm=0., retry_ridge=False)
     rollout.save(tmp_path/'trial.json', dict(
         **flags, dt_s=1/60, camera_hz=30, prefix=440, cap=1200, window=[411, 440],
         task=rollout.paired.TASK, warmup_steps=5, expected_model_sha256=pin,
@@ -117,7 +197,7 @@ def test_zero_height_cannot_be_omitted_or_replaced_with_false(tmp_path, monkeypa
         sensor_names=audit.LINKS, target_names=audit.TARGETS,
         pair_column_mapping=[[j for j in range(len(audit.TARGETS)) if j != 6+i]
                              for i in range(len(audit.LINKS))]))
-    episode = dict(index=56, recovery=True, refined_handoff=True, ridge_extra_drop_mm=0.)
+    episode = dict(index=56, recovery=True, refined_handoff=True, ridge_extra_drop_mm=0., retry_ridge=False)
     folder = tmp_path/'ep056'
     folder.mkdir()
     rollout.save(folder/'reset.json', {})

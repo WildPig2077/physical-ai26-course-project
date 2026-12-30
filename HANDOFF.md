@@ -2,13 +2,15 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
-**2026-12-30 抓取複核。** [兩組獨立配對](docs/advanced-level/house-grasp-review.md)使用 55 筆示範的 v4。9323 第 62 題已成屋，9322 第 70 題仍在規劃時被拒。組員以七筆示範重建的 v4 另列，兩個模型的結果不得混計。
+**2026-12-30 抓取複核。** [兩組獨立配對](docs/advanced-level/house-grasp-review.md)使用 55 筆示範的 v4。9323 第 62 題已成屋。9322 第 70 題改試第二個抓點後通過，該四題承重及原判定均由 3/4 提高至 4/4，但左指碰桌兩步。新選項預設關閉。組員以七筆示範重建的 v4 另列，兩個模型的結果不得混計。
+
+Entry 的[去識別版報告](https://huggingface.co/physical-ai26-course-project/physical-ai26-course-project/blob/e228a6d3f188b628e18d804dd9687abb51843c8a/docs/entry-level/report.pdf)已放入組內私有模型庫，讀回與 [GitHub 版本](docs/entry-level/report.pdf)相同。這份副本未包含模型或資料，內文第 10 頁記錄製作當時的交付狀態。
 
 **上一輪：2026-12-29 21:50（臺灣）收檔。** [視覺補推實測](docs/advanced-level/house-tip-assist.md#完整批次實測)已回讀，效果未定。 本輪已收檔，沒有排隊中的實驗。**要重現已發表的 96 題，請用 [#74 修正版](https://github.com/WildPig2077/physical-ai26-course-project/commit/550aaf4c9a745050f4368373f79a3f7e6aeb4061)**。若以承重完成為優先，首版仍值得保留。兩版使用相同的 VisualIL v4 權重。後續 [#75](https://github.com/WildPig2077/physical-ai26-course-project/pull/75) 和 [#77](https://github.com/WildPig2077/physical-ai26-course-project/pull/77) 的定向試驗均獨立記錄，未套用為預設控制器，也沒有重新訓練。
 
 ## 接續工作
 
-先看[抓取對照與重現方式](docs/advanced-level/house-grasp-review.md)。四題小批顯示同一套降爪參數會因前視估計與模型而得到不同結果。接著測試保留全部淨空限制，第一個降爪點未通過時是否能用下一個候選。舊的 96 題表保持原分母。
+先看[抓取對照與重現方式](docs/advanced-level/house-grasp-review.md)。接著檢查實測桌面接觸、降低抓取深度的效果，以及四批共 96 題的完整回歸。舊的 96 題表保持原分母。
 
 **2026-12-30 抓取候選已整理（試驗分支，未合併）。**
 `feat/advanced-grasp-candidate` 從 `77dfe82` 依序套用既有搜尋、降爪與提前閉爪差異檔，

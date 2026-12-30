@@ -134,7 +134,7 @@ def test_audit_receives_full_launch_without_index_filter_and_explicit_pin(tmp_pa
 
 
 def test_worker_preserves_numpy_scalar_measurements(monkeypatch, capsys):
-    args = dict(roots=["input"], seeds=[9323], weight="model.npz", pin=None, drop=0.)
+    args = dict(roots=["input"], seeds=[9323], weight="model.npz", pin=None, drop=0., retry=False)
     monkeypatch.setattr(sys, "path", list(sys.path))
     monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(args)))
     monkeypatch.setattr(pairs, "audit_launch", lambda *a: {"peak":np.float32(14.25)})

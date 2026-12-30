@@ -109,6 +109,7 @@ def _v4(row, q440, front, model):
         dwell = rollout.grasp_dwell
         _, _, plan, _ = dwell.plan(model, q440, front, row["new_cameras"]["front"], dwell.reference(row),
                                    refine=row.get("refined_handoff", False),
+                                   **({"retry_ridge": True} if row.get("retry_ridge") else {}),
                                    **({"extra_drop_mm": row["ridge_extra_drop_mm"]} if row.get("ridge_extra_drop_mm") else {}))
     else:
         _, plan = rollout.yaw.make_plan(rollout.house_yaw_commands.plan, model, q440, row["pose_input"])

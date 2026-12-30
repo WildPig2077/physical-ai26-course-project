@@ -107,7 +107,7 @@ def episode(root, checked, model, requested):
                 **intervention(row, trace, folder, model, requested))
 
 
-def audit_launch(root, seed, weight, pin, drop):
+def audit_launch(root, seed, weight, pin, drop, retry=False):
     from scripts.diagnostics.house_righting import audit, rollout
 
     options = dict(raise_mm=3, gate_trim=True, recovery=True)
@@ -117,12 +117,15 @@ def audit_launch(root, seed, weight, pin, drop):
         extra["model_sha256"] = pin
     if drop:
         extra["ridge_extra_drop_mm"] = drop
+    if retry:
+        extra["retry_ridge"] = True
     checked = audit.batch(root, "vision", weight, pilot_seed=seed, refined_handoff=True, **options, **extra)
     trial = audit.load(root/"trial.json")
     source = trial["source_sha256"]
     expected = audit.yaw.FROZEN[4][0] if pin is None else pin
     require(source["model.npz"] == expected, "wrong model pin")
     require(trial.get("ridge_extra_drop_mm", 0.) == drop, "wrong height")
+    require(trial.get("retry_ridge", False) is retry, "wrong ridge retry")
     # Compare canonical sources across LF/CRLF checkouts after manifest authentication.
     common = {}
     for p in rollout.source_files(weight, **options):
@@ -136,11 +139,11 @@ def audit_launch(root, seed, weight, pin, drop):
                 rows=[episode(root, r, model, drop) for r in checked])
 
 
-def audited(code, roots, seeds, weight, pin, drop):
+def audited(code, roots, seeds, weight, pin, drop, retry=False):
     """Run trusted checkout-specific audits in isolated interpreters, never from the archive."""
     require((code/"scripts/diagnostics/house_righting/audit.py").is_file(), "need trusted checkout")
     payload = dict(roots=[str(p.resolve()) for p in roots], seeds=seeds,
-                   weight=str(weight.resolve()), pin=pin, drop=drop)
+                   weight=str(weight.resolve()), pin=pin, drop=drop, retry=retry)
     result = subprocess.run([sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--worker"],
                             input=json.dumps(payload), stdout=subprocess.PIPE, cwd=code, check=True, text=True)
     return json.loads(result.stdout)
@@ -149,7 +152,7 @@ def audited(code, roots, seeds, weight, pin, drop):
 def worker():
     sys.path.insert(0, str(Path.cwd()))
     args = json.load(sys.stdin)
-    runs = [audit_launch(Path(p), s, Path(args["weight"]), args["pin"], args["drop"])
+    runs = [audit_launch(Path(p), s, Path(args["weight"]), args["pin"], args["drop"], args["retry"])
             for p, s in zip(args["roots"], args["seeds"], strict=True)]
     print(json.dumps(runs, allow_nan=False, default=np.generic.item))
 
@@ -208,6 +211,9 @@ def main():
     p.add_argument("--pilot-seed", type=int, choices=SEEDS, nargs="+", required=True)
     p.add_argument("--indices", type=int, nargs="+", default=IDS)
     p.add_argument("--ridge-extra-drop-mm", type=float, choices=(0., 2., 4.), default=0.)
+    p.add_argument("--retry-ridge", action="store_true", help="Candidate retries after a rejected lowered grasp.")
+    p.add_argument("--control-drop-mm", type=float, choices=(0., 2., 4.), default=0.,
+                   help="Set to the same height as the candidate to isolate the retry effect.")
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
     if args.model_sha256 is not None:
@@ -218,10 +224,14 @@ def main():
     require(out.suffix == ".csv" and not out.exists() and not summary.exists(), "need fresh CSV and JSON")
     require(len(args.control) == len(args.candidate) == len(args.pilot_seed), "one launch per arm per seed")
     inputs = args.pilot_seed, args.model_dir/"model.npz", args.model_sha256
-    a = audited(args.control_code, args.control, *inputs, 0.)
-    b = audited(args.candidate_code, args.candidate, *inputs, args.ridge_extra_drop_mm)
+    a = audited(args.control_code, args.control, *inputs, args.control_drop_mm)
+    b = audited(args.candidate_code, args.candidate, *inputs, args.ridge_extra_drop_mm, args.retry_ridge)
     rows, report = compare(a, b, args.pilot_seed, args.indices)
     report["candidate_requested_extra_drop_mm"] = args.ridge_extra_drop_mm
+    if args.retry_ridge:
+        report["candidate_retry_ridge"] = True
+    if args.control_drop_mm:
+        report["control_requested_extra_drop_mm"] = args.control_drop_mm
     text = json.dumps(report, indent=2, allow_nan=False)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("x", newline="", encoding="utf-8") as f:

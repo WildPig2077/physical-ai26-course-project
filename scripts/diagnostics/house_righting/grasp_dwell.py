@@ -144,7 +144,9 @@ def _below(part, box, test, half):
     return np.maximum(lo-half,-hi-half).max(1).min()
 
 
-def validate_extra_drop(value, refine):
+def validate_extra_drop(value, refine, retry_ridge=False):
+    if type(retry_ridge) is not bool or (retry_ridge and not refine):
+        raise ValueError("Ridge retry requires refine")
     if type(value) is not float or value not in (0., 2., 4.):
         raise ValueError("Unknown extra ridge descent")
     if value and not refine:
@@ -152,9 +154,10 @@ def validate_extra_drop(value, refine):
     return value
 
 
-def plan(model, q0, front, calibration, initial_red_deg, *, refine=False, extra_drop_mm=0.):
+def plan(model, q0, front, calibration, initial_red_deg, *, refine=False, extra_drop_mm=0.,
+         retry_ridge=False):
     """Prefer a short shift with fully open jaws, then fewer pre-close switches."""
-    validate_extra_drop(extra_drop_mm, refine)
+    validate_extra_drop(extra_drop_mm, refine, retry_ridge)
     baseline = _original(model, q0, front, calibration, initial_red_deg)
     pose, cmd, meta, info = baseline
     if not refine:
@@ -202,6 +205,10 @@ def plan(model, q0, front, calibration, initial_red_deg, *, refine=False, extra_
     # The triangular end face has a 1:1 slope. Descend as far as the extra
     # shift beyond 18 mm, at pickup AND release, keeping the material offset.
     if gap_only and model is not None:
+        # The fixed-height probe stops at the first open feasible point. An
+        # optional retry can instead finish the same three-point search after
+        # the actual height or closing waveform has ruled out that point.
+        rejected = {}
         for distance in (18.5, 19., 19.5):
             shift = float(first*distance)
             drop = distance-18.
@@ -227,14 +234,23 @@ def plan(model, q0, front, calibration, initial_red_deg, *, refine=False, extra_
                                 green["xy_m"]+.001*shift*dg, red["yaw_deg"], green["yaw_deg"],
                                 ridge_drop_mm=deeper)
                     except (ValueError, np.linalg.LinAlgError):
+                        if retry_ridge:
+                            rejected[str(shift)] = "height_ik"
+                            continue
                         return baseline
                     if (trial is None or not check["ok"] or check["violations"]
                             or check["selected_yaw_deg"] != [gr, gg]
                             or not np.array_equal(trial[:, 7], model["grip"])):
+                        if retry_ridge:
+                            rejected[str(shift)] = "height_plan"
+                            continue
                         return baseline
                     bridge, roof, floor = sweep(q0, trial, pose, gr)
                     if (not np.isfinite([bridge, roof, floor]).all() or bridge < 5.5
                             or min(roof, floor) < base.PAD*1000):
+                        if retry_ridge:
+                            rejected[str(shift)] = "height_clearance"
+                            continue
                         return baseline
                     drop = deeper
                 # One timing-only probe on the already selected lowered grasp.
@@ -245,10 +261,16 @@ def plan(model, q0, front, calibration, initial_red_deg, *, refine=False, extra_
                 bridge, roof, floor = sweep(q0, trial, pose, gr)
                 if (not np.isfinite([bridge, roof, floor]).all() or bridge < 5.5
                         or min(roof, floor) < base.PAD*1000):
+                    if retry_ridge:
+                        rejected[str(shift)] = "closing_clearance"
+                        continue
                     return baseline
                 return pose, trial, check, dict(info, narrow=True, ridge_shift_mm=shift,
                     ridge_drop_mm=drop, begin=begin, dwell=1, preclose_ticks=base.PRE,
                     nominal_gap_mm=bridge, roof_gap_mm=roof, table_gap_mm=floor,
                     switches=int(np.count_nonzero(np.diff(trial[:, 7]))),
+                    **({"rejected_before_retry": rejected} if rejected else {}),
                     **({"extra_drop_mm": extra_drop_mm} if extra_drop_mm else {}))
+        if rejected:
+            return pose, cmd, meta, dict(info, rejected_before_retry=rejected)
     return baseline
