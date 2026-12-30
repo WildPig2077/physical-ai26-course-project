@@ -1,0 +1,141 @@
+diff --git a/scripts/diagnostics/house_righting/ridge_track.py b/scripts/diagnostics/house_righting/ridge_track.py
+--- a/scripts/diagnostics/house_righting/ridge_track.py
++++ b/scripts/diagnostics/house_righting/ridge_track.py
+@@ -1,7 +1,7 @@
+-"""Bound the common J1/J3 mode only for off-pad visual reseats.
++"""Bound the common J1/J3 mode for off-pad or lower-edge visual reseats.
+
+ At 236 use the observed ridge direction and the measured pad hull. When the
+-inner pad already covers the ridge, keep the complete reseat unchanged.
++inner pad and its lower edge cover the ridge, keep the reseat unchanged.
+ Otherwise track its existing references with a bounded common PD term. The
+ feedback has no object-state inputs and ends before lifting away.
+ """
+@@ -18,7 +18,7 @@
+ PAD = (abs(push._FINGER[:, 1]) < .00015) & (push._FINGER[:, 2] > .050)
+
+
+-def _tracking(q9, before, chain, plan, initial, obs):
++def _tracking(q9, before, chain, plan, initial, obs, *, lower_edge=False):
+     u = push._axes(obs["yaw_change_deg"])[:2,:2].T @ plan["ridge_dir_xy"]
+     a = np.radians(obs["turn_deg"])
+     pivot = np.asarray(obs["xy_mm"]) + .5*u*(-seat.lift.HEIGHT_MM*np.cos(a)+seat.lift.WIDTH_MM*np.sin(a))
+@@ -26,7 +26,7 @@
+     x = (1000*h-pivot) @ [u[1], -u[0]]
+     miss = float(max(x.min(), -x.max(), 0.))
+     info = dict(enabled=False, outside_mm=miss)
+-    if not miss:
++    if not miss and not lower_edge:
+         return dict(info, reason="covered")
+     # Reserve even a full change of sign on adjacent position commands.
+     # Screen both extreme offsets with the same nominal geometry as v2.
+@@ -35,6 +35,25 @@
+     if ((rate+2*MAX_RAD)*60 > push.p.LIMIT[J]).any():
+         return dict(info, reason="rate")
+     checks = {}
++    if lower_edge:
++        # Keep alignment and withdrawal intact. Permit only a correction
++        # that advances along the observed push, never a reversal that
++        # brings the passive finger back towards a possibly sliding roof.
++        end = END-START
++        section = slice(seat.ALIGN, end)
++        baseline = seat.p.arm.forward(chain[section])[0] @ push._BASE.T
++        for bias in (-MAX_RAD, MAX_RAD):
++            shifted = chain.copy()
++            shifted[section, J] += bias
++            palm = seat.p.arm.forward(shifted[section])[0] @ push._BASE.T
++            if not np.all((palm[:, :2]-baseline[:, :2]) @ (-u) > 0.):
++                continue
++            try:
++                checks = seat._check(q9, before, shifted, u, pivot, initial, plan["active"])
++            except ValueError as exc:
++                return dict(info, reason="clearance", error=str(exc))
++            return dict(info, enabled=True, reason="lower_edge", bounds=checks, advance_rad=bias)
++        return dict(info, reason="no_forward_correction")
+     try:
+         for name, bias in (("negative", -MAX_RAD), ("positive", MAX_RAD)):
+             shifted = path.copy()
+@@ -49,7 +68,8 @@
+     amended, withdrawal, event = seat.choose(stroke, leave, offset, q9, plan, initial, rgb, camera)
+     if event["applied"]:
+         chain = np.vstack((amended[offset:], withdrawal))
+-        event["tracking"] = _tracking(q9, stroke[offset-1], chain, plan, initial, event["observation"])
++        event["tracking"] = _tracking(q9, stroke[offset-1], chain, plan, initial, event["observation"],
++                                      lower_edge=event.get("lower_edge_miss_mm", 0.) > 0.)
+     return amended, withdrawal, event
+
+
+@@ -60,6 +80,9 @@
+     error = previous[J] - q[J]
+     velocity_error = 60*(ref[J]-previous[J]) - v[J]
+     delta = np.clip(3.*error.mean() + .6*velocity_error.mean(), -MAX_RAD, MAX_RAD)
++    if "advance_rad" in event["tracking"]:
++        if current < START+seat.ALIGN or delta*event["tracking"]["advance_rad"] <= 0.:
++            return cmd
+     out = cmd.copy()
+     out[J] += delta
+     if not np.isfinite(delta) or not np.all((out[J] > push.p.arm._LOW[J]) & (out[J] < push.p.arm._HIGH[J])):
+diff --git a/tests/test_house_ridge_edge.py b/tests/test_house_ridge_edge.py
+--- a/tests/test_house_ridge_edge.py
++++ b/tests/test_house_ridge_edge.py
+@@ -32,7 +32,21 @@
+     a, b, event = track.choose(*args)
+     assert event["applied"] and event["reason"] == "ridge_reseat"
+     assert 0. < event["lower_edge_miss_mm"] < 2.
+-    assert event["tracking"]["reason"] == "covered" and not event["tracking"]["enabled"]
++    tracking = event["tracking"]
++    assert tracking["outside_mm"] == 0.
++    if roll > 0. and dx > 0.:
++        assert tracking["reason"] == "no_forward_correction" and not tracking["enabled"]
++    else:
++        assert tracking["reason"] == "lower_edge" and tracking["enabled"]
++        bound = tracking["advance_rad"]
++        assert abs(bound) == track.MAX_RAD
++        section = np.vstack((a[offset:], b))[seat.ALIGN:seat.ALIGN+seat.PRESS]
++        shifted = section.copy()
++        shifted[:, track.J] += bound
++        change = (seat.p.arm.forward(shifted)[0]-seat.p.arm.forward(section)[0]) @ lift.push._BASE.T
++        assert np.all(change[:, :2] @ args[4]["push_dir_xy"] > 0.)
++        assert tracking["bounds"]["floor_mm"] >= 24.
++        assert min(tracking["bounds"][k] for k in ("tool_bridge_mm", "nominal_roof_gap_mm", "passive_nominal_mm")) >= 5.
+     assert event["stroke_mm"] == seat.STROKE_MM and event["slide_mm"] > lift.SLIDE_MM
+     assert event["max_rate_ratio"] <= 1 and event["floor_mm"] >= 24.
+     assert min(event[k] for k in ("tool_bridge_mm", "nominal_roof_gap_mm", "passive_nominal_mm")) >= 5.
+@@ -63,3 +77,37 @@
+     assert not event["applied"] and event["reason"] == "reseat_rejected"
+     assert event["lower_edge_miss_mm"] > 0. and "clearance" in event["error"]
+     assert a is args[0] and b is args[1]
++
++
++@pytest.mark.parametrize("sign", [-1., 1.])
++@pytest.mark.parametrize("step,allowed", [(236, False), (265, False), (266, True), (309, True), (310, False)])
++def test_only_advance_while_pressing(sign, step, allowed):
++    event = dict(tracking=dict(enabled=True, advance_rad=sign*track.MAX_RAD))
++    previous = HOME[:7].copy()
++    cmd = np.r_[previous, 1.].astype(np.float32)
++    for direction in (sign, -sign):
++        measured = HOME.copy()
++        measured[track.J] -= direction*.1
++        out = track.adjust(cmd, previous, previous, measured, np.zeros(9), step, event)
++        expected = cmd.copy()
++        if allowed and direction == sign:
++            expected[track.J] += sign*track.MAX_RAD
++        np.testing.assert_array_equal(out, expected)
++
++
++def test_correction_veto_preserves_nominal_reseat(monkeypatch):
++    args = scenario(monkeypatch)
++    a, b, _ = seat.choose(*args)
++    check = seat._check
++
++    def original_only(q9, before, chain, *rest):
++        if not np.array_equal(chain, np.vstack((a[args[2]:], b))):
++            raise ValueError("clearance")
++        return check(q9, before, chain, *rest)
++
++    monkeypatch.setattr(seat, "_check", original_only)
++    x, y, event = track.choose(*args)
++    assert event["applied"] and event["tracking"]["reason"] == "clearance"
++    assert not event["tracking"]["enabled"]
++    np.testing.assert_array_equal(x, a)
++    np.testing.assert_array_equal(y, b)

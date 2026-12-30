@@ -37,7 +37,13 @@ Isaac Sim 5.1.0，原 55 筆 v4。兩版在同一種子使用同一台機器，�
 | G1 · L40S | 9323 | 24/24 | 20/24 | 60、61、69、71 只差線速 | [對照](evidence/integrated55-g-9323.csv) · [摘要](evidence/integrated55-g-9323-summary.json) |
 | G2 · L40S | 9318 | 24/24 | 24/24 | 恢復 56 及 68 | [對照](evidence/integrated55-h-9318.csv) · [摘要](evidence/integrated55-h-9318-summary.json) |
 | G2 · RTX 4090 | 9322 | 23/24 | 23/24 | 70 未量得碰桌，58 未翻正 | [對照](evidence/integrated55-h-9322.csv) · [摘要](evidence/integrated55-h-9322-summary.json) |
+| G2 · L40S | 9323 | 24/24 | 21/24 | 60、61、69 只差線速。相對 #78 補回 62、77 | [對照](evidence/integrated55-h-9323.csv) · [摘要](evidence/integrated55-h-9323-summary.json) |
+| G2 · Windows | 9318 | 24/24 | 23/24 | 77 逾時，最後 30 步紅頂最高 17.518 mm/s | [稽核](evidence/diag-win-full18.json) |
 | G2 · Windows | 9322 | 24/24 | 24/24 | 58 在此批無需重新對準。不可代替雲端同題 | [稽核](evidence/diag-fullwh22.json) |
+
+**相同三個種子上的比較。** 9318、9322、9323 的三個完整雲端批次各 24 題。#78、#79、G2 分別有 66、68、71 題持續承重，原判定各通過 64、65、68 題。G2 相對 #79 新增 9318 的 56、68 和 9323 的 77。已核對三版共 4,294 張排程影像。G2 是多項改動的合併結果，無法從這份比較獨立算出各項改動的貢獻。
+
+**Windows 同機補跑。** 9318 的完整批次重查 484 張影像。第 77 題最後 30 步都承重，紅頂線速有 15 步未低於 15 mm/s，算逾時。前一次中斷的 23 題與重跑對應的 23 份完整軌跡雜湊一致，只計入完整批次。
 
 **第 77 題的失敗能否補回？** 在 L40S 的 9323 全批，相對 #78，G1 新增 62、77 兩題承重。77 在前 236 步命令、關節、紅頂中心與四元數、接觸力逐值相同。第 236 步估計滑移 22.89 mm，第 237 步起重新對準，再推 29 mm，第 316 步首次直立。這次主指峰力 2.10 N。原判定新增 62、77，但 69、71 線速超限，各版仍有 20 題通過。
 
@@ -55,6 +61,36 @@ Isaac Sim 5.1.0，原 55 筆 v4。兩版在同一種子使用同一台機器，�
 | G4 沿屋脊平移指墊 6.436 mm | 90.00° | 第 298 步首次直立，第 1,178 步成屋 |
 
 [逐步比較摘要](evidence/edge-physics-pt22.csv)記錄動作首次不同的時間與峰力。G4 [三題完整稽核](evidence/diag-pt22.json)均通過。這是已知失敗題的開發測試，不能計入 96 題完整批次或 30 題直立保留集。
+
+![同題四種修正的翻轉角與右指法向力，在相同前綴之後只有 G4 能維持翻轉](evidence/slide-58.png)
+
+| 第 236 步，手腕視角 | 第 270 步，持續翻轉 | 第 440 步，已直立 | 第 1,081 步，放置中 |
+|---|---|---|---|
+| ![指墊與屋脊](evidence/slide-58-step0236-wrist.png) | ![右指推動屋頂](evidence/slide-58-step0270-front.png) | ![屋頂站穩](evidence/slide-58-step0440-front.png) | ![放至綠橋](evidence/slide-58-step1081-front.png) |
+
+四張均為這次 G4 模擬相機輸出的 RGB 影像，已逐張核對像素雜湊。第 236 步展示的手腕畫面供觀察，控制器採用前視影像。第 1,081 步仍在夾持，成屋以後續物理紀錄為準。
+
+<details>
+<summary>重現三個修正版本與失敗退回測試</summary>
+
+以 G2 的同一份程式為起點。三個補丁互斥，分別包含控制器與測試。請在獨立目錄套用其中一份。範例在儲存庫根目錄操作，使用含補丁的版本執行前兩行。
+
+```bash
+git worktree add --detach ../test-g4 bf77b38257a487ced7b60c57379a8656a0f44a81
+git -C ../test-g4 -c core.autocrlf=false apply "$PWD/docs/advanced-level/evidence/pad-slide58.patch"
+cd ../test-g4
+python -m pytest -q tests/test_house_ridge_edge.py
+```
+
+| 試驗補丁 | ridge_track.py SHA-256 前 12 碼 | 對應測試 | 通過 |
+|---|---|---|---:|
+| [單向追蹤 G3](evidence/edge-track58.patch) | `0ecf14316006` | `test_house_ridge_edge.py` | 25 |
+| [手腕轉向 J7](evidence/pad-turn58.patch) | `7f62d72be562` | `test_house_pad_turn.py` | 4 |
+| [指墊平移 G4](evidence/pad-slide58.patch) | `1f6dfcfea1a5` | `test_house_ridge_edge.py` | 16 |
+
+三份程式套用後均與各自實測的控制器逐位元相同。G4 在重新對準條件成立、影像估計指墊下緣偏出時，沿屋脊方向平移指墊，保持原手腕姿態和高度。逆運動學失敗或淨空不合格時退回原本已檢查的重新對準軌跡。題號不參與判斷。依下方整合版參數重跑，定向實測另傳 `--pilot-seed 9322 --indices 56 57 58`。重現完整批次時不傳 `--indices`，結果按種子分開。
+
+</details>
 
 ## Windows 上的兩組四題
 

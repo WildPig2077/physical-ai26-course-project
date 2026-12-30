@@ -2,6 +2,8 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
+**12/30 11:11（臺灣）｜側倒第 58 題與整批回歸。** [#78、#79、G2 同三批雲端實測](docs/advanced-level/house-grasp-review.md)的原判定分別為 64/72、65/72、68/72，承重 66/72、68/72、71/72。Windows 9318 另有 23/24 通過，77 超過線速門檻。已附[第 58 題的相機影像、曲線與三版補丁](docs/advanced-level/house-grasp-review.md#第-58-題的定向對照)。其餘種子、G4 與七筆模型待整批核對。所有交付資源保持私有，課程 §6.4 的公開可讀條件未滿足，組員自行處理助教授權。
+
 **12/30 10:57（臺灣）｜直立保留集已完成。** 原 55 筆 VisualIL v4 固定方向、只變初始 XY，[獨立 30 題全數達標](docs/advanced-level/house-heldout-v4.md)，重建命令與實際紀錄逐步相同。上次中斷的 17/18 另列，不能將兩批相加或據此調參。組員 #82 的七筆權重已核對，正另外複測側倒開發題。
 
 
