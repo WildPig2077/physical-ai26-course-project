@@ -2,7 +2,7 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
-**12/30 11:37（臺灣）｜#78 合併，G2 完成 96 題。** [三版同題驗證](docs/advanced-level/house-grasp-review.md)中，A、B、G2 持續承重 90、92、95 題，原判定通過 86、87、90 題。G1 的 9318 未通過整批淨空稽核，G4 三批已核對，七筆版仍在執行。#78 的七筆重建已合併至 `c33c96c`。Entry 的[兩筆固定開發示範](docs/project-resources.md)已補到組內私有 HF，6,460 幀逐一對照原影像，未重新編碼，未加入訓練。
+**12/30 11:46（臺灣）｜G2 跨平台同分，6 題成敗不同。** [Windows 與 Linux 複測](docs/advanced-level/house-grasp-review.md#整合版實測)各 90/96 題通過原判定，87 題兩邊都通過。Windows 9323 的第 56 題即使位移很小，仍依線速判逾時。[七筆示範模型](docs/advanced-level/house-seven-recheck.md)完成首兩批，各版本 48 題，G4 放妥 48、原判定 44 題，另兩批進行中。#78 已合併至 `c33c96c`。Entry 的[兩筆固定開發示範](docs/project-resources.md)已補到組內私有 HF，6,460 幀逐一對照原影像，未重新編碼，未加入訓練。
 
 **先看結論。** [原 55 筆的直立保留集](docs/advanced-level/house-heldout-v4.md) 30/30。已完成四批的 A、B、G2 分開列於下方。G4 在 9318、9322、9323 三批承重 72/72，原判定 67/72。9322 的 58 透過指墊平移成功。另有兩題未使用平移，卻從通過變為僅速度不合格。等 9321 核對完才做完整比較。原先 89/96 是較早的控制版本，屬於同一批開發情境的歷史成績。
 
