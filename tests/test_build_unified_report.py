@@ -106,6 +106,10 @@ class TestReport(unittest.TestCase):
             "private",
         ):
             self.assertIn(term, text)
+        for name in (*rep.POLICY_NAMES.values(), *rep.CONTROL_NAMES.values(), "BlockIL, 10 demos"):
+            self.assertIn(name, text)
+        self.assertNotRegex(text, r"\b(?:[Vv][1-4]|G2|G4|[Vv]ersion [1-4])\b")
+        self.assertNotIn("\x00", text)
         for term in ("\\Users\\", "/home/", "hf_", "@", "\ufffd", self.tmp.name):
             self.assertFalse(term in text or term in str(pdf.metadata))
         actual = {a.get_object()["/A"]["/URI"] for a in pdf.pages[-1]["/Annots"]}
