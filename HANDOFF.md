@@ -10,9 +10,26 @@ Entry [組內去識別版報告](https://huggingface.co/physical-ai26-course-pro
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
-**2026-12-29 21:50（臺灣）已停在本輪驗收。** [視覺補推實測](docs/advanced-level/house-tip-assist.md#完整批次實測)已回讀，效果未定。 本輪已收檔，沒有排隊中的實驗。**要重現已發表的 96 題，請用 [#74 修正版](https://github.com/WildPig2077/physical-ai26-course-project/commit/550aaf4c9a745050f4368373f79a3f7e6aeb4061)**。若以承重完成為優先，首版仍值得保留。兩版使用相同的 VisualIL v4 權重。後續 [#75](https://github.com/WildPig2077/physical-ai26-course-project/pull/75) 和 [#77](https://github.com/WildPig2077/physical-ai26-course-project/pull/77) 的定向試驗均獨立記錄，未套用為預設控制器，也沒有重新訓練。
+**2026-12-30 本機接續中。** 新批次進度見[接續工作](#接續工作)。
+
+**上一輪：2026-12-29 21:50（臺灣）收檔。** [視覺補推實測](docs/advanced-level/house-tip-assist.md#完整批次實測)已回讀，效果未定。 本輪已收檔，沒有排隊中的實驗。**要重現已發表的 96 題，請用 [#74 修正版](https://github.com/WildPig2077/physical-ai26-course-project/commit/550aaf4c9a745050f4368373f79a3f7e6aeb4061)**。若以承重完成為優先，首版仍值得保留。兩版使用相同的 VisualIL v4 權重。後續 [#75](https://github.com/WildPig2077/physical-ai26-course-project/pull/75) 和 [#77](https://github.com/WildPig2077/physical-ai26-course-project/pull/77) 的定向試驗均獨立記錄，未套用為預設控制器，也沒有重新訓練。
 
 ## 接續工作
+
+**2026-12-30 本機重建已開始（試驗分支）。** 歷史資料與權重未在本機指定位置，
+先以新批次重建資料流程。[環境與幾何驗證](docs/advanced-level/house-local-rebuild.md)
+已完成 198 項離線測試、Windows 原生幾何正反例，以及 1 筆新示範的雙相機與動作回讀；
+該筆 775 列原命令重播的末段成功與物理支撐均通過。
+八次嘗試小批已完成：教師末段成功 7/8，保存七筆並通過完整影片與動作回讀、切分檢查；
+失敗第 4 次只有日誌，尚無物理歸因。七筆物理重播均通過，新 v4 已凍結（雜湊開頭 `8437a65b151e`）；
+固定 20 題自主開發評測已完成：成功與末段物理支撐均 20/20，完整核對 14,760 張 RGB。
+這批是直立、固定朝向的既有開發案例。[候選 PR #79](https://github.com/WildPig2077/physical-ai26-course-project/pull/79)
+另完成 9322 四題新模型配對，原判定與承重皆 3/4 → 4/4；與歷史 96 題分開。
+9323 候選、完整側倒回歸與正式保留集仍待驗收。本輪已停止，無排隊實驗。
+扶正執行與稽核已支援明確指定新權重雜湊及任務時序檢查，預設仍要求歷史權重；相關 114 項測試通過，
+使用方式見同一份[本機重建說明](docs/advanced-level/house-local-rebuild.md#新模型如何接到扶正實驗)。
+本機逐段進度與原始產物見 `outputs/advanced/local-rebuild/PROGRESS.md`。
+這段工作不更新下方歷史主表的分數。
 
 | 工作 | 已確認 | 接手時先做什麼 |
 |---|---|---|
@@ -56,6 +73,7 @@ python -I -B -S scripts/analysis/house_tip_screen.py --check docs/advanced-level
 
 | 日期（臺灣） | 完成的工作 | 證據和版本 |
 |---|---|---|
+| 12/30 | 本機重建：八次嘗試保存七筆，回讀與物理重播均通過；新 v4 完成直立開發 20/20，完整 RGB 稽核通過。與歷史側倒 96 題分開。 | [本機重建與限制](docs/advanced-level/house-local-rebuild.md) · [七筆回讀](docs/advanced-level/evidence/local-rebuild-batch08.json) · [重播](docs/advanced-level/evidence/local-rebuild-batch08-replay.json) · [擬合](docs/advanced-level/evidence/local-rebuild-v4-training.json) · [20 題逐題表](docs/advanced-level/evidence/local-rebuild-v4-dev20.csv) |
 | 12/29 | 9321 新一批承重 24/24，原判定 22/24。第 75 題在第 269 步已翻正，整批未觸發補推。 | [完整批次](docs/advanced-level/house-tip-assist.md#完整批次實測) · [第 75 題紀錄](docs/advanced-level/evidence/tip-case-75.csv) |
 | 12/29 | 9323 第 60～63 題承重 3/4 → 4/4，原判定 2/4 → 3/4。第 62 題在另一次起步也完成，第 61 題仍超速。 | [雙向複測](docs/advanced-level/house-bridge-search.md#換成同批四題會怎樣) · [八份執行紀錄](docs/advanced-level/evidence/bridge-paired-9323.csv) |
 | 12/29 | 401 筆歷史回查只有兩筆符合短推條件，對應同一個擺位和同一份物理軌跡。另有 41 筆不適用、11 筆無法判斷。 | [觸發條件與重現](docs/advanced-level/house-tip-assist.md) · [逐筆回查](docs/advanced-level/evidence/tip-assist-screen.csv) |

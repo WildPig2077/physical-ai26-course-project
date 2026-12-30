@@ -21,7 +21,8 @@ from scripts.diagnostics import house_xy_yaw_audit as shared
 from scripts.diagnostics import house_xy_yaw_rollout as yaw, house_yaw_commands
 from . import controller, gate_adjust as trim, gate_lead, place_trim, push, raised_push, side_plan, vision
 from . import audit_reposition, grasp_dwell, release_guard
-from .rollout import add_height_arguments, add_pilot_argument, case_specs, height_mm, pilot_indices
+from .rollout import (add_checkpoint_argument, add_height_arguments, add_pilot_argument,
+                      case_specs, check_checkpoint, height_mm, load_side_model, pilot_indices)
 
 K = push.PREFIX
 SPEC = list(yaw.reset.cases(yaw.SEED, True))
@@ -558,11 +559,11 @@ PRE_RECOVERY = {
 }
 
 
-def sources(manifest,weight,raised=False,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False):
+def sources(manifest,weight,raised=False,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,model_sha256=None):
     """Require a complete inventory. Return True only for pre-flag archives."""
     pilot_indices(pilot_seed)
     mm = height_mm(raised,raise_mm)
-    require(weight.name=="model.npz" and yaw.replay.digest(weight)==yaw.FROZEN[4][0],"wrong v4 weights")
+    check_checkpoint(weight, model_sha256, legacy=legacy)
     require(type(gate_trim) is bool and (not gate_trim or (not legacy and mm==3)),"invalid gate trim protocol")
     require(type(recovery) is bool and (not recovery or gate_trim), "invalid recovery protocol")
     require(type(refined_handoff) is bool and (not refined_handoff or recovery), "invalid release protocol")
@@ -624,7 +625,7 @@ def select(ids,subset,*,pilot_seed=yaw.SEED):
     return subset
 
 
-def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False):
+def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,model_sha256=None):
     """Verify a whole launch, or an explicitly requested diagnostic subset."""
     mm = height_mm(raised,raise_mm)
     trial = load(root/"trial.json")
@@ -633,9 +634,13 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
     if not legacy:
         check_height(trial,mm)
         require(trial["task"]==yaw.paired.TASK and trial["warmup_steps"]==5,"task or warmup")
+    expected_pin = check_checkpoint(weight, model_sha256, legacy=legacy)
+    require(trial.get("expected_model_sha256", yaw.FROZEN[4][0]) == expected_pin,
+            "trial checkpoint pin")
     manifest = trial["source_sha256"]
+    pin_options = {"model_sha256": model_sha256} if model_sha256 is not None else {}
     archived = sources(manifest,weight,legacy=legacy,raise_mm=mm,pilot_seed=pilot_seed,
-                       gate_trim=gate_trim,recovery=recovery,refined_handoff=refined_handoff)
+                       gate_trim=gate_trim,recovery=recovery,refined_handoff=refined_handoff,**pin_options)
     require(trial.get("recovery",False) is recovery,"trial recovery flag")
     require(trial.get("refined_handoff",False) is refined_handoff,"trial release flag")
     require(not gate_trim or kind=="vision", "trim requires vision")
@@ -673,7 +678,7 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
                 require(load(root/f"ep{row['index']:03d}/summary.json")==row,"episode differs from batch")
     else:
         require(indices is not None,"missing batch summary, supply --indices for partial diagnostics")
-    model = yaw.student.VisualIL(weight,expected_version=4).model
+    model = load_side_model(weight)
     rows = []
     for i in selected:
         try:
@@ -691,6 +696,7 @@ def build_parser():
     p.add_argument("root",type=Path)
     p.add_argument("--kind",choices=("known","vision","hold"),required=True)
     p.add_argument("--model-dir",type=Path,required=True)
+    add_checkpoint_argument(p)
     add_height_arguments(p)
     add_pilot_argument(p)
     p.add_argument("--legacy",action="store_true",help="Require the pinned original launcher and source hashes")
@@ -702,9 +708,10 @@ def build_parser():
 def main():
     args = build_parser().parse_args()
     require(not args.out.exists(),"fresh output required")
+    pin_options = {"model_sha256": args.model_sha256} if args.model_sha256 is not None else {}
     rows = batch(args.root,args.kind,args.model_dir/"model.npz",args.raise_push,args.legacy,args.indices,
                  raise_mm=args.raise_mm,pilot_seed=args.pilot_seed,gate_trim=args.gate_trim,recovery=args.recovery,
-                 refined_handoff=args.refined_handoff)
+                 refined_handoff=args.refined_handoff,**pin_options)
     with args.out.open("x",encoding="utf-8",newline="") as f:
         writer = csv.DictWriter(f,fieldnames=list(rows[0]))
         writer.writeheader()

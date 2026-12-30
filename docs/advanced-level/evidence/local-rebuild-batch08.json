@@ -1,0 +1,99 @@
+{
+  "dataset": "house_assembly_batch08_20261230",
+  "saved_episodes": 7,
+  "rows": 5425,
+  "action_shape": [
+    7,
+    775,
+    8
+  ],
+  "gripper_switch_rows": [
+    [
+      215,
+      640
+    ],
+    [
+      215,
+      640
+    ],
+    [
+      215,
+      640
+    ],
+    [
+      215,
+      640
+    ],
+    [
+      215,
+      640
+    ],
+    [
+      215,
+      640
+    ],
+    [
+      215,
+      640
+    ]
+  ],
+  "split_audit": {
+    "audited_episodes": 7,
+    "leak_count": 0,
+    "leaks": [],
+    "tolerance_m": 0.01
+  },
+  "videos": {
+    "front": {
+      "decoded_frames": 5425,
+      "fps": 60,
+      "rgb_shape": [
+        480,
+        640,
+        3
+      ],
+      "identical_consecutive_frames": 2709
+    },
+    "wrist": {
+      "decoded_frames": 5425,
+      "fps": 60,
+      "rgb_shape": [
+        480,
+        640,
+        3
+      ],
+      "identical_consecutive_frames": 2709
+    }
+  },
+  "source_sha256": {
+    "data/chunk-000/file-000.parquet": "921f2c9973c6ce716fad8c176b75b22ea04bceac84316bdb7384c9abe082faa0",
+    "meta/info.json": "e3c2ae823b0f088d867429b63e69f9622da1a4fde7706efa2fd0131117a66433",
+    "meta/tasks.parquet": "f2341bdb9779196570dec707d36402e43a2f79f19bad23c2a42df3cc15213b6c",
+    "meta/episodes/chunk-000/file-000.parquet": "f90fc4c59d65c51604ae30a118d22dcf4f2b291d4d27da9752bfaf3d13f7c2a7",
+    "videos/observation.images.front/chunk-000/file-000.mp4": "1b86451781d3d26a2f7d100e420f4d4b2673893d25df0040e711685a80153de9",
+    "videos/observation.images.wrist/chunk-000/file-000.mp4": "7ed1cfaeaed05c2032bb49fa24118184e0e8a74f306e94197e25ab23fd866e7f"
+  },
+  "complete": true,
+  "provenance": {
+    "date_taiwan": "2026-12-30",
+    "source_commit": "8c7735a",
+    "task_id": "HCIS-HouseAssembly-SingleArm-v0",
+    "seed": 102,
+    "num_envs": 2,
+    "attempts": 8,
+    "successful_end_judgements": [
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8
+    ],
+    "failed_attempts": [
+      4
+    ],
+    "failure_evidence_limit": "Only the generator log is retained for failed attempt 4; no complete trajectory for physical attribution.",
+    "scope": "New local teacher batch, not historical reproduction or student evaluation."
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "policy": "vision",
+  "model_sha256": "8437a65b151e9adfd69d22da01d4994c4d0d5e87a1602eb85c7c054f07c528fc",
+  "rankable": false,
+  "verified": 20,
+  "runtime_identified": true,
+  "inspected_all_rgb": true,
+  "unique_images_verified": 14760,
+  "successes": 20,
+  "successes_with_physical_support": 20,
+  "wall_cases": 0,
+  "valid_steps": 14739,
+  "scope": "New seven-demonstration model; fixed development cases only, no held-out evaluation.",
+  "training_episodes": 7,
+  "training_rows": 5425,
+  "complete": true,
+  "invalid_cases": 0,
+  "missing_cases": 0,
+  "median_simulation_s": 12.283333333333333,
+  "category_counts": {
+    "diagonal_combo": 4,
+    "gap_closure_left": 6,
+    "in_dist_right": 6,
+    "out_of_bounds": 4
+  },
+  "case_manifest_sha256": "9c63a3401c68f662b77610d10b729acf7b2fc893083f81d011ed0772c03c577a"
+}
