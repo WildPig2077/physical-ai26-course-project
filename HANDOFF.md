@@ -2,6 +2,8 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
+**12/30 12:51（臺灣）｜[互動版](docs/showcase/README.md)** 提供兩段影片、12 組視覺配對、54 個移盒起點、48 題新擺位和每版各 96 題的開發回合。所有資料內嵌，只有主動點選外部連結才需要網路。13 個離線測試及同環境逐位元組重建比對已通過。已用 Chrome 測試雙片續播、跳轉、切換模型和同擺位改變倒向。手機寬度下加大題號。
+
 **12/30 12:41（臺灣）｜[48 題逐步影像](docs/showcase/media/strips/SOURCE.md)** 共 371 幀，從 55 筆 G4 實測讀回，存檔步與相機更新步分開記錄。40 題在第 1,178 步通過，最後的影像只反映第 1,080 步，終局判定以物理紀錄為準。兩個版本的成敗比較已確認開發題新增 7 題、退步 3 題。
 
 **12/30 12:34（臺灣）｜[兩階段報告與實驗](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)已合併。** [首頁](README.md)將 Entry 公開設定、Advanced 直立保留集、側倒新擺位分開說明。兩段[前視相機動畫](docs/showcase/media/SOURCE.md)附逐幀來源。[G4 診斷圖](docs/showcase/media/transfer/SOURCE.md)涵蓋新擺位所有 8 題失敗與 2 題短暫碰橋。可在首頁展開各版本的定義，點選 54 個移盒回合查閱雙相機末幀。

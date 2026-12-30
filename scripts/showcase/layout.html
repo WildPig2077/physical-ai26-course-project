@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-%%CODEHASH%%'; style-src 'unsafe-inline'; img-src data:; media-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Physical AI · 從積木入盒到屋頂堆疊</title>
+<style>%%STYLE%%</style>
+</head>
+<body>
+<header>
+ <div class="wrap mast">
+  <a class="logo" href="#overview" aria-label="Physical AI，回成果總覽">
+   <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><path fill="#c54b36" d="M19 2 36 16H2Z"/><path fill="#08786d" d="M4 19H34V35H26V31a7 7 0 0 0-14 0v4H4Z"/></svg>
+   <span>Physical AI</span>
+  </a>
+  <nav aria-label="實驗導覽">
+   <a href="#overview">成果總覽</a><a href="#vision">抓取線索</a><a href="#box">移動收納盒</a><a href="#transfer">扶正屋頂</a><a href="#versions">版本比較</a>
+  </nav>
+  <a class="paper" href="https://github.com/WildPig2077/physical-ai26-course-project/blob/main/docs/report/report.pdf" target="_blank" rel="noopener noreferrer">英文報告 ↗</a>
+ </div>
+</header>
+<noscript>請用支援 JavaScript 的瀏覽器開啟這份離線檔案。GitHub 首頁另有不需執行腳本的對照與逐題表。</noscript>
+<main class="wrap" id="main">
+<section id="overview" class="page">
+ <div class="eyebrow">FRANKA PANDA　 /　 ISAAC SIM 5.1.0</div>
+ <h1 tabindex="-1">換個位置，機械手臂還能放對嗎？</h1>
+ <div class="tour"><p class="lead">手臂從示範學會抓放。積木、目的地或起始朝向改變時，我們分開測試哪些動作仍然有效。</p>
+  <button id="both">一起播放</button></div>
+ <div class="twins">
+  <article class="tile">
+   <div class="tile-head"><div><div class="kicker">ENTRY · 公開場景</div><h2>三顆積木入盒</h2></div><div class="big">50<small> / 50</small></div></div>
+   <div class="movie"><video id="entry" controls loop muted playsinline preload="metadata" aria-label="藍、綠、紅三顆積木依序入盒"></video><span>前視　3×</span></div>
+   <div class="timeline"><span>另錄展示回合</span><span id="entry-time">封面 · 3 倍速</span></div>
+   <div class="tile-body"><p>BlockIL v1 用 10 筆示範學習抓取。三顆積木的原點同時進盒即達標，完成時間中位數 <b>25.37 秒</b>。</p><a class="next" href="#vision">移除積木位置資訊，還抓得到嗎？ <span>→</span></a></div>
+  </article>
+  <article class="tile">
+   <div class="tile-head"><div><div class="kicker">ADVANCED · 直立保留集</div><h2>把屋頂放上綠橋</h2></div><div class="big">30<small> / 30</small></div></div>
+   <div class="movie"><video id="advanced" controls loop muted playsinline preload="metadata" aria-label="從桌面夾起直立的紅頂，放到綠橋頂端"></video><span>前視　1.4×</span></div>
+   <div class="timeline"><span>直立保留集第 0 回合</span><span id="advanced-time">封面 · 1.4 倍速</span></div>
+   <div class="tile-body"><p>VisualIL v4 用 55 筆示範學習抓放。兩件都換位置、朝向固定。撤手後穩定半秒，完成時間中位數 <b>12.30 秒</b>。</p><a class="next" href="#transfer">屋頂一開始就倒了呢？ <span>→</span></a></div>
+  </article>
+ </div>
+ <div class="callout"><b>兩組全數完成，仍有兩項限制</b><p>盒子移動 60 mm，72 次開爪的位置變化中位數只有 0.229 mm。換成側倒的新擺位，原版和改良版同樣完成 40/48。這些測試的題目和判定各自獨立。</p></div>
+ <p class="foot">兩段為實際前視錄影，可暫停或拖曳。影片倍速不同，顯示時間取自對應模擬幀。<span><a data-doc="showcase/media/SOURCE.md">影像來源 ↗</a> · <a data-doc="advanced-level/house-heldout-v4.md">直立評測 ↗</a></span></p>
+</section>
+<section id="vision" class="page" hidden>
+ <div class="eyebrow">ENTRY　 /　 12 組配對實驗</div>
+ <h1 tabindex="-1">手臂有在看積木的位置嗎？</h1>
+ <p class="lead">固定起點、光照、模型和開合時機。相機一直拍攝，只改變回歸模型能否使用影像中的積木位置。</p>
+ <div class="split vision">
+  <article class="panel">
+   <h2>切換模型輸入</h2>
+   <div class="options" id="cue"><button data-cue="0">使用位置</button><button data-cue="1">移除位置</button></div>
+   <div id="vision-score" class="score" aria-live="polite"></div>
+   <div class="mini" id="vision-grid"></div>
+   <p class="caption">每一格是一組擺位，依序為 00 至 11。勾號代表三顆皆入盒，其他數字代表最多同時入盒幾顆。</p>
+   <div class="divider"></div>
+   <b>怎麼抓？</b>
+   <p>每顆積木抓取前，依顏色與亮度從四張前視影像取中心位置，再由嶺回歸預測關節命令。順序與開合節奏固定。</p>
+   <p id="cue-text"></p>
+  </article>
+  <article class="panel picture">
+   <div class="headline"><h2>同一個起點 · 00</h2><b id="vision-outcome"></b></div>
+   <img class="full" id="vision-img" alt="開發場景 00 的六個實際時刻">
+   <p class="caption">兩次分別從開始取樣到達標或逾時。對照請看格內的時間，格子位置不代表同一秒。</p>
+  </article>
+ </div>
+ <div class="callout"><b>多完成 9 題</b><p>固定同一份模型時，使用位置特徵，完成率從 3/12 提升到 12/12。這能解釋手臂如何修正抓取，還要另測放手位置。</p></div>
+ <p class="foot"><a data-doc="entry-level/blockil/paired12.csv">12 題配對表 ↗</a><a href="#box">下一個問題 · 盒子移動了呢？ →</a></p>
+</section>
+<section id="box" class="page" hidden>
+ <div class="eyebrow">ENTRY　 /　 6 組排列 × 9 個盒子位置</div>
+ <h1 tabindex="-1">盒子移動，手臂跟著移動了嗎？</h1>
+ <p class="lead">54 回合都曾三顆入盒，52 回合也通過末段穩定檢查。選擇實際測過的起點，對照末幀與夾爪的開啟位置。</p>
+ <div class="split">
+  <article class="panel">
+   <h2>積木排列</h2>
+   <div class="options" id="layouts" role="group" aria-label="積木排列"></div>
+   <h2 class="pad">盒子偏移 <small>公分</small></h2>
+   <div class="compass" id="offsets" role="group" aria-label="九個收納盒位置"></div>
+   <p class="caption">以原位為中心，水平為世界 X 軸，垂直為 Y 軸。標示為模擬座標。</p>
+   <button class="link" id="drift-case">查看末段移動最大的回合 →</button>
+  </article>
+  <article class="panel picture">
+   <div class="headline"><h2 id="box-label"></h2><span class="tag" id="stable"></span></div>
+   <img class="full" id="box-view" alt="前視與腕部相機的最後一幀">
+   <div class="timeline"><span>前視相機</span><span>腕部相機</span></div>
+   <div class="readings" id="box-results" aria-live="polite"></div>
+   <div class="divider"></div>
+   <h3>相對同排列原位，開爪位置移了多遠？</h3>
+   <div class="shifts" id="shifts"></div>
+   <p class="caption">開爪位置取兩指連桿原點的中點，計算其水平位移。選原位時，位移為零。</p>
+  </article>
+ </div>
+ <div class="callout"><b>60 mm 對 0.229 mm</b><p>盒子向四個方向各移動 6 公分。24 回合共 72 次開爪，水平位移中位數只有 0.229 mm。模型未使用盒子位置，這批成績只支持它能容忍偏移。</p></div>
+ <p class="foot"><span>本組另測最後 30 步，三顆留在盒中、保持開爪，兩指各張開至少 39 mm，且相對末步最大位移小於 2 mm。<a data-doc="entry-level/blockil/box54.csv">逐題讀值 ↗</a></span><a href="#transfer">看側倒扶正 →</a></p>
+</section>
+<section id="transfer" class="page" hidden>
+ <div class="eyebrow">ADVANCED　 /　 24 個新擺位 × 2 個倒向</div>
+ <h1 tabindex="-1">屋頂先倒下，哪一步最容易失敗？</h1>
+ <p class="lead">55 筆示範的同一份模型，原版 A 和改良版 G4 都通過相同的 <b>40/48</b>。選題後可逐步看 G4 的前視影像。</p>
+ <div class="case-split">
+  <article class="panel">
+   <h2>新擺位 · 48 題</h2>
+   <div class="legend"><span class="good">✓ 通過</span><span class="bad">× 未通過</span><span class="warn">◇ 通過，曾碰橋</span></div>
+   <div id="trans-grid"></div>
+   <p class="caption">同種子內，偶數題和下一題共用同一個起點，只有側倒方向不同，例如 56 和 57。</p>
+   <div class="divider"></div>
+   <h3>8 次失敗發生在哪裡？</h3>
+   <div id="fail-jump" class="jump"></div>
+  </article>
+  <article class="panel">
+   <div class="headline"><h2 id="new-title"></h2><span class="tag" id="new-outcome"></span></div>
+   <div class="case-nav"><button id="prev-case">← 上一題</button><button id="flip-case">換個倒向</button><button id="next-case">下一題 →</button></div>
+   <div class="frame" id="capture" role="img" aria-label="G4 前視相機存檔"></div>
+   <div class="steps" id="captures" role="group" aria-label="選擇前視存檔步數"></div>
+   <p class="caption" id="frame-note"></p>
+   <div class="explain" id="finding" aria-live="polite"></div>
+   <details class="method"><summary>起始位姿與配對命令</summary><p id="pose"></p></details>
+  </article>
+ </div>
+ <div class="callout"><b>6 次沒有起推</b><p>幾何控制器先嘗試扶正，符合條件才交給抓放策略。這 48 題沒有觸發指墊平移。43 題的兩版命令全程相同，沒有觀察到新擺位的成功率改善。</p></div>
+ <p class="foot"><span><a data-doc="advanced-level/house-side-transfer.md">事前設計與結果 ↗</a> · <a data-doc="showcase/media/strips/SOURCE.md">前視存檔 ↗</a> · <a data-doc="advanced-level/evidence/transfer55-diagnostics.csv">物理紀錄 ↗</a></span><a href="#versions">核對開發題 →</a></p>
+</section>
+<section id="versions" class="page" hidden>
+ <div class="eyebrow">ADVANCED　 /　 側倒開發題</div>
+ <h1 id="version-question" tabindex="-1">放妥 96 題，為什麼只有 90 題成功？</h1>
+ <p class="lead">先固定模型，再比較四個控制版本。切換判定條件，看看線速如何改變結果。每個版本各跑 96 題，與 48 題新擺位分開。</p>
+ <div class="filters">
+  <div><b>示範模型</b><div class="options" id="models"><button data-fit="55">55 筆</button><button data-fit="7">7 筆重建</button></div></div>
+  <div><b>判定方式</b><div class="options" id="rules"><button data-rule="stacked">原判定，含線速</button><button data-rule="placed">放妥並撤手</button></div></div>
+ </div>
+ <div class="dev-split">
+  <article class="panel">
+   <h2>選擇控制版本</h2>
+   <div id="bars" aria-label="四個控制版本"></div>
+   <div class="divider"></div>
+   <p id="rule-text"></p><p id="dev-story"></p>
+   <button class="link" id="speed-next">查看下一個線速超標案例 →</button>
+  </article>
+  <article class="panel">
+   <div class="headline"><h2 id="dev-title"></h2><span id="dev-total"></span></div>
+   <div class="legend"><span class="good">✓ 通過</span><span class="warn">◇ 僅線速未過</span><span class="bad">× 未放妥</span></div>
+   <div id="dev-grid"></div>
+   <p class="caption">每組 24 題。點選題號比較同一題的四個版本。切換至「放妥並撤手」時，僅線速未過者也算放妥。</p>
+  </article>
+ </div>
+ <article class="panel case-summary"><h2 id="case-heading" aria-live="polite"></h2><div id="comparison"></div><p id="dev-note"></p></article>
+ <p class="foot"><span>模型示範與擬合程式都有差異，不能把兩者分差只歸因於示範數量。<a id="dev-link">逐題稽核 ↗</a></span><a href="#overview">回到總覽 ↑</a></p>
+</section>
+</main>
+<footer class="wrap"><span>Physical AI　 /　 模擬實驗紀錄</span><span>此頁可離線操作，外部證據需組內讀取權限。 <a data-doc="project-resources.md">資料與權重 ↗</a></span></footer>
+<script type="application/json" id="evidence">%%DATA%%</script>
+<script>%%SCRIPT%%</script>
+</body>
+</html>

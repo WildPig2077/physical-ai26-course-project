@@ -4,6 +4,8 @@
 
 ## 本組專案
 
+[互動版操作與重建](showcase/README.md) · [試看兩段操作](showcase/media/SOURCE.md) · [選擇 48 題扶正影像](showcase/media/strips/SOURCE.md)
+
 | 要找的內容 | Entry Level · 三顆積木入盒 | Advanced Level · 自訂任務 |
 |---|---|---|
 | 快速了解 | [BlockIL 操作展示](../README.md#entry-level) · [54 回合互動表](../README.md#收納盒位置實驗) | [任務與進度](advanced-level/README.md) · [側倒案例](../README.md#側倒的屋頂) · [逐題相機圖](showcase/media/transfer/SOURCE.md) |
