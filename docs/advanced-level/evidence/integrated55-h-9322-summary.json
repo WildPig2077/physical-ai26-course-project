@@ -1,0 +1,250 @@
+{
+  "scope": "Paired development launches only. Prefix differences retained.",
+  "model_sha256": "db42e1aff668968ddee5a1b78780ea186867db9920cefd3dcc3ff388f6b1e1a1",
+  "seeds": [
+    9322
+  ],
+  "indices": [
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
+  "n": 24,
+  "trial_sha256": [
+    {
+      "seed": 9322,
+      "control": "047be7dc3474b378cc58eea59c146ee050bb0a81fa61bcc55363563559fc207f",
+      "candidate": "f2f5a39fc0ade2f9627bb7b35cfe5536138340c966b5a7913277ac3fc6fd234d"
+    }
+  ],
+  "control_code": {
+    "rollout.py": "1ced317e8ae3505de165cec3fa02a3ff5b5f67739b4e4216e6632536fb383bfc",
+    "grasp_dwell.py": "59edaec5af4f30baf3c01829ac6eb21a3731f5178cdcd6b9d9a9dcd22250cdf0",
+    "house_yaw_commands.py": "f192ab9a9631916ebd136a2ec2473fa436bb198cd9bb8e6ee493ef8ba806fabf",
+    "side_reposition.py": "0201a731f48be375399e71fc9bf8c4fc75ff2189a127ed2d609232f57437ce29"
+  },
+  "candidate_code": {
+    "rollout.py": "42beca4cd6bc2bd9ebdd94ed797cc26a6969a9f41847de53b8089b1761e25abf",
+    "grasp_dwell.py": "0610bdc1275fddc8af50fb27da3337763d5aac664c19d063a483ca7ba7e57dfb",
+    "house_yaw_commands.py": "08a4125af1238d3380b57d3c7b990af42bacf8c01a044a0e7480fcba363ebc73",
+    "early_lift.py": "bf72a8b224f64d4fba11567c85c292c752d3c404c16d10e3548d23ff3124f9d4",
+    "roof_observer.py": "e4c6b53e5d8c55bfdc611b599f5f2b39f685351d91c24f6e49d202dd706e6b11",
+    "ridge_reseat.py": "ca4107f30a29deb3aa17a66e1f6e6b3ed180107c88b67abd1d9e570352800410",
+    "ridge_track.py": "f7bc6b4b6597958e78a7e1c91c8d4d85fe6d209baae0818c216a6efda8d1bc6d",
+    "side_reposition.py": "6d02cb278875cb0ef501bceeab98b8dd6ba0cac45e0c88c18bbe93ef6e5cf331"
+  },
+  "placed": {
+    "control": 22,
+    "candidate": 23,
+    "gained": [
+      "9322-70"
+    ],
+    "lost": []
+  },
+  "stacked": {
+    "control": 22,
+    "candidate": 23,
+    "gained": [
+      "9322-70"
+    ],
+    "lost": []
+  },
+  "prefix_mismatches": {
+    "same_start": [
+      "9322-62",
+      "9322-63",
+      "9322-71",
+      "9322-74",
+      "9322-77",
+      "9322-78",
+      "9322-79"
+    ],
+    "same_prefix_command": [
+      "9322-58",
+      "9322-59",
+      "9322-60",
+      "9322-61",
+      "9322-62",
+      "9322-63",
+      "9322-71",
+      "9322-72",
+      "9322-73",
+      "9322-74",
+      "9322-75",
+      "9322-76",
+      "9322-77",
+      "9322-78",
+      "9322-79"
+    ],
+    "same_prefix_state": [
+      "9322-58",
+      "9322-59",
+      "9322-60",
+      "9322-61",
+      "9322-62",
+      "9322-63",
+      "9322-71",
+      "9322-72",
+      "9322-73",
+      "9322-74",
+      "9322-75",
+      "9322-76",
+      "9322-77",
+      "9322-78",
+      "9322-79"
+    ],
+    "same_front440": [
+      "9322-56",
+      "9322-57",
+      "9322-58",
+      "9322-59",
+      "9322-60",
+      "9322-61",
+      "9322-62",
+      "9322-63",
+      "9322-64",
+      "9322-65",
+      "9322-66",
+      "9322-67",
+      "9322-68",
+      "9322-69",
+      "9322-70",
+      "9322-71",
+      "9322-72",
+      "9322-73",
+      "9322-74",
+      "9322-75",
+      "9322-76",
+      "9322-77",
+      "9322-78",
+      "9322-79"
+    ]
+  },
+  "control": {
+    "gap_rejected": {
+      "observed": 24,
+      "cases": [
+        "9322-70"
+      ]
+    },
+    "gap_retry_executed": {
+      "observed": 24,
+      "cases": []
+    },
+    "extra_drop_applied_mm": {
+      "observed": 24,
+      "cases": []
+    },
+    "speed_only": {
+      "observed": 24,
+      "cases": []
+    },
+    "preclose_roof_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "before_sustained_roof_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "lift_bridge_ticks": {
+      "observed": 22,
+      "cases": [
+        "9322-76"
+      ]
+    },
+    "turn_bridge_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "finger_self_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "v4_hazard_ticks": {
+      "observed": 22,
+      "cases": []
+    }
+  },
+  "candidate": {
+    "gap_rejected": {
+      "observed": 24,
+      "cases": []
+    },
+    "gap_retry_executed": {
+      "observed": 24,
+      "cases": [
+        "9322-70"
+      ]
+    },
+    "extra_drop_applied_mm": {
+      "observed": 24,
+      "cases": []
+    },
+    "speed_only": {
+      "observed": 24,
+      "cases": []
+    },
+    "preclose_roof_ticks": {
+      "observed": 23,
+      "cases": []
+    },
+    "before_sustained_roof_ticks": {
+      "observed": 23,
+      "cases": []
+    },
+    "lift_bridge_ticks": {
+      "observed": 23,
+      "cases": [
+        "9322-76"
+      ]
+    },
+    "turn_bridge_ticks": {
+      "observed": 23,
+      "cases": []
+    },
+    "finger_self_ticks": {
+      "observed": 23,
+      "cases": []
+    },
+    "v4_hazard_ticks": {
+      "observed": 23,
+      "cases": []
+    },
+    "early_lift_applied": [],
+    "ridge_reseat_applied": [
+      "9322-58"
+    ],
+    "ridge_track_enabled": [],
+    "pixel_margin_selected": []
+  },
+  "candidate_requested_extra_drop_mm": 0.0,
+  "candidate_retry_ridge": true,
+  "candidate_push_flags": [
+    "early_lift",
+    "ridge_reseat",
+    "ridge_track"
+  ],
+  "candidate_pixel_margin": true
+}

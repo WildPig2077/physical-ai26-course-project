@@ -1,0 +1,264 @@
+{
+  "scope": "Paired development launches only. Prefix differences retained.",
+  "model_sha256": "db42e1aff668968ddee5a1b78780ea186867db9920cefd3dcc3ff388f6b1e1a1",
+  "seeds": [
+    9318
+  ],
+  "indices": [
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    71,
+    72,
+    73,
+    74,
+    75,
+    76,
+    77,
+    78,
+    79
+  ],
+  "n": 24,
+  "trial_sha256": [
+    {
+      "seed": 9318,
+      "control": "79ad2fff7430e846e05304fbba8840bf54968f17ddd17ac6a2aabeeca7e10cc3",
+      "candidate": "1a609a60af7c8414e7fdaa33cf873982da90da13d070f9b0e802e60b8bd2f5cb"
+    }
+  ],
+  "control_code": {
+    "rollout.py": "1ced317e8ae3505de165cec3fa02a3ff5b5f67739b4e4216e6632536fb383bfc",
+    "grasp_dwell.py": "59edaec5af4f30baf3c01829ac6eb21a3731f5178cdcd6b9d9a9dcd22250cdf0",
+    "house_yaw_commands.py": "f192ab9a9631916ebd136a2ec2473fa436bb198cd9bb8e6ee493ef8ba806fabf",
+    "side_reposition.py": "0201a731f48be375399e71fc9bf8c4fc75ff2189a127ed2d609232f57437ce29"
+  },
+  "candidate_code": {
+    "rollout.py": "42beca4cd6bc2bd9ebdd94ed797cc26a6969a9f41847de53b8089b1761e25abf",
+    "grasp_dwell.py": "0610bdc1275fddc8af50fb27da3337763d5aac664c19d063a483ca7ba7e57dfb",
+    "house_yaw_commands.py": "08a4125af1238d3380b57d3c7b990af42bacf8c01a044a0e7480fcba363ebc73",
+    "early_lift.py": "bf72a8b224f64d4fba11567c85c292c752d3c404c16d10e3548d23ff3124f9d4",
+    "roof_observer.py": "e4c6b53e5d8c55bfdc611b599f5f2b39f685351d91c24f6e49d202dd706e6b11",
+    "ridge_reseat.py": "ca4107f30a29deb3aa17a66e1f6e6b3ed180107c88b67abd1d9e570352800410",
+    "ridge_track.py": "f7bc6b4b6597958e78a7e1c91c8d4d85fe6d209baae0818c216a6efda8d1bc6d",
+    "side_reposition.py": "6d02cb278875cb0ef501bceeab98b8dd6ba0cac45e0c88c18bbe93ef6e5cf331"
+  },
+  "placed": {
+    "control": 22,
+    "candidate": 24,
+    "gained": [
+      "9318-56",
+      "9318-68"
+    ],
+    "lost": []
+  },
+  "stacked": {
+    "control": 22,
+    "candidate": 24,
+    "gained": [
+      "9318-56",
+      "9318-68"
+    ],
+    "lost": []
+  },
+  "prefix_mismatches": {
+    "same_start": [
+      "9318-58",
+      "9318-61",
+      "9318-68",
+      "9318-72",
+      "9318-74",
+      "9318-75",
+      "9318-76",
+      "9318-77",
+      "9318-78"
+    ],
+    "same_prefix_command": [
+      "9318-56",
+      "9318-57",
+      "9318-58",
+      "9318-59",
+      "9318-60",
+      "9318-61",
+      "9318-62",
+      "9318-64",
+      "9318-65",
+      "9318-66",
+      "9318-68",
+      "9318-69",
+      "9318-70",
+      "9318-72",
+      "9318-73",
+      "9318-74",
+      "9318-75",
+      "9318-76",
+      "9318-77",
+      "9318-78",
+      "9318-79"
+    ],
+    "same_prefix_state": [
+      "9318-56",
+      "9318-57",
+      "9318-58",
+      "9318-59",
+      "9318-60",
+      "9318-61",
+      "9318-62",
+      "9318-64",
+      "9318-65",
+      "9318-66",
+      "9318-68",
+      "9318-69",
+      "9318-70",
+      "9318-72",
+      "9318-73",
+      "9318-74",
+      "9318-75",
+      "9318-76",
+      "9318-77",
+      "9318-78",
+      "9318-79"
+    ],
+    "same_front440": [
+      "9318-56",
+      "9318-57",
+      "9318-58",
+      "9318-59",
+      "9318-60",
+      "9318-61",
+      "9318-62",
+      "9318-63",
+      "9318-64",
+      "9318-65",
+      "9318-66",
+      "9318-67",
+      "9318-68",
+      "9318-69",
+      "9318-70",
+      "9318-71",
+      "9318-72",
+      "9318-73",
+      "9318-74",
+      "9318-75",
+      "9318-76",
+      "9318-77",
+      "9318-78",
+      "9318-79"
+    ]
+  },
+  "control": {
+    "gap_rejected": {
+      "observed": 24,
+      "cases": []
+    },
+    "gap_retry_executed": {
+      "observed": 24,
+      "cases": []
+    },
+    "extra_drop_applied_mm": {
+      "observed": 24,
+      "cases": []
+    },
+    "speed_only": {
+      "observed": 24,
+      "cases": []
+    },
+    "preclose_roof_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "before_sustained_roof_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "lift_bridge_ticks": {
+      "observed": 22,
+      "cases": [
+        "9318-79"
+      ]
+    },
+    "turn_bridge_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "finger_self_ticks": {
+      "observed": 22,
+      "cases": []
+    },
+    "v4_hazard_ticks": {
+      "observed": 22,
+      "cases": []
+    }
+  },
+  "candidate": {
+    "gap_rejected": {
+      "observed": 24,
+      "cases": []
+    },
+    "gap_retry_executed": {
+      "observed": 24,
+      "cases": []
+    },
+    "extra_drop_applied_mm": {
+      "observed": 24,
+      "cases": []
+    },
+    "speed_only": {
+      "observed": 24,
+      "cases": []
+    },
+    "preclose_roof_ticks": {
+      "observed": 24,
+      "cases": []
+    },
+    "before_sustained_roof_ticks": {
+      "observed": 24,
+      "cases": []
+    },
+    "lift_bridge_ticks": {
+      "observed": 24,
+      "cases": [
+        "9318-79"
+      ]
+    },
+    "turn_bridge_ticks": {
+      "observed": 24,
+      "cases": []
+    },
+    "finger_self_ticks": {
+      "observed": 24,
+      "cases": []
+    },
+    "v4_hazard_ticks": {
+      "observed": 24,
+      "cases": []
+    },
+    "early_lift_applied": [],
+    "ridge_reseat_applied": [
+      "9318-56"
+    ],
+    "ridge_track_enabled": [
+      "9318-56"
+    ],
+    "pixel_margin_selected": []
+  },
+  "candidate_requested_extra_drop_mm": 0.0,
+  "candidate_retry_ridge": true,
+  "candidate_push_flags": [
+    "early_lift",
+    "ridge_reseat",
+    "ridge_track"
+  ],
+  "candidate_pixel_margin": true
+}
