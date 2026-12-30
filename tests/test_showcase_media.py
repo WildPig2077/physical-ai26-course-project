@@ -65,6 +65,35 @@ class ShowcaseMedia(unittest.TestCase):
                 self.assertEqual(r["stacked"], "1")
                 self.assertLess(int(r["last_contact_step"]), 662)
 
+    def test_directions_pair_the_same_start_and_show_the_measured_result(self):
+        page = (MEDIA.parent / "directions.md").read_text(encoding="utf-8")
+        cases = {r["case"]: r for r in rows(EVIDENCE / "transfer55-a-g4-9324-9325.csv")}
+        poses = {f"{r['pilot_seed']}-{r['index']}": r for r in rows(EVIDENCE / "side-transfer-inputs.csv")}
+        frames = json.loads((MEDIA / "strips/index.json").read_text(encoding="utf-8"))["cases"]
+        panels = re.findall(r"<details>(.*?)</details>", page, re.S)
+        self.assertEqual(len(panels), 24)
+        seen, scores = [], []
+        for panel in panels:
+            left, right = re.findall(r"\d{4}-\d{2}", panel.split("</summary>")[0])
+            self.assertEqual(poses[left]["red_roll_deg"], "-90")
+            self.assertEqual(poses[right]["red_roll_deg"], "90")
+            self.assertEqual(poses[right], dict(poses[left], index=poses[right]["index"], red_roll_deg="90"))
+            seen.extend((left, right))
+            results = [int(cases[key]["candidate_stacked"]) for key in (left, right)]
+            scores.append(tuple(results))
+            self.assertEqual(re.findall(r"· (通過|未過)", panel), ["通過" if ok else "未過" for ok in results])
+            self.assertEqual(re.findall(r"media/strips/([\d-]+)\.webp", panel), [left, left, right, right])
+            for key in (left, right):
+                entry = frames[key]
+                self.assertEqual(entry["capture_steps"][5], 440)
+                self.assertEqual(entry["end_step"], int(cases[key]["candidate_steps"]))
+                self.assertIn(f"{key} 前視，{len(entry['steps'])} 格", panel)
+                self.assertEqual(digest(MEDIA / f"strips/{key}.webp"), entry["sha256"])
+            self.assertEqual(re.findall(r"第 ([\d,]+) 步結束", panel),
+                             [f"{frames[k]['end_step']:,}" for k in (left, right)])
+        self.assertCountEqual(seen, cases.keys())
+        self.assertCountEqual(scores, [(1, 1)] * 17 + [(0, 1)] * 5 + [(1, 0), (0, 0)])
+
     def test_readme_box_grid_uses_the_measured_drift(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         grid = readme.split("### 收納盒位置實驗", 1)[1].split("<details>", 1)[0]

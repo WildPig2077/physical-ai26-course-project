@@ -1,6 +1,6 @@
 # Physical AI｜換個位置，機械手臂還能放對嗎？
 
-**[下載互動版 · HTML](https://github.com/WildPig2077/physical-ai26-course-project/releases/download/showcase-20261230/explore.html)**　·　[英文報告 · 15 頁](docs/report/report.pdf)　·　[模型與資料](docs/project-resources.md)　·　[重現方法](#重現與協作)　·　[交接](HANDOFF.md)
+**[線上比較 24 組倒向](docs/showcase/directions.md)**　·　[下載互動版 · HTML](https://github.com/WildPig2077/physical-ai26-course-project/releases/download/showcase-20261230/explore.html)　·　[英文報告 · 15 頁](docs/report/report.pdf)　·　[模型與資料](docs/project-resources.md)　·　[重現方法](#重現與協作)　·　[交接](HANDOFF.md)
 
 我們在 Isaac Sim 5.1.0 讓 Franka Panda 做兩件事。先學會把三顆積木收進盒子，再試著把紅色屋頂放上綠橋。**把物件和目的地分開移動，才看得出手臂在跟著什麼走。**
 
@@ -11,7 +11,9 @@
 
 [實測影像來源與靜態圖](docs/showcase/media/SOURCE.md)　左為獨立展示回合，3 倍速。右為保留集第 0 回合，1.4 倍速。表內為模擬時間，兩個任務的判分不同。
 
-**自己試試看**　點動畫跳到實驗，或直接[切換查看 54 次移盒結果](#收納盒位置實驗)、[檢查扶正失敗的 8 題](#側倒的屋頂)。[離線版](docs/showcase/README.md)可暫停影片、換倒向、切換判分規則。下載後用瀏覽器開啟 `explore.html`（6.7 MB）。如果沒有開始下載，請到[版本頁](https://github.com/WildPig2077/physical-ai26-course-project/releases/tag/showcase-20261230)的 **Assets** 點選同名檔案。
+**直接在 GitHub 看**　點動畫跳到實驗，或選擇[移盒的 54 組末幀](#收納盒位置實驗)、[同一起點換倒向](docs/showcase/directions.md)、[扶正失敗的 8 題](#側倒的屋頂)。
+
+**要暫停影片或切換判定**　下載後用瀏覽器開啟 `explore.html`（6.7 MB）。[離線版使用說明](docs/showcase/README.md) · [版本附件](https://github.com/WildPig2077/physical-ai26-course-project/releases/tag/showcase-20261230)
 
 ## 把條件換掉，結果怎麼變？
 
@@ -62,6 +64,23 @@
 | [新擺位](docs/advanced-level/house-side-transfer.md)，沿用含線速的判定 | 40/48 | **40/48** | 0 題 |
 
 **為什麼 96 次都放妥，還是只算 90 次成功？** 有 6 次屋頂已經受到支撐，但末段速度超過門檻。我們保留這些失敗。新測試則先固定 24 個擺位，每個都測兩個倒向。A 和 G4 在同樣的 8 題失敗，其中 6 題連推動都沒開始。
+
+<details>
+<summary><b>只換一個倒向，結果會不同嗎？</b>　點開看同一個起點的兩次操作</summary>
+
+固定紅頂與綠橋的平面位置和朝向，改用紅頂的另一個三角端面著地。**比較第二排最右一格**，兩次都在第 440 步重新觀察。左邊仍然側倒，右邊已直立，手臂才接著抓放。
+
+<table>
+<tr><th width="50%">9324-68 · −90° · 推後仍側倒</th><th width="50%">9324-69 · +90° · 扶正並完成堆疊</th></tr>
+<tr>
+<td valign="top"><a href="docs/showcase/media/strips/9324-68.webp"><img src="docs/showcase/media/strips/9324-68.webp" alt="9324-68，六張前視影像"></a></td>
+<td valign="top"><a href="docs/showcase/media/strips/9324-69.webp"><img src="docs/showcase/media/strips/9324-69.webp" alt="9324-69，八張前視影像"></a></td>
+</tr>
+</table>
+
+G4 在 24 組起點中，[6 組只有一個倒向成功](docs/showcase/directions.md#只有一邊通過)、[1 組都沒能起推](docs/showcase/directions.md#兩邊都沒能起推)、[17 組兩邊都成功](docs/showcase/directions.md#兩邊都通過)。圖中取樣時間不等，右欄最後一格早於終局，成功依[物理紀錄](docs/advanced-level/evidence/transfer55-a-g4-9324-9325.csv)判定。
+
+</details>
 
 <details>
 <summary><b>看 8 題失敗與 2 題接觸</b>　點題號看起步影像，點右欄看動作後的畫面</summary>
