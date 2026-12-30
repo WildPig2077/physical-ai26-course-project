@@ -2,13 +2,15 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
-**12/30 12:07（臺灣）｜開發題改善，新擺位未見提升。** [事前固定的 48 題](docs/advanced-level/house-side-transfer.md)中，A 和 G4 的放妥與原判定同為 40/48，8 題失敗完全重合。6 題未開始推，1 題推後仍側倒，1 題有承重卻偏移超標。另有 2 題通過但曾有手指碰橋。四批都在同一台 L40S 完成，已核對備份並釋放該機。[55 筆的開發題](docs/advanced-level/house-grasp-review.md#整合版實測)共 384 回合，A、B、G2、G4 各 96 題，放妥 90、92、95、96 題，含線速的原判定通過 86、87、90、90 題。
+**12/30 12:23（臺灣）｜開發題改善，新擺位未見提升。** [事前固定的 48 題](docs/advanced-level/house-side-transfer.md)中，A 和 G4 的放妥與原判定同為 40/48，8 題失敗完全重合。6 題未開始推，1 題推後仍側倒，1 題有承重卻偏移超標。另有 2 題通過但曾有手指碰橋。四批都在同一台 L40S 完成，已核對備份並釋放該機。[55 筆的開發題](docs/advanced-level/house-grasp-review.md#整合版實測)共 384 回合，A、B、G2、G4 各 96 題，放妥 90、92、95、96 題，含線速的原判定通過 86、87、90、90 題。
 
-**怎麼判讀。** [直立保留集](docs/advanced-level/house-heldout-v4.md) 30/30。G4 在 9322 的 58 平移指墊 6.436 mm 後成功。其餘三筆相對 G2 的原判定變動都未觸發此修正。[七筆示範模型](docs/advanced-level/house-seven-recheck.md)完成首兩批 192 回合，後兩批進行中。歷史 89/96 使用較早的控制版本，不與新批相加。
+**怎麼判讀。** [直立保留集](docs/advanced-level/house-heldout-v4.md) 30/30。G4 在 9322 的 58 平移指墊 6.436 mm 後成功。其餘三筆相對 G2 的原判定變動都未觸發此修正。[七筆示範模型](docs/advanced-level/house-seven-recheck.md)四版各 96 題。放妥 92、92、95、96 題，原判定通過 85、82、88、88 題。兩份模型各 384 回合，均從逐題表重算一致。歷史 89/96 使用較早的控制版本，不與新批相加。
+
+**雲端核對。** 最後兩台 L40S 的 8 份封存檔與 384 回合軌跡已逐份核對 SHA-256。三台臨時機的全時段用量依序為 3.310、1.310、1.300 Credits，合計 5.920，均已釋放。保留的常駐機另計。
 
 ## 接續工作
 
-- 待七筆模型另兩批跑完再驗收兩模型的結果與英文報告。G2 的 [Windows 和雲端](docs/advanced-level/evidence/g2-platform-pairs.csv)回歸都是 90/96，6 題成敗不同。新題、兩份權重、不同平台各自報告分母。
+- 已完成兩份模型的四批對照和獨立新題。G2 的 [Windows 和雲端](docs/advanced-level/evidence/g2-platform-pairs.csv)回歸都是 90/96，6 題成敗不同。新題、兩份權重、不同平台各自報告分母。
 - 統一英文報告使用[組內私有資源](docs/project-resources.md)。依課程 §6.4，公開可讀連結是要求之一。本組保留私有，由組員處理助教存取、署名與貢獻百分比。另依校方公告確認影片與繳交平台。
 - 要重算歷史 21 題偏航補格，請使用 [#78](https://github.com/WildPig2077/physical-ai26-course-project/commit/e3c20af80bba54a9c29dbac65a594bc957a1864b) 的評測來源（`d3a3b2c1ed74`）。供直立保留集使用的後續 `--cases` 版本雜湊不同。
 

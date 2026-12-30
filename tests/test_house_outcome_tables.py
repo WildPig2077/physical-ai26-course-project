@@ -1,6 +1,8 @@
 """Rebuild the side-start charts and cross-check transfer diagnostics from the repository."""
 from collections import Counter
 import csv
+import hashlib
+import json
 from xml.etree import ElementTree
 
 from scripts.analysis.plot_house_outcomes import EVIDENCE, outcomes, read_table, render
@@ -58,3 +60,28 @@ def test_a_repeated_or_incomplete_transfer_table_is_rejected(tmp_path):
             assert "cases" in str(exc) or "duplicate" in str(exc)
         else:
             raise AssertionError("A changed list of cases was accepted")
+
+
+def test_published_7_demo_chart():
+    assert len(check_chart(7)) == 16
+
+
+def test_seven_demo_retry_audit_matches_its_evidence():
+    audit = json.loads((EVIDENCE / "seven-case70-audit.json").read_text(encoding="utf-8"))
+    cases = EVIDENCE / "advanced7-cases.csv"
+    assert audit["cases_file"] == cases.name
+    assert audit["cases_sha256"] == hashlib.sha256(cases.read_bytes()).hexdigest()
+    data = read_table(cases)
+    b = [r for r in data if r["arm"] == "B"]
+    assert len(b) == audit["B"]["requested_episodes"] == 96
+    assert sum(int(r["executed"]) for r in b) == audit["B"]["executed_followups"]
+    assert not audit["B"]["extra_drop_applied_cases"]
+    matched = {r["arm"]: r for r in data if r["case"] == audit["case"]}
+    assert matched.keys() == audit["arms"].keys() == {"A", "B", "G2", "G4"}
+    for arm, item in audit["arms"].items():
+        row = matched[arm]
+        assert audit["model_sha256"] == row["model_sha256"]
+        assert item["trace_sha256"] == row["trace_sha256"]
+        assert item["termination"] == row["termination"]
+        assert item["steps"] == int(row["steps"])
+        assert item["stacked"] == bool(int(row["stacked"]))
