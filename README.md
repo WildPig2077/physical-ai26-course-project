@@ -4,7 +4,7 @@
 
 
 > **[專案交接](HANDOFF.md)**　Advanced 側倒扶正的 96 題開發實測中，有 **89 題**撤手後持續承重，**85 題**也通過原線速判定。<br>
-> **[12/30 進度 · PR #80](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)**　原 55 筆模型重跑[三批相同的側倒開發題](docs/advanced-level/house-grasp-review.md)，#78、#79、G2 各有 66、68、71 題持續承重，原判定各為 64/72、65/72、68/72。[第 58 題的相機與接觸曲線](docs/advanced-level/house-grasp-review.md#第-58-題的定向對照)顯示，指墊平移後能翻正。這次單題測試不加入分母。[七筆模型](docs/advanced-level/house-local-rebuild.md)另計。<br>
+> **[12/30 進度 · PR #80](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)**　原 55 筆模型重跑[四批側倒開發題](docs/advanced-level/house-grasp-review.md)，#78 → #79 持續承重 90/96 → 92/96，含線速的原判定 86/96 → 87/96。[第 58 題的相機與接觸曲線](docs/advanced-level/house-grasp-review.md#第-58-題的定向對照)顯示指墊平移能翻正。[另列 48 題新擺位](docs/advanced-level/house-side-transfer.md)，與開發題分開計分。<br>
 > [下一步與待確認事項](HANDOFF.md#接續工作) · [逐階段紀錄](HANDOFF.md#實驗紀錄) · [免模擬驗算](HANDOFF.md#從哪裡開始重現) · [全部更新](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md)
 
 | 階段與研究問題 | 從這裡開始 |

@@ -2,6 +2,8 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
+**12/30 11:23（臺灣）｜#78、#79 四批已齊。** 原 55 筆模型[96 對完整回讀](docs/advanced-level/house-grasp-review.md)共驗 3,822 張排程影像，承重 90/96 → 92/96，含線速的原判定 86/96 → 87/96。9322 額外重測分開保留。G4 在 9318 為 24/24，其餘待驗。另以 [`84fb202` 預先固定的 48 題](docs/advanced-level/house-side-transfer.md)在同一台 L40S 上開跑，目前不列分數。
+
 **12/30 11:18（臺灣）｜新擺位試驗已事先固定。** 開發題仍在回歸，另外先存[48 題輸入及評測規則](docs/advanced-level/house-side-transfer.md)，在相同 L40S 上用原 55 筆權重比較 #78 與 G4。使用種子 9324、9325，每版各 24 個家族、每組兩個倒向。這份計畫不含結果。
 
 **12/30 11:11（臺灣）｜側倒第 58 題與整批回歸。** [#78、#79、G2 同三批雲端實測](docs/advanced-level/house-grasp-review.md)的原判定分別為 64/72、65/72、68/72，承重 66/72、68/72、71/72。Windows 9318 另有 23/24 通過，77 超過線速門檻。已附[第 58 題的相機影像、曲線與三版補丁](docs/advanced-level/house-grasp-review.md#第-58-題的定向對照)。其餘種子、G4 與七筆模型待整批核對。所有交付資源保持私有，課程 §6.4 的公開可讀條件未滿足，組員自行處理助教授權。

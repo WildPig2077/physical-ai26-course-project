@@ -22,3 +22,18 @@ python -B -m scripts.diagnostics.house_righting.rollout \
 ```
 
 只有 G4 追加 `--ridge-extra-drop-mm 0 --retry-ridge --pixel-margin --early-lift --ridge-reseat --ridge-track`。兩邊的原始輸出須各自按執行時的程式版本驗證，再做配對。
+
+## 回讀
+
+先依 [`84fb202` 的輸入清單](https://github.com/WildPig2077/physical-ai26-course-project/commit/84fb20285e4594f1d6858edc16a4fedcebb18477)確認這兩批使用的種子與題序。下列工具從原物理軌跡重新計算，需 A 及 G4 兩份已套用種子補丁的可信來源目錄。變數 `$RAW` 下的 `xa24` 與 `xa25` 放 A 兩批原始輸出，`xt24` 與 `xt25` 放 G4 兩批。輸出檔必須為新檔。
+
+```bash
+python -B -m scripts.analysis.house_grasp_pairs --transfer-check \
+  --control-code ../advanced-transfer-a --candidate-code ../advanced-transfer-t \
+  --model-dir "$MODEL" --pilot-seed 9324 9325 \
+  --control "$RAW/xa24" "$RAW/xa25" --candidate "$RAW/xt24" "$RAW/xt25" \
+  --retry-ridge --pixel-margin --tracked-push \
+  --out "$RAW/transfer55-a-g4-9324-9325.csv"
+```
+
+[配對工具](../../scripts/analysis/house_grasp_pairs.py)核對兩套來源、權重、預存輸入檔、家族、題號、步數、命令、排程影像與接觸。選用 `--transfer-check` 時不允許混用開發種子、缺題或重排。原始錄製保留在組內。

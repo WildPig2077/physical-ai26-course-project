@@ -223,3 +223,124 @@ def test_cli_writes_no_input_paths_and_refuses_overwrite(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "argv", sys.argv+["--model-sha256", ""])
     with pytest.raises(ValueError, match="pin"):
         pairs.main()
+
+
+def test_transfer_registration_is_two_new_12_family_dual_roll_batches():
+    import csv
+
+    assert pairs.SEEDS == (9318, 9321, 9322, 9323)
+    assert pairs.TRANSFER_SEEDS == (9324, 9325)
+    families = pairs.transfer_inputs()
+    old = {case[0]["family_seed"] for seed in range(9317,9324)
+           for case in rollout.reset.cases(seed, side_sweep=True)}
+    assert len(families) == 48 and len(set(families.values())) == 24
+    assert not old.intersection(families.values())
+    with pairs.TRANSFER_INPUTS.open(encoding="utf-8") as f:
+        records = list(csv.DictReader(f))
+    for j, seed in enumerate(pairs.TRANSFER_SEEDS):
+        specs = list(rollout.reset.cases(seed, side_sweep=True))
+        for offset, i in enumerate(pairs.IDS):
+            fm, _, r, g, roll = specs[i]
+            assert roll == (-90,90)[offset % 2]
+            expected = [seed, i, fm["family_seed"], *fm["red_center_xy_m"], *fm["green_center_xy_m"], r, g, roll]
+            np.testing.assert_allclose(list(map(float,records[j*24+offset].values())), expected, atol=1e-9, rtol=0)
+
+
+@pytest.mark.parametrize("seeds,transfer,ids", [
+    ([9324],False,pairs.IDS), ([9325],False,pairs.IDS), ([9318,9324],True,pairs.IDS),
+    ([9323],True,pairs.IDS), ([9325,9324],True,pairs.IDS), ([9324,9324],True,pairs.IDS),
+    ([9324],True,pairs.IDS[::-1]), ([9325],True,pairs.IDS[:-1]),
+])
+def test_seed_and_order_rejected_before_loading_transfer_trajectories(seeds,transfer,ids):
+    with pytest.raises(ValueError,match="seeds|indices"):
+        pairs.compare([],[],seeds,ids,transfer_check=transfer)
+
+
+def transfer_run(seed, candidate):
+    result = run(seed, candidate=candidate, ids=pairs.IDS)
+    result["common"].update({"model.npz":pairs.TRANSFER_MODEL, "side_reposition.py":str(candidate)})
+    if candidate:
+        result["common"].update(dict.fromkeys(pairs.TRACK_SOURCES, "G4"))
+    families = pairs.transfer_inputs()
+    for row in result["rows"]:
+        row["family_seed"] = families[seed,row["index"]]
+        row["stacked"] = row["placed"] = int(row["index"] in (58, 60 if candidate else 61))
+        row.update(table_ticks=int(candidate and row["index"]==60),
+                   steps=1178 if row["stacked"] else 1200,
+                   front0="front", front236="second", full_action=str(candidate),
+                   saved_rgb={"step0000-front":"rgb"})
+        if candidate:
+            row.update(dict.fromkeys(pairs.TRACK_ACTIONS,0), pixel_margin_selected=0,
+                       early_lift_reason="pad_slide" if row["index"]==60 else "normal")
+    return result
+
+
+def transfer_cli(tmp_path):
+    return ["pairs","--control-code","a","--candidate-code","t",
+            "--control","xa24","xa25","--candidate","xt24","xt25","--model-dir","model-v4",
+            "--out",str(tmp_path/"transfer.csv"),"--pilot-seed","9324","9325",
+            "--transfer-check","--retry-ridge","--pixel-margin","--tracked-push"]
+
+
+@pytest.mark.parametrize("bad", [
+    "omit transfer", "omit retry", "omit pixel", "omit tracked", "mix", "partial", "7-demo",
+    "extra drop", "control retry", "control drop",
+])
+def test_transfer_cli_fails_closed_before_audit(tmp_path,monkeypatch,bad):
+    argv = transfer_cli(tmp_path)
+    if bad.startswith("omit"):
+        argv.remove(next(k for k in argv if k.startswith("--"+bad.split()[-1])))
+    elif bad == "mix":
+        argv[argv.index("9324")] = "9323"
+    else:
+        argv += {"partial":["--indices","56"], "7-demo":["--model-sha256","f"*64],
+                 "extra drop":["--ridge-extra-drop-mm","4"], "control retry":["--control-retry-ridge"],
+                 "control drop":["--control-drop-mm","2"]}[bad]
+    monkeypatch.setattr(sys,"argv",argv)
+    monkeypatch.setattr(pairs,"audited",lambda *a,**kw: pytest.fail("unexpected audit"))
+    with pytest.raises(ValueError):
+        pairs.main()
+    assert not (tmp_path/"transfer.csv").exists()
+
+
+@pytest.mark.parametrize("bad", ["", "family", "controller", "weight", "registration"])
+def test_transfer_pin_identity_and_independent_reporting(tmp_path,monkeypatch,bad):
+    def build(candidate):
+        return pairs.transfer_build(transfer_run(9324,candidate))
+    monkeypatch.setattr(pairs,"TRANSFER_BUILDS",{"A":build(False), "G4":build(True)})
+
+    def replay(code, roots, seeds, model, pin, drop, retry, pixel_margin=False, tracked=False, transfer_check=False):
+        assert transfer_check and drop == 0 and pin is None
+        assert retry == pixel_margin == tracked == (str(code)=="t")
+        runs = [transfer_run(s,tracked) for s in seeds]
+        for item in runs:
+            if bad=="family":
+                item["rows"][0]["family_seed"] += 1
+            if bad=="controller" and tracked:
+                item["common"]["ridge_track.py"] = "G2"
+            if bad=="weight":
+                item["common"]["model.npz"] = "different"
+        return runs
+
+    if bad=="registration":
+        path = tmp_path/"changed.csv"
+        path.write_bytes(pairs.TRANSFER_INPUTS.read_bytes()+b"\n")
+        monkeypatch.setattr(pairs,"TRANSFER_INPUTS",path)
+    monkeypatch.setattr(pairs,"audited",replay)
+    monkeypatch.setattr(sys,"argv",transfer_cli(tmp_path))
+    if bad:
+        with pytest.raises(ValueError,match="transfer"):
+            pairs.main()
+        return
+    pairs.main()
+    report = json.loads((tmp_path/"transfer-summary.json").read_text())
+    assert report["transfer_check"] is True and "Independent" in report["scope"]
+    assert report["n"]==48 and report["seeds"]==[9324,9325]
+    assert report["model_sha256"]==pairs.TRANSFER_MODEL
+    assert report["input_sha256"]==pairs.TRANSFER_INPUT_SHA
+    assert report["candidate_code"]["ridge_track.py"]=="G4"
+    assert report["candidate"]["table_cases"] == report["candidate"]["pad_slide_cases"] == ["9324-60","9325-60"]
+    assert report["candidate"]["strict_timing"] == dict(n=4,median_steps=1178,median_s=1178/60)
+    assert report["control"]["strict_timing"]["n"] == 4
+    assert report["stacked"]["both"] == ["9324-58","9325-58"] and len(report["stacked"]["neither"]) == 42
+    assert len(report["execution_mismatches"]["same_full_action"]) == 48

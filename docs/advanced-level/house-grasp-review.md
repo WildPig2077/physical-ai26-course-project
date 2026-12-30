@@ -1,6 +1,6 @@
 # 紅頂小房子｜抓取改進的獨立複測
 
-[交接](../../HANDOFF.md) · [七筆示範的重建](house-local-rebuild.md) · [固定高度試驗](house-grasp-candidate.md) · [原 96 題](house-side-recovery.md)
+[交接](../../HANDOFF.md) · [七筆示範的重建](house-local-rebuild.md) · [固定高度試驗](house-grasp-candidate.md) · [歷史 96 題](house-side-recovery.md) · [預先指定的新 48 題](house-side-transfer.md)
 
 **擴大搜尋後，第 62 題能成屋。第 70 題繼續檢查下一個抓點，不額外降爪就能成屋且沒有碰桌。**
 兩題失敗的原因和對策不同。課程 §2.2、§6.4 要求自訂任務與改進評估。下列種子、解法和驗收標準由本組設定。
@@ -8,7 +8,7 @@
 ## 先辨認兩個模型
 
 - 組員的七筆 v4（`8437a65b151e`）已完成固定朝向的直立開發題 20/20。側倒 9322 第 68–71 題兩個判定均由 3/4 提高到 4/4，9323 第 60–63 題在交接時只有對照。其後從 #82 取得[權重與七筆示範](../project-resources.md)，已逐檔核對訓練使用的來源與權重雜湊。
-- 本次用原來的 **55 筆 v4**（`db42e1aff668`）做獨立驗證。凍結 [#78 對照](https://github.com/WildPig2077/physical-ai26-course-project/commit/e3c20af80bba54a9c29dbac65a594bc957a1864b) 和 [#79 固定高度](https://github.com/WildPig2077/physical-ai26-course-project/commit/2ef8787c18355e16c3f1954cdd7a1741c84edda0)。模型保持相同，兩版皆用雙相機 30 Hz、物理 60 Hz、上限 1,200 步和同一份成功判定。每批從新程序開始並按題號順序執行。
+- 本頁前兩節用原來的 **55 筆 v4**（`db42e1aff668`）做獨立驗證。凍結 [#78 對照](https://github.com/WildPig2077/physical-ai26-course-project/commit/e3c20af80bba54a9c29dbac65a594bc957a1864b) 和 [#79 固定高度](https://github.com/WildPig2077/physical-ai26-course-project/commit/2ef8787c18355e16c3f1954cdd7a1741c84edda0)。模型保持相同，兩版皆用雙相機 30 Hz、物理 60 Hz、上限 1,200 步和同一份成功判定。每批從新程序開始並按題號順序執行。
 
 ## GlowsAI 的完整批次
 
@@ -17,9 +17,14 @@ Isaac Sim 5.1.0，原 55 筆 v4。兩版在同一種子使用同一台機器，�
 | 開發種子 | #78 持續承重 → #79 | #78 原判定 → #79 | 新增／退步 | 證據 |
 |---|---|---|---|---|
 | 9318 · L40S | 22/24 → 22/24 | 22/24 → 22/24 | 56、68 兩版均未交接 | [24 對](evidence/cloud55-9318.csv) · [來源與差異](evidence/cloud55-9318-summary.json) |
+| 9321 · RTX 4090 | 24/24 → 24/24 | 22/24 → 22/24 | 69、74 均差紅頂線速，兩版本皆未碰桌 | [24 對](evidence/cloud55-9321.csv) · [來源與差異](evidence/cloud55-9321-summary.json) |
 | 9322 · RTX 4090 | 22/24 → 23/24 | 22/24 → 23/24 | 新增 70，沒有退步。58 兩版皆無法交接 | [24 對](evidence/cloud55-9322.csv) · [來源與差異](evidence/cloud55-9322-summary.json) |
 | 9323 · L40S | 22/24 → 23/24 | 20/24 → 20/24 | 新增 62。69 仍承重，線速超限。77 兩版皆無法交接 | [24 對](evidence/cloud55-9323.csv) · [來源與差異](evidence/cloud55-9323-summary.json) |
-| 三批小計 | **66/72 → 68/72** | **64/72 → 65/72** | 新增 2 題承重，無承重退步。原判定新增 2 題、退步 1 題 | 兩版共核對 2,850 張排程影像 |
+| 四批合計 | **90/96 → 92/96** | **86/96 → 87/96** | 新增 2 題承重，無承重退步。原判定新增 2 題、退步 1 題 | 兩版共核對 3,822 張排程影像 |
+
+**能歸因到改動嗎？** 96 對中，起步狀態相同 83 對，前 440 步命令和物理量同時相同 65 對，第 440 步前視 RGB 逐像素相同 0 對。新增的兩題承重可回查具體抓點，無法將全批差異都歸因於單一參數。9321 的第 69、74 題最後 30 步紅頂線速最高 17.195、16.495 mm/s，兩版相同。
+
+**額外一次重測。** 最初指定 9321 的 #79 工作誤用了 9322，依 `trial.json` 與原 9322 比較，[兩次 24 題](evidence/repeat55-b-9322.csv)均有 23 題通過原判定，58 未翻正、70 碰桌 1 步。兩次起步狀態 24/24 相同，完整軌跡雜湊 22/24 相同，69 和 77 有差別。[重測摘要](evidence/repeat55-b-9322-summary.json)不計入四批。表中 9321 為重新啟動且已核對種子的完整新批。
 
 9323 的第 62 題前 440 步命令與物理量相同，#79 沿屋脊移到 −18 mm，無需額外降爪。第 69 題起步狀態相同，但在重新抓取前命令與量測已分歧。末 30 步紅頂峰速由 9.965 增至 18.466 mm/s，超過[本組原判定的 15 mm/s](../../packages/simulator/src/simulator/tasks/house_assembly/success.py)。這一題不能直接歸因於抓取演算法。第 60、61 題兩版都只差線速。全批 17 對起始狀態相同，10 對前 440 步命令與物理量相同，第 440 步前視影像完全相同的有 0 對。
 
@@ -38,6 +43,7 @@ Isaac Sim 5.1.0，原 55 筆 v4。兩版在同一種子使用同一台機器，�
 | G2 · L40S | 9318 | 24/24 | 24/24 | 恢復 56 及 68 | [對照](evidence/integrated55-h-9318.csv) · [摘要](evidence/integrated55-h-9318-summary.json) |
 | G2 · RTX 4090 | 9322 | 23/24 | 23/24 | 70 未量得碰桌，58 未翻正 | [對照](evidence/integrated55-h-9322.csv) · [摘要](evidence/integrated55-h-9322-summary.json) |
 | G2 · L40S | 9323 | 24/24 | 21/24 | 60、61、69 只差線速。相對 #78 補回 62、77 | [對照](evidence/integrated55-h-9323.csv) · [摘要](evidence/integrated55-h-9323-summary.json) |
+| G4 · L40S | 9318 | 24/24 | 24/24 | 新增 56 及 68，這批沒有觸發指墊平移 | [對照](evidence/integrated55-t-9318.csv) · [摘要](evidence/integrated55-t-9318-summary.json) |
 | G2 · Windows | 9318 | 24/24 | 23/24 | 77 逾時，最後 30 步紅頂最高 17.518 mm/s | [稽核](evidence/diag-win-full18.json) |
 | G2 · Windows | 9322 | 24/24 | 24/24 | 58 在此批無需重新對準。不可代替雲端同題 | [稽核](evidence/diag-fullwh22.json) |
 
