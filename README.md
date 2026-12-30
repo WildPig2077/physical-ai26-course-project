@@ -5,7 +5,7 @@
 > **[Advanced 固定方向保留集](docs/advanced-level/house-heldout-v4.md)**　凍結 55 筆示範的模型，改變綠橋與紅頂的初始 XY，30 題全數通過，中位完成時間 12.30 秒。[逐題數據](docs/advanced-level/evidence/heldout-v4-episodes.csv) · [中斷批次差異](docs/advanced-level/evidence/heldout-v4-overlap.json)
 
 > **[專案交接](HANDOFF.md)**　[歷史修正版](docs/advanced-level/house-side-recovery.md)的 96 題側倒開發實測中，有 **89 題**撤手後持續承重，**85 題**也通過原線速判定。<br>
-> **[12/30 實測 · PR #80](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)**　原 55 筆模型重跑[四批側倒開發題](docs/advanced-level/house-grasp-review.md)，A → B → G2 → G4 持續承重 **90 → 92 → 95 → 96／96**，含線速的原判定 **86 → 87 → 90 → 90／96**。[第 58 題的相機與接觸曲線](docs/advanced-level/house-grasp-review.md#第-58-題的定向對照)顯示指墊平移能翻正。[48 題新擺位](docs/advanced-level/house-side-transfer.md)與開發題分開計分。<br>
+> **[12/30 實測 · PR #80](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)**　原 55 筆模型重跑[四批側倒開發題](docs/advanced-level/house-grasp-review.md)，A → B → G2 → G4 持續承重 **90 → 92 → 95 → 96／96**，含線速的原判定 **86 → 87 → 90 → 90／96**。[第 58 題的相機與接觸曲線](docs/advanced-level/house-grasp-review.md#第-58-題的定向對照)顯示指墊平移能翻正。[48 題新擺位](docs/advanced-level/house-side-transfer.md)的 A、G4 同為 **40/48**，失敗的 8 題相同。<br>
 > [七筆示範重建](docs/advanced-level/house-local-rebuild.md) · [七筆模型的側倒複測](docs/advanced-level/house-seven-recheck.md) · [組內資料與權重](docs/project-resources.md) · [下一步與待確認事項](HANDOFF.md#接續工作) · [逐階段紀錄](HANDOFF.md#實驗紀錄) · [免模擬驗算](HANDOFF.md#從哪裡開始重現) · [全部更新](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md)
 
 | 階段與研究問題 | 從這裡開始 |
@@ -158,7 +158,7 @@ BlockIL 直接求解回歸係數。圖中每一點代表一個正則化強度，
 
 [BlockIL 訓練與推論](scripts/blockil/README.md) · [Entry 報告（去識別版）](docs/entry-level/report.pdf) · [組內 Hugging Face 報告（需權限）](https://huggingface.co/physical-ai26-course-project/physical-ai26-course-project/blob/main/docs/entry-level/report.pdf)
 
-自製資料集及權重尚待組織空間開放寫入。
+[組內示範與三份權重](docs/project-resources.md)已存入私有 Hugging Face，下載後逐檔核對。程式、資料與報告需有讀取權限。
 
 <details>
 <summary><b>小組工作索引與工程驗證</b></summary>
