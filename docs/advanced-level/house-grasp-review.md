@@ -39,6 +39,7 @@ Isaac Sim 5.1.0，原 55 筆 v4。兩版在同一種子使用同一台機器，�
 | 版本與機器 | 種子 | 持續承重 | 原判定 | 仍需注意 | 逐題證據 |
 |---|---|---:|---:|---|---|
 | G1 · L40S | 9318 | 原始 24/24，整批未通過稽核 | 不計分 | 68 第 412 步左指對橋 4.476 mm，低於 5 mm，共 4 步不合格 | [逐題診斷](evidence/diag-vg18.json) |
+| G1 · RTX 4090 | 9321 | 24/24 | 23/24 | 69 只差紅頂線速，74 通過 | [對照](evidence/integrated55-g-9321.csv) · [摘要](evidence/integrated55-g-9321-summary.json) |
 | G1 · RTX 4090 | 9322 | 23/24 | 23/24 | 58 未翻正 | [對照](evidence/integrated55-g-9322.csv) · [摘要](evidence/integrated55-g-9322-summary.json) |
 | G1 · L40S | 9323 | 24/24 | 20/24 | 60、61、69、71 只差線速 | [對照](evidence/integrated55-g-9323.csv) · [摘要](evidence/integrated55-g-9323-summary.json) |
 | G2 · L40S | 9318 | 24/24 | 24/24 | 恢復 56 及 68 | [對照](evidence/integrated55-h-9318.csv) · [摘要](evidence/integrated55-h-9318-summary.json) |

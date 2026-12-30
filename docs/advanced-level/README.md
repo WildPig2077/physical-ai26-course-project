@@ -6,7 +6,7 @@
 
 **固定方向的獨立保留集。** [30 題全部通過](house-heldout-v4.md)，完成時間中位數 12.30 秒。兩軸都達覆蓋要求的 11 題及至少一軸未達的 19 題均完成。先前的中斷批次完成 18 題，其中 1 題逾時，未與本批加總。
 
-**側倒起步。** 在[相同的 96 題開發情境](house-grasp-review.md#整合版實測)，原 55 筆 v4 加上 G4 控制後 96 題都能放妥、90 題也通過原判定。開發題、[七筆模型複測](house-seven-recheck.md)和[新抽取的 48 題](house-side-transfer.md)分開報告。
+**側倒起步。** 在[相同的 96 題開發情境](house-grasp-review.md#整合版實測)，原 55 筆 v4 加上 G4 控制後 96 題都能放妥、90 題也通過原判定。開發題、[七筆模型複測](house-seven-recheck.md)和[新抽取的 48 題](house-side-transfer.md)分開報告。新題的 A 與 G4 均為 40/48，[兩版失敗位置相同](evidence/side-results-55.svg)。
 
 [示範與權重](../project-resources.md) · [12/30 抓點與降爪對照](house-grasp-review.md) · [二次觀測與指尖間隙](house-pixel-margin.md) · [滑移時重新對準與追蹤](house-ridge-tracking.md)
 

@@ -2,13 +2,13 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
-**12/30 11:54（臺灣）｜55 筆模型完成四版 384 回合。** [同題測試](docs/advanced-level/house-grasp-review.md#整合版實測)的 A、B、G2、G4 各 96 題，放妥並撤手 90、92、95、96 題，含速度的原判定通過 86、87、90、90 題。[G2 跨平台回讀](docs/advanced-level/evidence/g2-platform-pairs.csv)的 Windows 和雲端各 90 題通過，6 題成敗不同。#78 已合併，#80 已同步並改以 main 為合併目標，包含 #79 的可選試驗，額外降爪預設關閉。
+**12/30 12:07（臺灣）｜開發題改善，新擺位未見提升。** [事前固定的 48 題](docs/advanced-level/house-side-transfer.md)中，A 和 G4 的放妥與原判定同為 40/48，8 題失敗完全重合。6 題未開始推，1 題推後仍側倒，1 題有承重卻偏移超標。另有 2 題通過但曾有手指碰橋。四批都在同一台 L40S 完成，已核對備份並釋放該機。[55 筆的開發題](docs/advanced-level/house-grasp-review.md#整合版實測)共 384 回合，A、B、G2、G4 各 96 題，放妥 90、92、95、96 題，含線速的原判定通過 86、87、90、90 題。
 
 **怎麼判讀。** [直立保留集](docs/advanced-level/house-heldout-v4.md) 30/30。G4 在 9322 的 58 平移指墊 6.436 mm 後成功。其餘三筆相對 G2 的原判定變動都未觸發此修正。[七筆示範模型](docs/advanced-level/house-seven-recheck.md)完成首兩批 192 回合，後兩批進行中。歷史 89/96 使用較早的控制版本，不與新批相加。
 
 ## 接續工作
 
-- 檢查[已鎖定的 48 題新擺位](docs/advanced-level/house-side-transfer.md)與[四版本開發實測](docs/advanced-level/house-grasp-review.md)。新題、兩個權重、不同平台的重複測量各有自己的分母。
+- 待七筆模型另兩批跑完再驗收兩模型的結果與英文報告。G2 的 [Windows 和雲端](docs/advanced-level/evidence/g2-platform-pairs.csv)回歸都是 90/96，6 題成敗不同。新題、兩份權重、不同平台各自報告分母。
 - 統一英文報告使用[組內私有資源](docs/project-resources.md)。依課程 §6.4，公開可讀連結是要求之一。本組保留私有，由組員處理助教存取、署名與貢獻百分比。另依校方公告確認影片與繳交平台。
 - 要重算歷史 21 題偏航補格，請使用 [#78](https://github.com/WildPig2077/physical-ai26-course-project/commit/e3c20af80bba54a9c29dbac65a594bc957a1864b) 的評測來源（`d3a3b2c1ed74`）。供直立保留集使用的後續 `--cases` 版本雜湊不同。
 
