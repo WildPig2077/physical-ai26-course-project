@@ -1,8 +1,10 @@
 # 互動實驗與逐題回查
 
-**[下載互動版 HTML](https://github.com/WildPig2077/physical-ai26-course-project/raw/refs/heads/main/docs/showcase/explore.html)**　·　[在 GitHub 查看檔案](explore.html)　·　[英文報告](../report/report.pdf)　·　[專案首頁](../../README.md)
+**[下載互動版 HTML](https://github.com/WildPig2077/physical-ai26-course-project/releases/download/showcase-20261230/explore.html)**　·　[在 GitHub 查看檔案](explore.html)　·　[英文報告](../report/report.pdf)　·　[專案首頁](../../README.md)
 
-下載後用瀏覽器開啟 `explore.html`。如果 GitHub 顯示檔案過大，請按 **Download raw file**。頁面約 6.7 MB，影片、照片與逐題資料都在同一份檔案裡。只有點開證據或報告連結才需要網路與組內存取權限。校方若限制執行本機 HTML，可直接使用[首頁的展開區與逐格照片](../../README.md#收納盒位置實驗)。
+登入有組內讀取權的 GitHub 帳號後，按上方「下載互動版 HTML」，用 Chrome 或 Edge 開啟下載的 `explore.html`。如果沒有開始下載，請到[版本頁](https://github.com/WildPig2077/physical-ai26-course-project/releases/tag/showcase-20261230)的 **Assets** 點選 `explore.html`。
+
+頁面約 6.7 MB，影片、照片與逐題資料都在同一份檔案裡。只有點開證據或報告連結才需要網路與組內存取權限。校方若限制執行本機 HTML，可直接使用[首頁的展開區與逐格照片](../../README.md#收納盒位置實驗)。
 
 ## 三分鐘看懂兩個任務
 
