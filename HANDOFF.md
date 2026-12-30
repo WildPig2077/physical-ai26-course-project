@@ -2,6 +2,8 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
+**12/30 14:32（臺灣）｜[英文報告影片](https://github.com/WildPig2077/physical-ai26-course-project/releases/download/showcase-20261230/video-gpt-realtime-2.1-captioned.mp4)**　兩階段合併為 2 分 47 秒的 1080p60 影片，採用 GPT-Realtime-2.1 合成英文旁白及 46 段內嵌字幕。Release 附件 SHA-256 前綴 `df457e49fb78` 已與本機成片核對。影片沿用實驗代號，對照結果見[首頁](README.md)。下載需有私有庫讀取權，交件前請確認教師與助教能存取。
+
 **12/30 14:00（臺灣）｜[閱卷與重現](REPRODUCE.md) · [英文報告](docs/report/report.pdf)**　[Entry 新八題](docs/entry-level/paired-audit/README.md)的粗網格涵蓋從 5/8 增至 8/8，兩版都 8/8、第 1,522 步入盒，與公開 50 題分開。[Advanced 各 44 筆重訓](docs/advanced-level/house-coverage-refit.md)補足一個相對位置格，五個未參與兩次擬合的案例未顯示穩定改善。[原 30 題末段速度](docs/advanced-level/house-heldout-v4.md#同一個末段視窗的速度門檻敏感度)另算嚴格小於 10 mm/s 時為 23/30 個視窗，原判定未改。私有庫新增[資料卡與教師參考檔](docs/project-resources.md)，三處閱卷權限須個別確認。
 
 **本機驗證。** 教師原始 29 組抓取命令重建均與紀錄逐位元一致，另重錄最小批次 2/2，3,230 列動作及九維關節觀測一致，兩台相機各 3,230 幀逐幀比較均有細微差異。54 回合移盒使用舊軌跡重算，未在新入口重跑。英文報告 15 頁與 HF 副本已下載核對，17 項報告及 24 項模型、實測與展示測試通過。
