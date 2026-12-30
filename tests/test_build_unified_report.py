@@ -45,6 +45,7 @@ class TestReport(unittest.TestCase):
             "docs/report/assets/*",
             "docs/report/resources.json",
             "docs/entry-level/blockil/*.csv",
+            "docs/entry-level/paired-audit/paired.csv",
             "docs/advanced-level/splits/heldout_cases.json",
             f"{EVIDENCE}/*.json",
             f"{EVIDENCE}/*.csv",
@@ -115,6 +116,26 @@ class TestReport(unittest.TestCase):
         actual = {a.get_object()["/A"]["/URI"] for a in pdf.pages[-1]["/Annots"]}
         self.assertEqual(actual, set(rep.links(rep.REPORT / "resources.json").values()))
         self.assertEqual(len(actual), 9)
+
+    def test_fresh_pairs_and_controlled_refits(self):
+        self.build("--public", "--final")
+        pdf = PdfReader(self.out)
+        self.assertIn("546281", pdf.pages[7].extract_text())
+        self.assertIn("23/30", pdf.pages[9].extract_text())
+        self.assertIn("0.974/0.606", pdf.pages[8].extract_text())
+        self.assertIn("0.989/0.615", pdf.pages[8].extract_text())
+        for rel, before, after, msg in [
+            ("docs/entry-level/paired-audit/paired.csv", "546281", "546282", "eight new paired starts"),
+            ("docs/advanced-level/evidence/coverage-refit.csv", "omitted5", "rebuild7", "paired refit results"),
+        ]:
+            p = self.root / rel
+            original = p.read_bytes()
+            try:
+                self.out.unlink(missing_ok=True)
+                p.write_bytes(original.replace(before.encode(), after.encode(), 1))
+                self.assertIn(msg, self.build("--public", "--final", ok=False).stderr)
+            finally:
+                p.write_bytes(original)
 
     def test_no_overwrite(self):
         self.out.write_bytes(b"original")

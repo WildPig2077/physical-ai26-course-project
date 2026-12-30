@@ -22,6 +22,8 @@
 | 13　局部檢查 | 單步碰桌、卡住後的翻轉、三題指定複測 | [9322-70、9322-58](../advanced-level/evidence/advanced55-cases.csv)、[9322-56 至 58](../advanced-level/evidence/diag-pt22.json) |
 | 14　個別失敗 | Windows 撤手不足、直立中斷批次逾時 | 9318-68、直立保留集第 13 題 |
 
+[第 8 頁新增八個配對擺位](../entry-level/paired-audit/README.md) · [第 10 頁線速敏感度](../advanced-level/house-heldout-v4.md#同一個末段視窗的速度門檻敏感度) · [第 9 頁配對重訓與逐筆誤差](../advanced-level/house-coverage-refit.md) · [獨立重現步驟](../../REPRODUCE.md)
+
 ## 重建與檢查
 
 在倉庫根目錄使用 Python 3.10 以上和已安裝的 ReportLab、Pillow、pypdf。可在獨立虛擬環境執行以下指令。只有安裝缺少的套件需要連線。生成 PDF 和測試均可離線使用 CPU，無需 Isaac Sim 或存取權杖。

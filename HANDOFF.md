@@ -2,6 +2,10 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
+**12/30 14:00（臺灣）｜[閱卷與重現](REPRODUCE.md) · [英文報告](docs/report/report.pdf)**　[Entry 新八題](docs/entry-level/paired-audit/README.md)的粗網格涵蓋從 5/8 增至 8/8，兩版都 8/8、第 1,522 步入盒，與公開 50 題分開。[Advanced 各 44 筆重訓](docs/advanced-level/house-coverage-refit.md)補足一個相對位置格，五個未參與兩次擬合的案例未顯示穩定改善。[原 30 題末段速度](docs/advanced-level/house-heldout-v4.md#同一個末段視窗的速度門檻敏感度)另算嚴格小於 10 mm/s 時為 23/30 個視窗，原判定未改。私有庫新增[資料卡與教師參考檔](docs/project-resources.md)，三處閱卷權限須個別確認。
+
+**大型產物處理。** 已關閉 [#82](https://github.com/WildPig2077/physical-ai26-course-project/pull/82)，未合併其 `outputs/`、忽略規則或本機日誌。採用的七筆重建示範共七個檔案和模型均與 [HF 指定版本](docs/project-resources.md)核對。原分支、歷史與當時的 RGB Release 仍保留，這次未刪除或改寫他人的封存。課程 §7.2 要求避免把資料或權重提交到 Git，後續請從 HF 取得資料及模型。
+
 **12/30 13:46（臺灣）｜[英文報告](docs/report/report.pdf)以控制方式與示範數區分實驗**　[名稱對照](docs/report/README.md#報告名稱與實驗紀錄對照)保留查回原始版本與案例的方法。移橋 55 mm 用平滑軌跡，直立保留集用提高 5 mm 的抓取。側倒新擺位的兩個控制器仍各為 40/48，這批沒有觸發指墊平移。報告測試 16 項通過，15 頁、9 個私有連結和逐題資料不變。本次只改報告呈現，沒有新模擬。校內版仍需填入分工比例並確認閱卷權限。
 
 **12/30 13:21（臺灣）｜[直接展開 24 組對照](docs/showcase/directions.md)**　這台電腦的 Chrome 攔截了 GitHub 的版本附件網域。首頁新增不需下載的 9324-68 與 69 例子，完整對照可並排查看 G4 全部 48 題。依[初始條件](docs/advanced-level/evidence/side-transfer-inputs.csv)配對，17 組皆過、6 組只過一邊、1 組皆未過。這是 40/48 的另一種拆法，每題只做一次。已有專案副本者可直接開啟 `docs/showcase/explore.html`。後續改動需保持圖片、題號、物理終局與相機取樣步數分開核對。

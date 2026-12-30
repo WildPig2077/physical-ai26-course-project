@@ -137,6 +137,8 @@
 
 對照兩組 2,000 步 **ACT**（鍵盤 10 筆、教師 10 筆），在 `seed 42` 兩題共同開發擺位均逾時（0/2），同條件下 **BlockIL v1** 完成 2/2；擴充至 24 筆示範後，兩筆保留示範的七軸離線 MAE 由 `0.108°` 降至 `0.040°`，但配對 12 題兩版皆 12/12，最終公開評測固定採用 `BlockIL v1`。
 
+[另外 8 組新擺位的配對實測](docs/entry-level/paired-audit/README.md)中，10 筆到 24 筆的粗網格涵蓋從 5/8 提升到 8/8。兩版都完成 8/8，每題均為 25.37 秒。這批測試沒有顯示成功率或時間改善，也不併入上方 50 題。
+
 ![ACT 兩組訓練的每批損失與 100 次更新移動平均](docs/entry-level/blockil/act-loss.png)
 ![三種積木的訓練誤差與交叉驗證選參](docs/entry-level/blockil/v1-loss.png)
 
@@ -160,7 +162,7 @@
 |:---:|:---:|:---:|
 | ![綠橋絕對位置熱圖](docs/report/assets/green.png) | ![紅屋頂絕對位置熱圖](docs/report/assets/red.png) | ![紅相對綠位移熱圖](docs/report/assets/relative.png) |
 
-上圖為第一輪 55 筆右側示範（`house_assembly_iter1`，42,625 幀）的雙軸驗證結果：所有示範的紅屋頂皆位於綠橋 `+X` 右側，四個左側相對位置格全為 0。我們另從這 55 筆構造兩組各 44 筆的受控子集，在兩張單物件絕對位置熱圖完全相同的前提下，`RelativePoseAxis` 成功辨識出隱藏的相對位置缺口（3/8 → 4/8 格達標），證明新軸能提供單物件網格看不到的覆蓋診斷。[55 筆覆蓋驗證報告](docs/advanced-level/house-coverage.md) · [本組位置規格](docs/advanced-level/specs/object_pose.ttl) · [相對位置規格](docs/advanced-level/specs/relative_pose.ttl)
+上圖為第一輪 55 筆右側示範（`house_assembly_iter1`，42,625 幀）的雙軸驗證結果：所有示範的紅屋頂皆位於綠橋 `+X` 右側，四個左側相對位置格全為 0。我們另從這 55 筆構造兩組各 44 筆的受控子集，在兩張單物件絕對位置熱圖完全相同的前提下，`RelativePoseAxis` 成功辨識出隱藏的相對位置缺口（3/8 → 4/8 格達標），顯示單物件網格看不到這個缺口。[兩組重新訓練](docs/advanced-level/house-coverage-refit.md)後，五個未參與兩組擬合的起點上，閉爪與放手平均位置誤差分別由 0.974、0.606 mm 變為 0.989、0.615 mm。這批離線樣本沒有顯示穩定的預測改善。[55 筆覆蓋驗證報告](docs/advanced-level/house-coverage.md) · [本組位置規格](docs/advanced-level/specs/object_pose.ttl) · [相對位置規格](docs/advanced-level/specs/relative_pose.ttl)
 
 ### 直立保留集 30/30 與綠橋追蹤實測
 
@@ -294,6 +296,7 @@
 
 ## 重現與協作
 
+- **[從下載資料到重算結果](REPRODUCE.md)** · [示範覆蓋與模型誤差的配對重訓](docs/advanced-level/house-coverage-refit.md)
 - **報告與資料**：[兩階段英文報告 15 頁 PDF](docs/report/report.pdf) · [報告數據重算說明](docs/report/README.md) · [模型與示範取得方式](docs/project-resources.md) · [Advanced 重現清單](docs/advanced-level/reproducibility-checklist.md) · [專案交接紀錄](HANDOFF.md)
 - **程式入口**：[Entry BlockIL 訓練與推論](scripts/blockil/README.md) · [Advanced 任務與實驗文件總覽](docs/advanced-level/README.md) · [HF 整合報告（需權限）](https://huggingface.co/physical-ai26-course-project/physical-ai26-course-project/blob/main/docs/report/report.pdf)
 
