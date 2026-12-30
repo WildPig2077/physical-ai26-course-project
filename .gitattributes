@@ -12,3 +12,15 @@ scripts/advanced/*.py text eol=lf
 scripts/diagnostics/house_*.py text eol=lf
 scripts/diagnostics/replay_house_assembly.py text eol=lf
 packages/simulator/src/simulator/tasks/house_assembly/*.py text eol=lf
+
+# Reproduce the professor-facing showcase on Windows and Linux.
+docs/showcase/*.html text eol=lf -diff linguist-generated=true
+docs/showcase/media/*.csv text eol=lf
+docs/showcase/media/transfer/*.csv text eol=lf
+docs/showcase/media/strips/*.json text eol=lf
+
+docs/showcase/media/*.json text eol=lf
+scripts/showcase/*.py text eol=lf
+scripts/showcase/*.html text eol=lf
+scripts/showcase/*.js text eol=lf
+scripts/showcase/*.css text eol=lf
