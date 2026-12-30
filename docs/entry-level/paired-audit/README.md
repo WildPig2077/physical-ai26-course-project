@@ -28,4 +28,3 @@ python docs/entry-level/paired-audit/audit.py outputs/new-ten outputs/new-twenty
 ```
 
 本次使用 Windows、RTX 5070 Ti Laptop、Direct3D 12、Isaac Sim 5.1.0、Isaac Lab `4df6560e187f` 與本組程式 `8c77a153a351` 為基礎。兩批啟動器之間將模型載入抽成函式（指紋前綴 `f8232496d20e`、`744972feccd2`），實際執行的 `local_rollout.py` 逐位元相同（SHA-256 前綴 `5e5aa9d6b52a`），策略、計步、模型介面及評估器雜湊也相同。啟動器接入自訂 NPZ 推論與被動計步，沒有修改公開成功條件。模型 SHA-256 必須與[核對程式](audit.py)所列指紋吻合。若重訓平台的浮點運算產生不同權重，應另做模型等價性驗證，再把結果獨立標示。
-

@@ -20,8 +20,8 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def instrument(source, *, zero_xy=False):
-    """Change only the policy binding and add passive timing hooks in a copy."""
+def bind_policy(source, *, zero_xy=False):
+    """Bind the RGB policy without touching task or termination logic."""
     start = "    policy = LeRobotSyncPolicy("
     end = "    rate_limiter = RateLimiter("
     if source.count(start) != 1 or source.count(end) != 1:
@@ -35,8 +35,15 @@ def instrument(source, *, zero_xy=False):
         + f"    policy = VisualAdapter(args_cli.policy_checkpoint_path, camera_infos, args_cli.device{option})\n\n"
         + source[b:]
     )
+    if source.count("POLICY_TYPES = [") != 1:
+        raise ValueError("Review the supported policy list")
+    return source.replace("POLICY_TYPES = [", 'POLICY_TYPES = ["local-visual-il",')
+
+
+def instrument(source, *, zero_xy=False):
+    """Change only the policy binding and add passive timing hooks in a copy."""
+    source = bind_policy(source, zero_xy=zero_xy)
     hooks = [
-        ("POLICY_TYPES = [", 'POLICY_TYPES = ["local-visual-il",'),
         ("        policy.reset()\n        controller.reset()",
          "        from observe import Observer\n        observer=Observer(episodes_done,batch)\n"),
         ("                obs_dict, _, reset_terminated, reset_time_outs, _ = env.step(actions)",
@@ -47,7 +54,7 @@ def instrument(source, *, zero_xy=False):
     for anchor, addition in hooks:
         if source.count(anchor) != 1:
             raise ValueError(f"Expected exactly one course hook at {anchor!r}")
-        source = source.replace(anchor, addition if anchor.startswith("POLICY") else addition + anchor)
+        source = source.replace(anchor, addition + anchor)
     return source
 
 
