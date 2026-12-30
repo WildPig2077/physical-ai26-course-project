@@ -1,0 +1,7 @@
+@echo off
+pushd "\\wsl.localhost\Ubuntu\home\wildpig2077\desktop\final-project\physical-ai26-course-project"
+if errorlevel 1 exit /b 1
+"C:\physical-ai26-runtime\.venv-sim\Scripts\python.exe" -u outputs\advanced\local-rebuild\native_geometry.py
+set "geometry_exit=%errorlevel%"
+popd
+exit /b %geometry_exit%

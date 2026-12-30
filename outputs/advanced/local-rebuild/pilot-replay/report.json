@@ -1,0 +1,312 @@
+{
+  "dataset": "house_assembly_pilot02_20261230",
+  "dataset_hashes": {
+    "data/chunk-000/file-000.parquet": "e913a0762890494a46fcbe86a5cfef59373e64efc491331a6fc31b5c0d726b9c",
+    "meta/info.json": "1c7ef80ddac8f2f4e555ce09bc9836abd6b891d679ed98f8a7e9dd2e7aa3a904",
+    "meta/tasks.parquet": "f2341bdb9779196570dec707d36402e43a2f79f19bad23c2a42df3cc15213b6c"
+  },
+  "start_mode": "common",
+  "task": "HCIS-HouseAssembly-SingleArm-v0",
+  "sources": {
+    "replay_house_assembly.py": "3e9a95485e49b51b88f682c996194880a36240cdf5b4f07c38fd3f534214d96d",
+    "house_replay_data.py": "265e9161e7d1b15e65941aa53375a86a8521c51ce71e72e2665bedf6f10656e6",
+    "house_recording_order.py": "b4e6620d52b4ec8e9c246ef223c9dfdd2e8c88c9524a18ef8bbd931c1a96f7d9",
+    "startup.py": "75c977ef9e059ad1d7f75449444895027689cb6dfbc4e65c8f683da53f811244",
+    "success.py": "db5d0e2a6fbc13efa8271bcd9f2fb16ab19b0e8dd4fe2b8de10a821744e7e14d",
+    "house_assembly_env_cfg.py": "ed853e58768d62d549d15523aefeebaae26ae4612cb2523227ea660833e5974c",
+    "house_assembly.py": "7e970fe1b169aa5a96d1e4a135749a47262a9a123d4d64e05f5ddf3f31710854"
+  },
+  "assets": {
+    "green_block": "447d11636898424911f081eab36ae7f12844ebc5ca6679cf2e6983a7adfc2c2e",
+    "red_block": "ea0755103ca4d3c6f6f714ce3ffaa07fe6a0033836149f73d93abf8755cc0592"
+  },
+  "simulator_root": "\\\\wsl.localhost\\Ubuntu\\home\\wildpig2077\\desktop\\final-project\\physical-ai26-course-project\\packages\\simulator\\src\\simulator\\__init__.py",
+  "isaaclab_root": "C:\\physical-ai26-runtime\\dependencies\\IsaacLab\\source\\isaaclab\\isaaclab\\__init__.py",
+  "device": "NVIDIA GeForce RTX 5070 Ti",
+  "torch_version": "2.7.0+cu128",
+  "solver": 1,
+  "physics_dt_s": 0.016666666666666666,
+  "step_dt_s": 0.016666666666666666,
+  "warmup_steps": 5,
+  "settle_steps": 30,
+  "seed": 101,
+  "num_envs": 1,
+  "cameras": true,
+  "filters": {
+    "walls": [
+      "/World/envs/env_0/Scene/Temp/Assembly523/New47/Geom3D__190/Geom3D__190",
+      "/World/envs/env_0/Scene/Temp/Assembly523/New46/Geom3D__189/Geom3D__189",
+      "/World/envs/env_0/Scene/Temp/Assembly523/New_048/Geom3D_/Geom3D_"
+    ],
+    "table": [
+      "/World/envs/env_0/Scene/table/Meshes/table_0000"
+    ]
+  },
+  "configured_j2_rad": -0.5934119456780721,
+  "origins": [
+    [
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "recorded_window_uses_only_file_actions": true,
+  "planned_ids": [
+    0
+  ],
+  "estimated_teacher_prefix": false,
+  "initial_q_override": false,
+  "n_missing_slots": 0,
+  "episodes": [
+    {
+      "episode_index": 0,
+      "num_frames": 775,
+      "action_sha256": "914b95eacbc11acab89f5ac26a0f86e1392e84156671371ab0f608db2461d74b",
+      "valid": true,
+      "first_sustained_step": 737,
+      "first_sustained_s": 12.283333333333333,
+      "final_sustained_ok": true,
+      "final_stable_steps": 68,
+      "max_stable_steps": 68,
+      "first_bilateral_step": 222,
+      "first_lift_30mm_step": 275,
+      "peak_lift_mm": 176.83058977127075,
+      "bilateral_steps": 420,
+      "warmup_wall_peak_N": 0.0,
+      "action_wall_steps": 0,
+      "peak_wall_N": 0.0,
+      "first_wall_step": null,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9809932708740234,
+      "terminal_table_load_N": 1.9620121717453003,
+      "max_start_error_rad": 0.0,
+      "recorded_j3_rad": 0.0,
+      "observed_j3_rad": 0.0,
+      "initial_max_speed_rad_s": 0.0,
+      "first_five_max_error_rad": 0.0,
+      "q_mae_rad": 5.125374173076125e-06,
+      "max_q_error_rad": 0.0001640617847442627,
+      "end_measurements": {
+        "span_offset_m": 0.0010509074199944735,
+        "thick_offset_m": 0.0022945364471524954,
+        "up_offset_m": 0.036947861313819885,
+        "planar_error_m": 0.0025237479712814093,
+        "support_gap_m": -7.137656211853027e-06,
+        "lowest_gap_m": -2.442009099468123e-05,
+        "green_tilt_deg": 0.0,
+        "red_tilt_deg": 0.03426402062177658,
+        "yaw_align_deg": 0.16312941908836365,
+        "green_speed_m_s": 0.0003460642765276134,
+        "red_speed_m_s": 0.008602103218436241,
+        "finger_open_sum_m": 0.07999928295612335,
+        "tcp_clearance_m": 0.14284354448318481,
+        "measurement_valid": 1.0
+      },
+      "green_block_error_mm": {
+        "start": 0.0005364418029785156,
+        "median": 0.0005654593114741147,
+        "max": 0.006204110570251942,
+        "end": 0.00264905602671206
+      },
+      "red_block_error_mm": {
+        "start": 5.9604644775390625e-05,
+        "median": 0.13728967308998108,
+        "max": 0.21319667994976044,
+        "end": 0.13665466010570526
+      },
+      "start": {
+        "joint_pos": [
+          0.0,
+          -0.593411922454834,
+          0.0,
+          -2.356194496154785,
+          0.0,
+          1.5707963705062866,
+          0.7853981852531433,
+          0.03999999910593033,
+          0.03999999910593033
+        ],
+        "joint_vel": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lighting": [
+          4784.94970703125,
+          5689.72900390625
+        ],
+        "light_color_rgb": [
+          0.75,
+          0.75,
+          0.75
+        ],
+        "instruction": "pick up the triangle and stack it on top of the bridge.",
+        "object_position": {
+          "green_block": [
+            3.3202342987060547,
+            0.7931313514709473,
+            0.3998297154903412
+          ],
+          "red_block": [
+            3.403179168701172,
+            0.8953374028205872,
+            0.3646728992462158
+          ]
+        },
+        "object_quat_wxyz": {
+          "green_block": [
+            0.6979241967201233,
+            -0.11361821740865707,
+            0.697913408279419,
+            -0.11361991614103317
+          ],
+          "red_block": [
+            0.2705949544906616,
+            -0.2705983817577362,
+            0.6532864570617676,
+            0.6532776355743408
+          ]
+        },
+        "object_lin_vel": {
+          "green_block": [
+            -0.00010022063361248001,
+            1.3406178368313704e-05,
+            -0.0001687998155830428
+          ],
+          "red_block": [
+            5.4414293117588386e-05,
+            -0.0001847761741373688,
+            -0.00016163551481440663
+          ]
+        },
+        "object_ang_vel": {
+          "green_block": [
+            -0.002499505179002881,
+            -0.004405788145959377,
+            0.0008772661094553769
+          ],
+          "red_block": [
+            0.0010067954426631331,
+            0.0016796652926132083,
+            0.0008746793027967215
+          ]
+        },
+        "seed": 101,
+        "reset": {
+          "joint_pos": [
+            0.0,
+            -0.593411922454834,
+            0.0,
+            -2.356194496154785,
+            0.0,
+            1.5707963705062866,
+            0.7853981852531433,
+            0.03999999910593033,
+            0.03999999910593033
+          ],
+          "joint_vel": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "lighting": [
+            4784.94970703125,
+            5689.72900390625
+          ],
+          "light_color_rgb": [
+            0.75,
+            0.75,
+            0.75
+          ],
+          "instruction": "pick up the triangle and stack it on top of the bridge.",
+          "object_position": {
+            "green_block": [
+              3.320234775543213,
+              0.7931310534477234,
+              0.4050000011920929
+            ],
+            "red_block": [
+              3.403179168701172,
+              0.8953374624252319,
+              0.375
+            ]
+          },
+          "object_quat_wxyz": {
+            "green_block": [
+              0.6979190111160278,
+              -0.1136149987578392,
+              0.6979190111160278,
+              -0.1136149987578392
+            ],
+            "red_block": [
+              0.27059799432754517,
+              -0.27059799432754517,
+              0.6532809734344482,
+              0.6532809734344482
+            ]
+          },
+          "object_lin_vel": {
+            "green_block": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "red_block": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "object_ang_vel": {
+            "green_block": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "red_block": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "warmup_steps": 5,
+        "warmup_action": [
+          0.0,
+          -0.593411922454834,
+          0.0,
+          -2.356194496154785,
+          0.0,
+          1.5707963705062866,
+          0.7853981852531433,
+          1.0
+        ]
+      },
+      "slot": 0,
+      "trace_file": "ep000.npz",
+      "trace_sha256": "113ba4059bbe156e0825467883671d20e3f2cde4f958a1c56678b5efb29d72a5",
+      "round_index": 0,
+      "seed": 101
+    }
+  ],
+  "complete": true,
+  "replayed_episodes": 1,
+  "valid_episodes": 1,
+  "ever_passed": 1,
+  "passed_episodes": 1,
+  "physical_passes": 1,
+  "elapsed_s": 29.46014149999246
+}

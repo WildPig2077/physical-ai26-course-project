@@ -1,0 +1,61 @@
+SOURCE_ROOT \\wsl.localhost\Ubuntu\home\wildpig2077\desktop\final-project\physical-ai26-course-project
+PYTHON C:\physical-ai26-runtime\.venv-sim\Scripts\python.exe
+'\\wsl.localhost\Ubuntu\home\wildpig2077\desktop\final-project\physical-ai26-course-project' 
+¬O¥Ø«e¥Î¨Ó±Ò°Ê CMD.EXE ªº¥Ø¿ý¸ô®|¡C¤£¤ä´© UNC ¸ô®|¡C
+¹w³]¥Ø¿ý¬O Windows ¥Ø¿ý¡C
+[INFO][AppLauncher]: Using device: cuda:0
+[INFO][AppLauncher]: Loading experience file: C:\physical-ai26-runtime\dependencies\IsaacLab\apps\isaaclab.python.headless.rendering.kit
+[INFO]: Parsing configuration from: simulator.tasks.house_assembly.house_assembly_env_cfg:HouseAssemblyEnvCfg
+
+[36m===================================================================================================================[0m
+[36m[1m[INFO][IsaacLab]: Logging to file: C:\Users\ax577\AppData\Local\Temp\isaaclab\logs\isaaclab_2026-12-30_00-00-29.log[0m
+[36m===================================================================================================================[0m
+
+[33m00:00:29 [simulation_context.py] WARNING: The `enable_external_forces_every_iteration` parameter in the PhysxCfg is set to False. If you are experiencing noisy velocities, consider enabling this flag. You may need to slightly increase the number of velocity iterations (setting it to 1 or 2 rather than 0), together with this flag, to improve the accuracy of velocity updates.[0m
+Loading user config located at: 'c:/physical-ai26-runtime/.venv-sim/lib/site-packages/isaacsim/kit/data/Kit/Isaac-Sim/5.1/user.config.json'
+[Info] [carb] Logging to file: c:/physical-ai26-runtime/.venv-sim/lib/site-packages/isaacsim/kit/logs/Kit/Isaac-Sim/5.1/kit_20261229_235956.log
+2026-12-29T15:59:58Z [2,457ms] [Warning] [gpu.foundation.plugin] Skipping unsupported non-NVIDIA GPU: Intel(R) Graphics
+2026-12-29T15:59:58Z [2,458ms] [Warning] [gpu.foundation.plugin] Skipping unsupported non-NVIDIA GPU: Intel(R) Graphics
+
+|---------------------------------------------------------------------------------------------|
+| Driver Version: 610.88        | Graphics API: D3D12
+|=============================================================================================|
+| GPU | Name                             | Active | LDA | GPU Memory | Vendor-ID | LUID       |
+|     |                                  |        |     |            | Device-ID | UUID       |
+|     |                                  |        |     |            | Bus-ID    |            |
+|---------------------------------------------------------------------------------------------|
+| 0   | NVIDIA GeForce RTX 5070 Ti       | Yes: 0 |     | 15995   MB | 10de      | 9b670100.. |
+|     |                                  |        |     |            | 2c05      | 0          |
+|     |                                  |        |     |            | 2         |            |
+|---------------------------------------------------------------------------------------------|
+| 1   | Intel(R) Graphics                |        |     | 128     MB | 8086      | d67b0100.. |
+|     |                                  |        |     |            | 7d67      | 0          |
+|     |                                  |        |     |            | N/A       |            |
+|=============================================================================================|
+| OS: Windows 11 Home, Version: 10.0 (26H2), Build: 26300, Kernel: 10.0.26100.10248
+| Processor: Intel(R) Core(TM) Ultra 7 265K
+| Cores: 20 | Logical Cores: 20
+|---------------------------------------------------------------------------------------------|
+| Total Memory (MB): 32103 | Free Memory: 9164
+| Total Page/Swap (MB): 47463 | Free Page/Swap: 9600
+|---------------------------------------------------------------------------------------------|
+2026-12-29T16:00:01Z [5,308ms] [Warning] [carb] Acquiring non optional plugin interface which is not listed as dependency: [omni::physx::IPhysxBenchmarks v1.0] (plugin: <default plugin>), by client: omni.physics.physx.plugin. Add it to CARB_PLUGIN_IMPL_DEPS() macro of a client.
+2026-12-29T16:00:01Z [5,347ms] [Warning] [omni.isaac.dynamic_control] omni.isaac.dynamic_control is deprecated as of Isaac Sim 4.5. No action is needed from end-users.
+2026-12-29T16:00:06Z [10,558ms] [Warning] [pxr.Semantics] pxr.Semantics is deprecated - please use Semantics instead
+2026-12-29T16:00:07Z [10,863ms] [Warning] [omni.graph.core.plugin] Found duplicate of category 'Replicator' - was 'Annotators', adding 'Fabric Reader'
+2026-12-29T16:00:07Z [10,863ms] [Warning] [omni.graph.core.plugin] Category 'Replicator' not accepted on node type 'omni.replicator.core.FabricReader' in extension 'omni.replicator.core'
+2026-12-29T16:00:07Z [10,865ms] [Warning] [omni.replicator.core.scripts.extension] No material configuration file, adding configuration to material settings directly.
+2026-12-29T16:00:09Z [13,753ms] [Warning] [omni.kit.renderer.plugin] Reducing '/app/runLoops/present/rateLimitFrequency' from 60.000000 to primary monitor's refresh rate of 59.000000 ('Generic PnP Monitor', '\\.\DISPLAY1\Monitor0')
+2026-12-29T16:00:18Z [22,719ms] [Warning] [omni.fabric.plugin] Warning: attribute resolution not found for bucket id 7
+
+2026-12-29T16:00:29Z [33,008ms] [Warning] [isaaclab.envs.manager_based_env] Seed not set for the environment. The environment creation may not be deterministic.
+2026-12-29T16:00:31Z [34,920ms] [Warning] [omni.usd] Warning: in _ReportErrors at line 3172 of C:\g\201060795\USD\pxr\usd\usd\stage.cpp -- [INFO]: Base environment:
+	Environment device    : cuda:0
+	Environment seed      : None
+	Physics step-size     : 0.016666666666666666
+	Rendering step-size   : 0.016666666666666666
+	Environment step-size : 0.016666666666666666
+[33m00:00:31 [prims.py] WARNING: Could not perform 'modify_mass_properties' on any prims under: '/World/envs/env_0/Scene/green_block'. This might be because of the following reasons:
+	(1) The desired attribute does not exist on any of the prims.
+	(2) The desired attribute exists on an instanced prim.
+		Discovered list of instanced prim paths: [][0m

@@ -1,0 +1,22 @@
+{
+  "passed": true,
+  "valid_steps": 30,
+  "qualifying_steps": {
+    "red_upright": 30,
+    "green_upright": 30,
+    "red_still": 30,
+    "green_still": 30,
+    "bridge_load": 30,
+    "roof_load": 30,
+    "separate": 30,
+    "clear_fingers": 30
+  },
+  "first_step": 411,
+  "last_step": 440,
+  "red_tilt_deg": 0.0,
+  "green_tilt_deg": 0.0,
+  "median_red_table_N": 0.9810007810592651,
+  "median_green_table_N": 0.9809970855712891,
+  "peak_red_speed_mm_s": 0.18437016115058213,
+  "peak_green_speed_mm_s": 0.03888732680934481
+}

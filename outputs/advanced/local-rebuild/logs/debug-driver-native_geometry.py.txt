@@ -1,0 +1,25 @@
+"""Local diagnostic: execute this checkout using the existing Windows runtime."""
+import os
+from pathlib import Path
+import runpy
+import sys
+import faulthandler
+
+faulthandler.enable()
+faulthandler.dump_traceback_later(45, repeat=False)
+
+root = Path(__file__).absolute().parents[3]
+os.chdir("C:/physical-ai26-runtime")
+os.environ.update(ACCEPT_EULA="Y", OMNI_KIT_ACCEPT_EULA="YES", PRIVACY_CONSENT="Y")
+sys.path.insert(0, str(root / "packages/simulator/src"))
+sys.path.insert(0, str(root))
+print("SOURCE_ROOT", root, flush=True)
+print("PYTHON", sys.executable, flush=True)
+import simulator
+simulator.ASSETS_ROOT = root / "packages/simulator/assets"
+print("ASSETS_ROOT", simulator.ASSETS_ROOT, flush=True)
+sys.argv = [str(root / "scripts/diagnostics/verify_house_assembly_geometry.py"),
+            "--headless", "--enable_cameras", "--device", "cuda:0",
+            "--out", str(root / "outputs/advanced/local-rebuild/geometry-native/report.json"),
+            "--kit_args=--/app/vulkan=false --d3d12 --/renderer/multiGpu/enabled=false"]
+runpy.run_path(sys.argv[0], run_name="__main__")

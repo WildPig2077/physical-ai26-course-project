@@ -1,0 +1,60 @@
+{
+  "dataset": "house_assembly_pilot02_20261230",
+  "saved_episodes": 1,
+  "rows": 775,
+  "action_shape": [
+    1,
+    775,
+    8
+  ],
+  "state_shape": [
+    775,
+    9
+  ],
+  "gripper_switch_rows": [
+    215,
+    640
+  ],
+  "first_green_red_uv": [
+    [
+      [
+        308.7051886242484,
+        295.7685577755447
+      ],
+      [
+        261.37296526225373,
+        319.8514901896103
+      ]
+    ]
+  ],
+  "videos": {
+    "front": {
+      "decoded_frames": 775,
+      "fps": 60,
+      "rgb_shape": [
+        480,
+        640,
+        3
+      ],
+      "identical_consecutive_frames": 387
+    },
+    "wrist": {
+      "decoded_frames": 775,
+      "fps": 60,
+      "rgb_shape": [
+        480,
+        640,
+        3
+      ],
+      "identical_consecutive_frames": 387
+    }
+  },
+  "source_sha256": {
+    "data/chunk-000/file-000.parquet": "e913a0762890494a46fcbe86a5cfef59373e64efc491331a6fc31b5c0d726b9c",
+    "meta/info.json": "1c7ef80ddac8f2f4e555ce09bc9836abd6b891d679ed98f8a7e9dd2e7aa3a904",
+    "meta/tasks.parquet": "f2341bdb9779196570dec707d36402e43a2f79f19bad23c2a42df3cc15213b6c",
+    "meta/episodes/chunk-000/file-000.parquet": "01a5778f2e9203ad9bd9bac606f9a991c0c44eaf39ae8034eae76117510e19d5",
+    "videos/observation.images.front/chunk-000/file-000.mp4": "86e0265194d2a1d7ced70841ab35acf73ca55529e7a1b68a4c2724484df88bfa",
+    "videos/observation.images.wrist/chunk-000/file-000.mp4": "25f2a3dd7be89f441ebd9278ba02405478d8542cd713c60d491826108eb9a8f4"
+  }
+}

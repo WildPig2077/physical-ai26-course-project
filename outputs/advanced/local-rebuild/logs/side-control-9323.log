@@ -1,0 +1,194 @@
+'\\wsl.localhost\Ubuntu\home\wildpig2077\desktop\final-project\physical-ai26-course-project' 
+¬O¥Ø«e¥Î¨Ó±Ò°Ê CMD.EXE ªº¥Ø¿ý¸ô®|¡C¤£¤ä´© UNC ¸ô®|¡C
+¹w³]¥Ø¿ý¬O Windows ¥Ø¿ý¡C
+SOURCE_ROOT Z:\home\wildpig2077\desktop\final-project\physical-ai26-course-project
+SIMULATOR_SOURCE Z:\home\wildpig2077\desktop\final-project\physical-ai26-course-project\packages\simulator\src\simulator\__init__.py
+ASSETS_ROOT Z:\home\wildpig2077\desktop\final-project\physical-ai26-course-project\packages\simulator\assets
+PYTHON C:\physical-ai26-runtime\.venv-sim\Scripts\python.exe
+VERSIONS {'isaacsim': '5.1.0.0', 'isaaclab': '0.54.3', 'leisaac': '0.4.0', 'lerobot': '0.4.4'}
+[INFO][AppLauncher]: Using device: cuda:0
+[INFO][AppLauncher]: Loading experience file: C:\physical-ai26-runtime\dependencies\IsaacLab\apps\isaaclab.python.headless.rendering.kit
+Loading user config located at: 'c:/physical-ai26-runtime/.venv-sim/lib/site-packages/isaacsim/kit/data/Kit/Isaac-Sim/5.1/user.config.json'
+[Info] [carb] Logging to file: c:/physical-ai26-runtime/.venv-sim/lib/site-packages/isaacsim/kit/logs/Kit/Isaac-Sim/5.1/kit_20261230_012211.log
+2026-12-29T17:22:12Z [1,448ms] [Warning] [gpu.foundation.plugin] Skipping unsupported non-NVIDIA GPU: Intel(R) Graphics
+2026-12-29T17:22:12Z [1,448ms] [Warning] [gpu.foundation.plugin] Skipping unsupported non-NVIDIA GPU: Intel(R) Graphics
+
+|---------------------------------------------------------------------------------------------|
+| Driver Version: 610.88        | Graphics API: D3D12
+|=============================================================================================|
+| GPU | Name                             | Active | LDA | GPU Memory | Vendor-ID | LUID       |
+|     |                                  |        |     |            | Device-ID | UUID       |
+|     |                                  |        |     |            | Bus-ID    |            |
+|---------------------------------------------------------------------------------------------|
+| 0   | NVIDIA GeForce RTX 5070 Ti       | Yes: 0 |     | 15995   MB | 10de      | 9b670100.. |
+|     |                                  |        |     |            | 2c05      | 0          |
+|     |                                  |        |     |            | 2         |            |
+|---------------------------------------------------------------------------------------------|
+| 1   | Intel(R) Graphics                |        |     | 128     MB | 8086      | d67b0100.. |
+|     |                                  |        |     |            | 7d67      | 0          |
+|     |                                  |        |     |            | N/A       |            |
+|=============================================================================================|
+| OS: Windows 11 Home, Version: 10.0 (26H2), Build: 26300, Kernel: 10.0.26100.10248
+| Processor: Intel(R) Core(TM) Ultra 7 265K
+| Cores: 20 | Logical Cores: 20
+|---------------------------------------------------------------------------------------------|
+| Total Memory (MB): 32103 | Free Memory: 7847
+| Total Page/Swap (MB): 55349 | Free Page/Swap: 12516
+|---------------------------------------------------------------------------------------------|
+2026-12-29T17:22:13Z [2,073ms] [Warning] [carb] Acquiring non optional plugin interface which is not listed as dependency: [omni::physx::IPhysxBenchmarks v1.0] (plugin: <default plugin>), by client: omni.physics.physx.plugin. Add it to CARB_PLUGIN_IMPL_DEPS() macro of a client.
+2026-12-29T17:22:13Z [2,089ms] [Warning] [omni.isaac.dynamic_control] omni.isaac.dynamic_control is deprecated as of Isaac Sim 4.5. No action is needed from end-users.
+2026-12-29T17:22:16Z [5,292ms] [Warning] [pxr.Semantics] pxr.Semantics is deprecated - please use Semantics instead
+2026-12-29T17:22:16Z [5,496ms] [Warning] [omni.graph.core.plugin] Found duplicate of category 'Replicator' - was 'Annotators', adding 'Fabric Reader'
+2026-12-29T17:22:16Z [5,496ms] [Warning] [omni.graph.core.plugin] Category 'Replicator' not accepted on node type 'omni.replicator.core.FabricReader' in extension 'omni.replicator.core'
+2026-12-29T17:22:16Z [5,498ms] [Warning] [omni.replicator.core.scripts.extension] No material configuration file, adding configuration to material settings directly.
+2026-12-29T17:22:18Z [7,230ms] [Warning] [omni.kit.renderer.plugin] Reducing '/app/runLoops/present/rateLimitFrequency' from 60.000000 to primary monitor's refresh rate of 59.000000 ('Generic PnP Monitor', '\\.\DISPLAY1\Monitor0')
+2026-12-29T17:22:23Z [11,984ms] [Warning] [omni.fabric.plugin] Warning: attribute viewportHandle not found for bucket id 7
+
+[INFO]: Parsing configuration from: simulator.tasks.house_assembly.house_assembly_env_cfg:HouseAssemblyEnvCfg
+
+[36m===================================================================================================================[0m
+[36m[1m[INFO][IsaacLab]: Logging to file: C:\Users\ax577\AppData\Local\Temp\isaaclab\logs\isaaclab_2026-12-30_01-22-28.log[0m
+[36m===================================================================================================================[0m
+
+[33m01:22:28 [simulation_context.py] WARNING: The `enable_external_forces_every_iteration` parameter in the PhysxCfg is set to False. If you are experiencing noisy velocities, consider enabling this flag. You may need to slightly increase the number of velocity iterations (setting it to 1 or 2 rather than 0), together with this flag, to improve the accuracy of velocity updates.[0m
+[INFO]: Base environment:
+	Environment device    : cuda:0
+	Environment seed      : 9323
+	Physics step-size     : 0.016666666666666666
+	Rendering step-size   : 0.016666666666666666
+	Environment step-size : 0.016666666666666666
+[INFO]: Time taken for scene creation : 1.776179 seconds
+[INFO]: Scene manager:  <class InteractiveScene>
+	Number of environments: 1
+	Environment spacing   : 15.0
+	Source prim name      : /World/envs/env_0
+	Global prim paths     : []
+	Replicate physics     : True
+[INFO]: Starting the simulation. This may take a few seconds. Please wait...
+2026-12-29T17:22:30Z [19,147ms] [Warning] [omni.physx.plugin] Prim (/World/envs/env_0/Scene/table/Meshes/table_0000/mesh_0000/SM_Clutter_0015_Part_0000_558) belongs to a mesh merge collision and also standalone collision.
+2026-12-29T17:22:30Z [19,147ms] [Warning] [omni.physx.plugin] Prim (/World/envs/env_0/Scene/table/Meshes/table_0000/mesh_0001/SM_Clutter_0014_Part_0000_559) belongs to a mesh merge collision and also standalone collision.
+2026-12-29T17:22:30Z [19,147ms] [Warning] [omni.physx.plugin] Prim (/World/envs/env_0/Scene/table/Meshes/table_0000/mesh_0002/SM_Clutter_0013_Part_0000_560) belongs to a mesh merge collision and also standalone collision.
+2026-12-29T17:22:33Z [22,111ms] [Warning] [rtx.neuraylib.plugin] [MDLC:COMPILER]   1.0   MDLC   comp warn : file:/Z:/home/wildpig2077/desktop/final-project/physical-ai26-course-project/packages/simulator/assets/scenes/table_0000/Materials/M_BaseMaterial_twosided.mdl(278,8): C350 unused let temporary 'SurfaceThickness_mdl'
+2026-12-29T17:22:34Z [23,237ms] [Warning] [omni.hydra] Mesh '/World/envs/env_0/Scene/table/Meshes/table_0000/mesh_0001/SM_Clutter_0014_Part_0000_559' has corrupted data in primvar 'displayOpacity': buffer size 1 doesn't match expected size 768 in faceVarying primvars
+2026-12-29T17:22:34Z [23,237ms] [Warning] [omni.hydra] Mesh '/World/envs/env_0/Scene/table/Meshes/table_0000/mesh_0001/SM_Clutter_0014_Part_0000_559' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 768 in faceVarying primvars
+2026-12-29T17:22:34Z [23,237ms] [Warning] [omni.hydra] Mesh '/World/envs/env_0/Scene/table/Meshes/table_0000/mesh_0000/SM_Clutter_0015_Part_0000_558' has corrupted data in primvar 'displayOpacity': buffer size 1 doesn't match expected size 768 in faceVarying primvars
+2026-12-29T17:22:34Z [23,238ms] [Warning] [omni.hydra] Mesh '/World/envs/env_0/Scene/table/Meshes/table_0000/mesh_0000/SM_Clutter_0015_Part_0000_558' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 768 in faceVarying primvars
+2026-12-29T17:22:34Z [23,250ms] [Warning] [omni.hydra] Mesh '/World/envs/env_0/Scene/table/Meshes/table_0000/mesh_0002/SM_Clutter_0013_Part_0000_560' has corrupted data in primvar 'displayOpacity': buffer size 1 doesn't match expected size 612 in faceVarying primvars
+2026-12-29T17:22:34Z [23,250ms] [Warning] [omni.hydra] Mesh '/World/envs/env_0/Scene/table/Meshes/table_0000/mesh_0002/SM_Clutter_0013_Part_0000_560' has corrupted data in primvar 'displayColor': buffer size 1 doesn't match expected size 612 in faceVarying primvars
+[INFO]: Time taken for simulation start : 6.850443 seconds
+[INFO] Command Manager:  <CommandManager> contains 0 active terms.
++------------------------+
+|  Active Command Terms  |
++--------+-------+-------+
+| Index  | Name  |  Type |
++--------+-------+-------+
++--------+-------+-------+
+
+[INFO] Event Manager:  <EventManager> contains 1 active terms.
++-------------------------------------+
+| Active Event Terms in Mode: 'reset' |
++---------+---------------------------+
+|  Index  | Name                      |
++---------+---------------------------+
+|    0    | reset_all                 |
+|    1    | domain_randomize_0        |
+|    2    | domain_randomize_1        |
+|    3    | domain_randomize_2        |
++---------+---------------------------+
+
+[INFO] Recorder Manager:  <RecorderManager> contains 0 active terms.
++---------------------+
+| Active Recorder Terms |
++-----------+---------+
+|   Index   | Name    |
++-----------+---------+
++-----------+---------+
+
+[INFO] Action Manager:  <ActionManager> contains 2 active terms.
++------------------------------------+
+|   Active Action Terms (shape: 8)   |
++-------+----------------+-----------+
+| Index | Name           | Dimension |
++-------+----------------+-----------+
+|   0   | arm_action     |         7 |
+|   1   | gripper_action |         1 |
++-------+----------------+-----------+
+
+[INFO] Observation Manager: <ObservationManager> contains 1 groups.
++-----------------------------------------------+
+|  Active Observation Terms in Group: 'policy'  |
++--------+--------------------+-----------------+
+| Index  | Name               |      Shape      |
++--------+--------------------+-----------------+
+|   0    | joint_pos          |       (9,)      |
+|   1    | joint_vel          |       (9,)      |
+|   2    | joint_pos_rel      |       (9,)      |
+|   3    | joint_vel_rel      |       (9,)      |
+|   4    | actions            |       (8,)      |
+|   5    | wrist              |  (480, 640, 3)  |
+|   6    | front              |  (480, 640, 3)  |
+|   7    | joint_pos_target   |       (9,)      |
++--------+--------------------+-----------------+
+
+[INFO] Termination Manager:  <TerminationManager> contains 0 active terms.
++----------------------------+
+|  Active Termination Terms  |
++--------+-------+-----------+
+| Index  | Name  |  Time Out |
++--------+-------+-----------+
++--------+-------+-----------+
+
+[INFO] Reward Manager:  <RewardManager> contains 0 active terms.
++-----------------------+
+|  Active Reward Terms  |
++-------+------+--------+
+| Index | Name | Weight |
++-------+------+--------+
++-------+------+--------+
+
+[INFO] Curriculum Manager:  <CurriculumManager> contains 0 active terms.
++----------------------+
+| Active Curriculum Terms |
++-----------+----------+
+|   Index   | Name     |
++-----------+----------+
++-----------+----------+
+
+[INFO]: Completed setting up the environment...
+2026-12-29T17:22:40Z [28,584ms] [Warning] [carb] Client gpu.foundation.plugin has acquired [gpu::unstable::IMemoryBudgetManagerFactory v0.1] 100 times. Consider accessing this interface with carb::getCachedInterface() (Performance warning)
+GATE {'step': 174, 'last_four_mm': [array([ 29.28945576,  29.32017674,  -1.02085402,  -0.64532374,
+       505.55381162,  -0.78911726]), array([ 29.25632344,  29.29765904,  -0.94823099,  -0.61732255,
+       505.52598285,  -0.77321233]), array([ 29.25052465,  29.30149467,  -0.86943615,  -0.58696961,
+       505.5249968 ,  -0.75414993]), array([ 29.26033456,  29.31964609,  -0.78434174,  -0.55421863,
+       505.53897263,  -0.73157724])], 'alarm': [], 'passed': True}
+TRACKING vision 440 alarms [] rate clips 0
+vision RIGHTING {'passed': True, 'valid_steps': 30, 'qualifying_steps': {'red_upright': 30, 'green_upright': 30, 'red_still': 30, 'green_still': 30, 'bridge_load': 30, 'roof_load': 30, 'separate': 30, 'clear_fingers': 30}, 'first_step': 411, 'last_step': 440, 'red_tilt_deg': 0.0, 'green_tilt_deg': 0.0, 'median_red_table_N': 0.9810004830360413, 'median_green_table_N': 0.9809956550598145, 'peak_red_speed_mm_s': 0.17298060993198305, 'peak_green_speed_mm_s': 0.07734020618954673}
+vision DONE 1200 stack_timeout {'links': {'panda_leftfinger': {'table': {'peak_N': 0.0, 'n': 0, 'first': None}, 'red_block': {'peak_N': 0.0, 'n': 0, 'first': None}, 'green_block': {'peak_N': 0.0, 'n': 0, 'first': None}}, 'panda_rightfinger': {'table': {'peak_N': 0.0, 'n': 0, 'first': None}, 'red_block': {'peak_N': 3.0585150718688965, 'n': 40, 'first': 199}, 'green_block': {'peak_N': 0.0, 'n': 0, 'first': None}}, 'panda_hand': {'table': {'peak_N': 0.0, 'n': 0, 'first': None}, 'red_block': {'peak_N': 0.0, 'n': 0, 'first': None}, 'green_block': {'peak_N': 0.0, 'n': 0, 'first': None}}}, 'wall_peak_N': 0.0, 'wall_steps': 0, 'first_wall': None, 'max_arm_table_N': 0.0, 'first_upright': 244, 'min_red_tilt_deg': 0.0}
+EROW vision 60 True True True stack_timeout 1200
+GATE {'step': 174, 'last_four_mm': [array([2.95785547e+01, 2.95060096e+01, 3.29673588e-01, 3.59150934e-01,
+       5.05791244e+02, 3.10997310e-01]), array([2.95811843e+01, 2.94917849e+01, 2.41193231e-01, 3.35882208e-01,
+       5.05785431e+02, 3.03295889e-01]), array([2.96067070e+01, 2.95020620e+01, 1.53629551e-01, 3.13424228e-01,
+       5.05803313e+02, 2.94920005e-01]), array([2.96406070e+01, 2.95232558e+01, 6.75624941e-02, 2.89827877e-01,
+       5.05830843e+02, 2.82943707e-01])], 'alarm': [], 'passed': True}
+TRACKING vision 440 alarms [] rate clips 0
+vision RIGHTING {'passed': True, 'valid_steps': 30, 'qualifying_steps': {'red_upright': 30, 'green_upright': 30, 'red_still': 30, 'green_still': 30, 'bridge_load': 30, 'roof_load': 30, 'separate': 30, 'clear_fingers': 30}, 'first_step': 411, 'last_step': 440, 'red_tilt_deg': 0.0, 'green_tilt_deg': 0.0, 'median_red_table_N': 0.9810000658035278, 'median_green_table_N': 0.9810093641281128, 'peak_red_speed_mm_s': 0.17726371879689395, 'peak_green_speed_mm_s': 0.08162887388607487}
+vision DONE 1177 sustained_stack {'links': {'panda_leftfinger': {'table': {'peak_N': 0.0, 'n': 0, 'first': None}, 'red_block': {'peak_N': 2.014869213104248, 'n': 46, 'first': 199}, 'green_block': {'peak_N': 0.0, 'n': 0, 'first': None}}, 'panda_rightfinger': {'table': {'peak_N': 0.0, 'n': 0, 'first': None}, 'red_block': {'peak_N': 0.0, 'n': 0, 'first': None}, 'green_block': {'peak_N': 0.0, 'n': 0, 'first': None}}, 'panda_hand': {'table': {'peak_N': 0.0, 'n': 0, 'first': None}, 'red_block': {'peak_N': 0.0, 'n': 0, 'first': None}, 'green_block': {'peak_N': 0.0, 'n': 0, 'first': None}}}, 'wall_peak_N': 0.0, 'wall_steps': 0, 'first_wall': None, 'max_arm_table_N': 0.0, 'first_upright': 254, 'min_red_tilt_deg': 0.0}
+EROW vision 61 True True True sustained_stack 1177
+GATE {'step': 174, 'last_four_mm': [array([ 2.96521244e+01,  4.94121802e+01, -3.32313519e-01, -4.45099086e-01,
+        5.14752167e+02, -6.61273423e-01]), array([ 2.96434736e+01,  4.94206706e+01, -1.23596111e-01, -3.18865463e-01,
+        5.14748931e+02, -5.55004661e-01]), array([ 2.96568405e+01,  4.94488186e+01,  7.97610325e-02, -1.96155366e-01,
+        5.14766941e+02, -4.49350068e-01]), array([ 2.96791259e+01,  4.94829226e+01,  2.76268471e-01, -7.70998652e-02,
+        5.14792908e+02, -3.43675487e-01])], 'alarm': [], 'passed': True}
+TRACKING vision 440 alarms [] rate clips 0
+vision RIGHTING {'passed': True, 'valid_steps': 30, 'qualifying_steps': {'red_upright': 30, 'green_upright': 30, 'red_still': 30, 'green_still': 30, 'bridge_load': 30, 'roof_load': 30, 'separate': 30, 'clear_fingers': 30}, 'first_step': 411, 'last_step': 440, 'red_tilt_deg': 0.0, 'green_tilt_deg': 0.0, 'median_red_table_N': 0.9810006618499756, 'median_green_table_N': 0.9809991717338562, 'peak_red_speed_mm_s': 0.1937688357429579, 'peak_green_speed_mm_s': 0.030803093977738172}
+vision DONE 440 followup_plan_rejected {'links': {'panda_leftfinger': {'table': {'peak_N': 0.0, 'n': 0, 'first': None}, 'red_block': {'peak_N': 0.0, 'n': 0, 'first': None}, 'green_block': {'peak_N': 0.0, 'n': 0, 'first': None}}, 'panda_rightfinger': {'table': {'peak_N': 0.0, 'n': 0, 'first': None}, 'red_block': {'peak_N': 5.948263168334961, 'n': 24, 'first': 200}, 'green_block': {'peak_N': 0.0, 'n': 0, 'first': None}}, 'panda_hand': {'table': {'peak_N': 0.0, 'n': 0, 'first': None}, 'red_block': {'peak_N': 0.0, 'n': 0, 'first': None}, 'green_block': {'peak_N': 0.0, 'n': 0, 'first': None}}}, 'wall_peak_N': 0.0, 'wall_steps': 0, 'first_wall': None, 'max_arm_table_N': 0.0, 'first_upright': 232, 'min_red_tilt_deg': 0.0}
+EROW vision 62 True True True followup_plan_rejected 440
+GATE {'step': 174, 'last_four_mm': [array([2.96640955e+01, 2.95825327e+01, 7.53537171e-02, 2.69972863e-01,
+       5.05872255e+02, 2.28534303e-01]), array([ 2.96743788e+01,  2.95743091e+01, -9.67983207e-03,  2.44259152e-01,
+        5.05873263e+02,  2.20309065e-01]), array([ 2.97062829e+01,  2.95896719e+01, -9.17084486e-02,  2.20739405e-01,
+        5.05896873e+02,  2.12450521e-01]), array([ 2.97450496e+01,  2.96147722e+01, -1.70075787e-01,  1.97266721e-01,
+        5.05928783e+02,  2.01876060e-01])], 'alarm': [], 'passed': True}
+TRACKING vision 440 alarms [] rate clips 0
+vision RIGHTING {'passed': True, 'valid_steps': 30, 'qualifying_steps': {'red_upright': 30, 'green_upright': 30, 'red_still': 30, 'green_still': 30, 'bridge_load': 30, 'roof_load': 30, 'separate': 30, 'clear_fingers': 30}, 'first_step': 411, 'last_step': 440, 'red_tilt_deg': 0.0, 'green_tilt_deg': 0.0, 'median_red_table_N': 0.9810017347335815, 'median_green_table_N': 0.9810011386871338, 'peak_red_speed_mm_s': 0.21118794393260032, 'peak_green_speed_mm_s': 0.029116965379216708}
+vision DONE 1177 sustained_stack {'links': {'panda_leftfinger': {'table': {'peak_N': 0.0, 'n': 0, 'first': None}, 'red_block': {'peak_N': 2.206571578979492, 'n': 45, 'first': 200}, 'green_block': {'peak_N': 0.0, 'n': 0, 'first': None}}, 'panda_rightfinger': {'table': {'peak_N': 0.0, 'n': 0, 'first': None}, 'red_block': {'peak_N': 0.0, 'n': 0, 'first': None}, 'green_block': {'peak_N': 0.0, 'n': 0, 'first': None}}, 'panda_hand': {'table': {'peak_N': 0.0, 'n': 0, 'first': None}, 'red_block': {'peak_N': 0.0, 'n': 0, 'first': None}, 'green_block': {'peak_N': 0.0, 'n': 0, 'first': None}}}, 'wall_peak_N': 0.0, 'wall_steps': 0, 'first_wall': None, 'max_arm_table_N': 0.0, 'first_upright': 252, 'min_red_tilt_deg': 0.0}
+EROW vision 63 True True True sustained_stack 1177

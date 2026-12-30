@@ -1,5 +1,7 @@
 # Physical AI 專案交接
 
+**2026-12-30 原始輸出封存。** 依使用者要求，將本機 Advanced 重建與抓取候選輸出公開至 [outputs/advanced](outputs/advanced/README.md)。原始快照共 961 檔；941 檔存 Git，20 個大型 RGB NPZ 以無損壓縮副本存 [GitHub Release](https://github.com/WildPig2077/physical-ai26-course-project/releases/tag/advanced-local-rebuild-20261230)，附逐檔 SHA-256 與還原指令。本次只封存既有輸出，保留失敗及中斷紀錄，不新增實測成績。下一步依各批版本重現與稽核；快照的歷史進度文字不代表目前主線狀態。
+
 > **[12/30 實測進度與待驗收項目](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)**　看最新時間、抓取與扶正對照、接觸異常和雲端批次。實驗中的小批結果與下方已合併的 96 題分開統計。
 
 目前已接續 [#78 的七筆示範重建](https://github.com/WildPig2077/physical-ai26-course-project/pull/78)及 [#79 的抓取高度對照](https://github.com/WildPig2077/physical-ai26-course-project/pull/79)。[試驗分支交接](https://github.com/WildPig2077/physical-ai26-course-project/blob/codex/advanced-grasp-verified/HANDOFF.md)與[分段提交](https://github.com/WildPig2077/physical-ai26-course-project/pull/80/commits)保留回查資料。第 70 題能完成堆疊，但較深抓取曾有兩步左指碰桌。各版本分開驗收，勿將不同版本成功的題目合計為同一個模型的成功率。

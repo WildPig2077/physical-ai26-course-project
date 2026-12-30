@@ -1,0 +1,97 @@
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+TU: error: ../src/freedreno/vulkan/tu_knl.cc:397: failed to open device /dev/dri/renderD128 (VK_ERROR_INCOMPATIBLE_DRIVER)
+Loading user config located at: '/home/wildpig2077/desktop/final-project/physical-ai26-course-project/.venv-sim/lib/python3.11/site-packages/isaacsim/kit/data/Kit/Isaac-Sim/5.1/user.config.json'
+[Info] [carb] Logging to file: /home/wildpig2077/desktop/final-project/physical-ai26-course-project/.venv-sim/lib/python3.11/site-packages/isaacsim/kit/logs/Kit/Isaac-Sim/5.1/kit_20261229_235830.log
+2026-12-29T15:58:30Z [784ms] [Warning] [gpu.foundation.plugin] nvidia-smi not found in '/usr/bin/'
+2026-12-29T15:58:34Z [4,181ms] [Warning] [gpu.foundation.plugin] Skipping NVIDIA GPU due CUDA being in bad state: Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti)
+2026-12-29T15:58:34Z [4,181ms] [Warning] [gpu.foundation.plugin] Please restart your system if CUDA is known to work in your system.
+2026-12-29T15:58:34Z [4,181ms] [Warning] [gpu.foundation.plugin] Skipping unsupported non-NVIDIA GPU: Microsoft Direct3D12 (Intel(R) Graphics)
+2026-12-29T15:58:34Z [4,182ms] [Warning] [gpu.foundation.plugin] Skipping NVIDIA GPU due CUDA being in bad state: Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti)
+2026-12-29T15:58:34Z [4,182ms] [Warning] [gpu.foundation.plugin] Please restart your system if CUDA is known to work in your system.
+2026-12-29T15:58:34Z [4,182ms] [Warning] [gpu.foundation.plugin] Skipping unsupported non-NVIDIA GPU: Microsoft Direct3D12 (Intel(R) Graphics)
+
+|---------------------------------------------------------------------------------------------|
+| Driver Version: 26.00.192     | Graphics API: Vulkan
+|=============================================================================================|
+| GPU | Name                             | Active | LDA | GPU Memory | Vendor-ID | LUID       |
+|     |                                  |        |     |            | Device-ID | UUID       |
+|     |                                  |        |     |            | Bus-ID    |            |
+|---------------------------------------------------------------------------------------------|
+| 0   | Microsoft Direct3D12 (NVIDIA G.. |        |     | 15995   MB | 10de      | 86133400.. |
+|     |                                  |        |     |            | 2c05      | b4480fa8.. |
+|     |                                  |        |     |            | N/A       |            |
+|---------------------------------------------------------------------------------------------|
+| 1   | Microsoft Direct3D12 (Intel(R).. |        |     | 18299   MB | 8086      | 38593400.. |
+|     |                                  |        |     |            | 7d67      | b2524224.. |
+|     |                                  |        |     |            | N/A       |            |
+|=============================================================================================|
+| OS: 24.04.4 LTS (Noble Numbat) ubuntu, Version: 24.04.4, Kernel: 6.18.58.1-microsoft-standard-WSL2
+| XServer Vendor: The X.Org Foundation, XServer Version: 12401012 (1.24.1.12)
+| Processor: Intel(R) Core(TM) Ultra 7 265K
+| Cores: 20 | Logical Cores: 20
+|---------------------------------------------------------------------------------------------|
+| Total Memory (MB): 15661 | Free Memory: 11419
+| Total Page/Swap (MB): 4096 | Free Page/Swap: 0
+|---------------------------------------------------------------------------------------------|
+2026-12-29T15:58:34Z [4,185ms] [Error] [gpu.foundation.plugin] No device could be created. Some known system issues:
+- The driver is not installed properly and requires a clean re-install.
+- Your GPUs do not support RayTracing: DXR or Vulkan ray_tracing, or hardware is excluded due to performance.
+- The driver cannot enumerate any GPU: driver, display, TCC mode or a docker issue. For Vulkan, test it with Vulkaninfo tool from Vulkan SDK, instead of nvidia-smi.
+- For Ubuntu, it requires server-xorg-core 1.20.7+ and a display to work without --no-window.
+- For Linux dockers, the setup is not complete. Install the latest driver, xServer and NVIDIA container runtime.
+
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+WARNING: dzn is not a conformant Vulkan implementation, testing use only.
+TU: error: ../src/freedreno/vulkan/tu_knl.cc:397: failed to open device /dev/dri/renderD128 (VK_ERROR_INCOMPATIBLE_DRIVER)
+2026-12-29T15:58:34Z [4,225ms] [Warning] [gpu.foundation.plugin] nvidia-smi not found in '/usr/bin/'
+2026-12-29T15:58:34Z [4,546ms] [Warning] [gpu.foundation.plugin] Skipping NVIDIA GPU due CUDA being in bad state: Microsoft Direct3D12 (NVIDIA GeForce RTX 5070 Ti)
+2026-12-29T15:58:34Z [4,546ms] [Warning] [gpu.foundation.plugin] Please restart your system if CUDA is known to work in your system.
+2026-12-29T15:58:34Z [4,552ms] [Error] [carb.graphics-vulkan.plugin] Flags 0x6 must be the same for both device and instance.
+cat: '/sys/devices/system/cpu/cpu*/cpufreq/scaling_governor': No such file or directory
+
+|---------------------------------------------------------------------------------------------|
+| Driver Version: 6803002       | Graphics API: Vulkan
+|=============================================================================================|
+| GPU | Name                             | Active | LDA | GPU Memory | Vendor-ID | LUID       |
+|     |                                  |        |     |            | Device-ID | UUID       |
+|     |                                  |        |     |            | Bus-ID    |            |
+|---------------------------------------------------------------------------------------------|
+| 0   | Microsoft Direct3D12 (NVIDIA G.. |        |     | 15995   MB | 10de      | 86133400.. |
+|     |                                  |        |     |            | 2c05      | b4480fa8.. |
+|     |                                  |        |     |            | N/A       |            |
+|---------------------------------------------------------------------------------------------|
+| 1   | Microsoft Direct3D12 (Intel(R).. | Yes: 0 |     | 18299   MB | 8086      | 38593400.. |
+|     |                                  |        |     |            | 7d67      | b2524224.. |
+|     |                                  |        |     |            | N/A       |            |
+|=============================================================================================|
+| OS: 24.04.4 LTS (Noble Numbat) ubuntu, Version: 24.04.4, Kernel: 6.18.58.1-microsoft-standard-WSL2
+| XServer Vendor: The X.Org Foundation, XServer Version: 12401012 (1.24.1.12)
+| Processor: Intel(R) Core(TM) Ultra 7 265K
+| Cores: 20 | Logical Cores: 20
+|---------------------------------------------------------------------------------------------|
+| Total Memory (MB): 15661 | Free Memory: 11488
+| Total Page/Swap (MB): 4096 | Free Page/Swap: 0
+|---------------------------------------------------------------------------------------------|
+2026-12-29T15:58:34Z [4,901ms] [Warning] [omni.gpu_foundation_factory.plugin] RT-capable GPU not found, switching to compatibility mode
+2026-12-29T15:58:37Z [7,133ms] [Warning] [omni.log] Source: omni.hydra was already registered.
+2026-12-29T15:58:37Z [7,886ms] [Warning] [carb] Acquiring non optional plugin interface which is not listed as dependency: [omni::physx::IPhysxBenchmarks v1.0] (plugin: <default plugin>), by client: omni.physics.physx.plugin. Add it to CARB_PLUGIN_IMPL_DEPS() macro of a client.
+2026-12-29T15:58:37Z [7,913ms] [Warning] [omni.isaac.dynamic_control] omni.isaac.dynamic_control is deprecated as of Isaac Sim 4.5. No action is needed from end-users.
+2026-12-29T15:58:41Z [11,422ms] [Warning] [pxr.Semantics] pxr.Semantics is deprecated - please use Semantics instead
+2026-12-29T15:58:41Z [11,909ms] [Warning] [omni.graph.core.plugin] Found duplicate of category 'Replicator' - was 'Annotators', adding 'Fabric Reader'
+2026-12-29T15:58:41Z [11,909ms] [Warning] [omni.graph.core.plugin] Category 'Replicator' not accepted on node type 'omni.replicator.core.FabricReader' in extension 'omni.replicator.core'
+2026-12-29T15:58:41Z [11,911ms] [Warning] [omni.replicator.core.scripts.extension] No material configuration file, adding configuration to material settings directly.
+2026-12-29T15:58:42Z [13,966ms] [Warning] [omni.hydra.rtx] HydraEngine rtx failed creating scene renderer.
+2026-12-29T15:58:42Z [13,966ms] [Warning] [omni.usd] UsdManager::initializeHydraEngineInstance - unable to create shared hydra engine context for engine:  uid: 1024 type: rtx flags: 2 tickRateInHz: 0 deviceMask: 1 creationIndex: 0
+2026-12-29T15:58:42Z [13,968ms] [Warning] [omni.usd] UsdManager::addHydraEngineWithConfiguration - Invalid sync scope created. Failed to add Hydra engine:  uid: 1024 type: rtx flags: 0 tickRateInHz: 0 deviceMask: 0 creationIndex: 0
+2026-12-29T15:58:42Z [13,968ms] [Warning] [omni.usd] UsdManager::createHydraEngineWithDefaultConfigImpl - failed to add hydra engine - uid: 1024, name: 'rtx'
+2026-12-29T15:58:42Z [13,968ms] [Warning] [omni.usd] UsdManager::destroyHydraEngineImpl - have no valid runtime data, maybe it was already destroyed. ' uid: 1024 type: rtx flags: 2 tickRateInHz: 0 deviceMask: 1 creationIndex: 0'
+[INFO][AppLauncher]: Using device: cuda:0
+[INFO][AppLauncher]: Loading experience file: /home/wildpig2077/desktop/final-project/physical-ai26-course-project/dependencies/IsaacLab/apps/isaaclab.python.headless.rendering.kit
+[INFO]: Parsing configuration from: simulator.tasks.house_assembly.house_assembly_env_cfg:HouseAssemblyEnvCfg
+
+[36m======================================================================================[0m
+[36m[1m[INFO][IsaacLab]: Logging to file: /tmp/isaaclab/logs/isaaclab_2026-12-29_23-58-48.log[0m
+[36m======================================================================================[0m
+
+[33m23:58:48 [simulation_context.py] WARNING: The `enable_external_forces_every_iteration` parameter in the PhysxCfg is set to False. If you are experiencing noisy velocities, consider enabling this flag. You may need to slightly increase the number of velocity iterations (setting it to 1 or 2 rather than 0), together with this flag, to improve the accuracy of velocity updates.[0m

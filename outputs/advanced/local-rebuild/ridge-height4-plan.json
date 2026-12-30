@@ -1,0 +1,15 @@
+{
+  "contour": false,
+  "narrow": true,
+  "ridge_shift_mm": -19.5,
+  "open_gap_mm": -12.839800702313688,
+  "ridge_drop_mm": 5.5,
+  "begin": 211,
+  "dwell": 1,
+  "preclose_ticks": 4,
+  "nominal_gap_mm": 5.550225100983068,
+  "roof_gap_mm": 8.807087799948683,
+  "table_gap_mm": 10.360348911402085,
+  "switches": 2,
+  "extra_drop_mm": 4.0
+}

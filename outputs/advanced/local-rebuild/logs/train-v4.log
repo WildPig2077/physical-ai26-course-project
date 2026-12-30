@@ -1,0 +1,36 @@
+{
+  "version": 4,
+  "numpy": "2.4.4",
+  "episodes": 7,
+  "rows": 5425,
+  "dataset": "house_assembly_batch08_20261230",
+  "source_sha256": {
+    "data/chunk-000/file-000.parquet": "921f2c9973c6ce716fad8c176b75b22ea04bceac84316bdb7384c9abe082faa0",
+    "meta/episodes/chunk-000/file-000.parquet": "f90fc4c59d65c51604ae30a118d22dcf4f2b291d4d27da9752bfaf3d13f7c2a7",
+    "videos/observation.images.front/chunk-000/file-000.mp4": "1b86451781d3d26a2f7d100e420f4d4b2673893d25df0040e711685a80153de9"
+  },
+  "policy_sha256": "53c615c4e1b0f167bde436a54932c2d2702e4bf6418926e44a8e697babe6c3b7",
+  "train": {
+    "xy_mse_m2": 1.8489389430622097e-05,
+    "active_xy_mse_m2": 2.1411938360487405e-05,
+    "close_mean_mm": 1.1444743673909146,
+    "release_mean_mm": 1.0873186974717248,
+    "grip_mismatch_rows": 0
+  },
+  "events": [
+    215,
+    640
+  ],
+  "input": "First front RGB and measured initial arm joints only",
+  "approach": {
+    "start_row": 107,
+    "stop_row": 215,
+    "coordinate": "hand Z in robot base",
+    "polynomial": "10t^3 - 15t^4 + 6t^5",
+    "sigma_steps": 4,
+    "added_raise_m": 0.005,
+    "maintain_through_row": 640,
+    "return_row": 774
+  },
+  "model_sha256": "8437a65b151e9adfd69d22da01d4994c4d0d5e87a1602eb85c7c054f07c528fc"
+}

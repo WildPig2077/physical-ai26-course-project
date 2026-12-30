@@ -1,0 +1,24 @@
+{
+  "source_commit": "8c7735a0a75371203c9713ea269e13a8ed996340",
+  "source_sha256": {
+    "scripts/datagen/generate.py": "35fe027a107e4c68bb48ae2f4b72a9910f1b827484e872511154b18a851c995f",
+    "scripts/diagnostics/run_windows_sim.py": "ec4ccfde8a86e538d077554a0a70fc1e376819b17388491b06358bd1517a7a1a",
+    "packages/simulator/src/simulator/tasks/house_assembly/startup.py": "75c977ef9e059ad1d7f75449444895027689cb6dfbc4e65c8f683da53f811244",
+    "packages/simulator/src/simulator/tasks/house_assembly/house_assembly_env_cfg.py": "ed853e58768d62d549d15523aefeebaae26ae4612cb2523227ea660833e5974c",
+    "packages/simulator/src/simulator/tasks/house_assembly/__init__.py": "13619f40c255ce6433a86288444a5c640f8e6f7d07295e009f4aa87ba821254b",
+    "packages/simulator/src/simulator/tasks/house_assembly/success.py": "db5d0e2a6fbc13efa8271bcd9f2fb16ab19b0e8dd4fe2b8de10a821744e7e14d",
+    "packages/simulator/src/simulator/datagen/state_machine/house_assembly.py": "7e970fe1b169aa5a96d1e4a135749a47262a9a123d4d64e05f5ddf3f31710854",
+    "packages/simulator/assets/scenes/living_room/objects/Bridge/Bridge.usd": "a653965d24402e6b7a4f895f342c48459274e7c95a1f5396325f7fa6e6b0648b",
+    "packages/simulator/assets/scenes/living_room/objects/Bridge/BridgeCompound.usda": "447d11636898424911f081eab36ae7f12844ebc5ca6679cf2e6983a7adfc2c2e",
+    "packages/simulator/assets/scenes/living_room/objects/Triangle/Triangle.usd": "ea0755103ca4d3c6f6f714ce3ffaa07fe6a0033836149f73d93abf8755cc0592"
+  },
+  "task": "HCIS-HouseAssembly-SingleArm-v0",
+  "seed": 102,
+  "num_envs": 2,
+  "attempts_requested": 8,
+  "dataset_repo_id": "local/house_assembly_batch08_20261230",
+  "physics_hz": 60,
+  "camera_hz": 30,
+  "recording_fps": 60,
+  "note": "New small-batch workflow diagnostic; all attempts count in teacher denominator, only successful saved demonstrations may enter training after audit/replay."
+}

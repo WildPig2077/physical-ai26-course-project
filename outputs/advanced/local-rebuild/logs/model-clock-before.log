@@ -1,0 +1,146 @@
+............FFFFF                                                        [100%]
+=================================== FAILURES ===================================
+___ test_rebuilt_v4_must_match_the_side_controllers_fixed_clock[775-215-640] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-wildpig2077/pytest-64/test_rebuilt_v4_must_match_the0')
+count = 775, close = 215, release = 640
+
+    @pytest.mark.parametrize("count,close,release", [(775, 215, 640), (774, 215, 640),
+                                                   (776, 215, 640), (775, 214, 640), (775, 215, 639)])
+    def test_rebuilt_v4_must_match_the_side_controllers_fixed_clock(tmp_path, count, close, release):
+        grip = np.ones(count)
+        grip[close:release] = -1.
+        model = dict(version=np.array(4), sigma=np.array(4), startup_end=np.array(close//2),
+                     grasp_raise_m=np.array(.005), beta=np.zeros((2, 5)), xy0=np.zeros((2, 2)),
+                     mean_p=np.zeros((count, 3)), mean_R=np.tile(np.eye(3), (count, 1, 1)),
+                     gains=np.zeros((count, 2)), reference=np.zeros((count, 7)),
+                     grip=grip, events=np.array([close, release]))
+        weight = tmp_path / 'model.npz'
+        np.savez(weight, **model)
+        # These are all valid v4 archives; only one fits this controller's clock.
+        assert rollout.yaw.student.VisualIL(weight, expected_version=4).version == 4
+        if (count, close, release) == (775, 215, 640):
+>           assert rollout.load_side_model(weight)['grip'].shape == (775,)
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'scripts.diagnostics.house_righting.rollout' has no attribute 'load_side_model'
+
+tests/test_house_model_pin.py:97: AttributeError
+___ test_rebuilt_v4_must_match_the_side_controllers_fixed_clock[774-215-640] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-wildpig2077/pytest-64/test_rebuilt_v4_must_match_the1')
+count = 774, close = 215, release = 640
+
+    @pytest.mark.parametrize("count,close,release", [(775, 215, 640), (774, 215, 640),
+                                                   (776, 215, 640), (775, 214, 640), (775, 215, 639)])
+    def test_rebuilt_v4_must_match_the_side_controllers_fixed_clock(tmp_path, count, close, release):
+        grip = np.ones(count)
+        grip[close:release] = -1.
+        model = dict(version=np.array(4), sigma=np.array(4), startup_end=np.array(close//2),
+                     grasp_raise_m=np.array(.005), beta=np.zeros((2, 5)), xy0=np.zeros((2, 2)),
+                     mean_p=np.zeros((count, 3)), mean_R=np.tile(np.eye(3), (count, 1, 1)),
+                     gains=np.zeros((count, 2)), reference=np.zeros((count, 7)),
+                     grip=grip, events=np.array([close, release]))
+        weight = tmp_path / 'model.npz'
+        np.savez(weight, **model)
+        # These are all valid v4 archives; only one fits this controller's clock.
+        assert rollout.yaw.student.VisualIL(weight, expected_version=4).version == 4
+        if (count, close, release) == (775, 215, 640):
+            assert rollout.load_side_model(weight)['grip'].shape == (775,)
+        else:
+            with pytest.raises(ValueError, match='775 rows'):
+>               rollout.load_side_model(weight)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: module 'scripts.diagnostics.house_righting.rollout' has no attribute 'load_side_model'
+
+tests/test_house_model_pin.py:100: AttributeError
+___ test_rebuilt_v4_must_match_the_side_controllers_fixed_clock[776-215-640] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-wildpig2077/pytest-64/test_rebuilt_v4_must_match_the2')
+count = 776, close = 215, release = 640
+
+    @pytest.mark.parametrize("count,close,release", [(775, 215, 640), (774, 215, 640),
+                                                   (776, 215, 640), (775, 214, 640), (775, 215, 639)])
+    def test_rebuilt_v4_must_match_the_side_controllers_fixed_clock(tmp_path, count, close, release):
+        grip = np.ones(count)
+        grip[close:release] = -1.
+        model = dict(version=np.array(4), sigma=np.array(4), startup_end=np.array(close//2),
+                     grasp_raise_m=np.array(.005), beta=np.zeros((2, 5)), xy0=np.zeros((2, 2)),
+                     mean_p=np.zeros((count, 3)), mean_R=np.tile(np.eye(3), (count, 1, 1)),
+                     gains=np.zeros((count, 2)), reference=np.zeros((count, 7)),
+                     grip=grip, events=np.array([close, release]))
+        weight = tmp_path / 'model.npz'
+        np.savez(weight, **model)
+        # These are all valid v4 archives; only one fits this controller's clock.
+        assert rollout.yaw.student.VisualIL(weight, expected_version=4).version == 4
+        if (count, close, release) == (775, 215, 640):
+            assert rollout.load_side_model(weight)['grip'].shape == (775,)
+        else:
+            with pytest.raises(ValueError, match='775 rows'):
+>               rollout.load_side_model(weight)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: module 'scripts.diagnostics.house_righting.rollout' has no attribute 'load_side_model'
+
+tests/test_house_model_pin.py:100: AttributeError
+___ test_rebuilt_v4_must_match_the_side_controllers_fixed_clock[775-214-640] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-wildpig2077/pytest-64/test_rebuilt_v4_must_match_the3')
+count = 775, close = 214, release = 640
+
+    @pytest.mark.parametrize("count,close,release", [(775, 215, 640), (774, 215, 640),
+                                                   (776, 215, 640), (775, 214, 640), (775, 215, 639)])
+    def test_rebuilt_v4_must_match_the_side_controllers_fixed_clock(tmp_path, count, close, release):
+        grip = np.ones(count)
+        grip[close:release] = -1.
+        model = dict(version=np.array(4), sigma=np.array(4), startup_end=np.array(close//2),
+                     grasp_raise_m=np.array(.005), beta=np.zeros((2, 5)), xy0=np.zeros((2, 2)),
+                     mean_p=np.zeros((count, 3)), mean_R=np.tile(np.eye(3), (count, 1, 1)),
+                     gains=np.zeros((count, 2)), reference=np.zeros((count, 7)),
+                     grip=grip, events=np.array([close, release]))
+        weight = tmp_path / 'model.npz'
+        np.savez(weight, **model)
+        # These are all valid v4 archives; only one fits this controller's clock.
+        assert rollout.yaw.student.VisualIL(weight, expected_version=4).version == 4
+        if (count, close, release) == (775, 215, 640):
+            assert rollout.load_side_model(weight)['grip'].shape == (775,)
+        else:
+            with pytest.raises(ValueError, match='775 rows'):
+>               rollout.load_side_model(weight)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: module 'scripts.diagnostics.house_righting.rollout' has no attribute 'load_side_model'
+
+tests/test_house_model_pin.py:100: AttributeError
+___ test_rebuilt_v4_must_match_the_side_controllers_fixed_clock[775-215-639] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-wildpig2077/pytest-64/test_rebuilt_v4_must_match_the4')
+count = 775, close = 215, release = 639
+
+    @pytest.mark.parametrize("count,close,release", [(775, 215, 640), (774, 215, 640),
+                                                   (776, 215, 640), (775, 214, 640), (775, 215, 639)])
+    def test_rebuilt_v4_must_match_the_side_controllers_fixed_clock(tmp_path, count, close, release):
+        grip = np.ones(count)
+        grip[close:release] = -1.
+        model = dict(version=np.array(4), sigma=np.array(4), startup_end=np.array(close//2),
+                     grasp_raise_m=np.array(.005), beta=np.zeros((2, 5)), xy0=np.zeros((2, 2)),
+                     mean_p=np.zeros((count, 3)), mean_R=np.tile(np.eye(3), (count, 1, 1)),
+                     gains=np.zeros((count, 2)), reference=np.zeros((count, 7)),
+                     grip=grip, events=np.array([close, release]))
+        weight = tmp_path / 'model.npz'
+        np.savez(weight, **model)
+        # These are all valid v4 archives; only one fits this controller's clock.
+        assert rollout.yaw.student.VisualIL(weight, expected_version=4).version == 4
+        if (count, close, release) == (775, 215, 640):
+            assert rollout.load_side_model(weight)['grip'].shape == (775,)
+        else:
+            with pytest.raises(ValueError, match='775 rows'):
+>               rollout.load_side_model(weight)
+                ^^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: module 'scripts.diagnostics.house_righting.rollout' has no attribute 'load_side_model'
+
+tests/test_house_model_pin.py:100: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_house_model_pin.py::test_rebuilt_v4_must_match_the_side_controllers_fixed_clock[775-215-640]
+FAILED tests/test_house_model_pin.py::test_rebuilt_v4_must_match_the_side_controllers_fixed_clock[774-215-640]
+FAILED tests/test_house_model_pin.py::test_rebuilt_v4_must_match_the_side_controllers_fixed_clock[776-215-640]
+FAILED tests/test_house_model_pin.py::test_rebuilt_v4_must_match_the_side_controllers_fixed_clock[775-214-640]
+FAILED tests/test_house_model_pin.py::test_rebuilt_v4_must_match_the_side_controllers_fixed_clock[775-215-639]
+5 failed, 12 passed in 0.17s

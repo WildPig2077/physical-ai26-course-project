@@ -1,0 +1,102 @@
+FF......FFFF                                                             [100%]
+=================================== FAILURES ===================================
+__________ test_rebuilt_checkpoint_requires_the_callers_explicit_pin ___________
+
+checkpoint = (PosixPath('/tmp/pytest-of-wildpig2077/pytest-61/test_rebuilt_checkpoint_requir0/model.npz'), 'fc8297074268f2946bbfbcfd179b17fb50a96660945b9173d41c30cd70429492', 'aa6818b8c4e87cd7dce9ca2d1688beee9f145aaefa7da853d1acb9bd86a1276b')
+
+    def test_rebuilt_checkpoint_requires_the_callers_explicit_pin(checkpoint):
+        path, actual, historical = checkpoint
+        with pytest.raises(ValueError, match="checkpoint"):
+>           rollout.check_checkpoint(path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'scripts.diagnostics.house_righting.rollout' has no attribute 'check_checkpoint'
+
+tests/test_house_model_pin.py:23: AttributeError
+_______ test_historical_default_and_legacy_archive_keep_the_original_pin _______
+
+checkpoint = (PosixPath('/tmp/pytest-of-wildpig2077/pytest-61/test_historical_default_and_le0/model.npz'), 'fc8297074268f2946bbfbcfd179b17fb50a96660945b9173d41c30cd70429492', 'aa6818b8c4e87cd7dce9ca2d1688beee9f145aaefa7da853d1acb9bd86a1276b')
+
+    def test_historical_default_and_legacy_archive_keep_the_original_pin(checkpoint):
+        path, actual, historical = checkpoint
+        with pytest.raises(ValueError, match="legacy"):
+>           rollout.check_checkpoint(path, actual, legacy=True)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'scripts.diagnostics.house_righting.rollout' has no attribute 'check_checkpoint'
+
+tests/test_house_model_pin.py:32: AttributeError
+_______________ test_both_cli_parsers_require_an_explicit_opt_in _______________
+
+checkpoint = (PosixPath('/tmp/pytest-of-wildpig2077/pytest-61/test_both_cli_parsers_require_0/model.npz'), 'fc8297074268f2946bbfbcfd179b17fb50a96660945b9173d41c30cd70429492', 'aa6818b8c4e87cd7dce9ca2d1688beee9f145aaefa7da853d1acb9bd86a1276b')
+
+    def test_both_cli_parsers_require_an_explicit_opt_in(checkpoint):
+        _, actual, _ = checkpoint
+        for parser, request in ((rollout.build_parser(), ["--out-dir", "new"]),
+                                (audit.build_parser(), ["run", "--out", "new.csv"])):
+            args = [*request, "--kind", "vision", "--model-dir", "v4"]
+>           assert parser.parse_args(args).model_sha256 is None
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Namespace' object has no attribute 'model_sha256'
+
+tests/test_house_model_pin.py:52: AttributeError
+_____________ test_new_pin_does_not_bypass_source_inventory_checks _____________
+
+checkpoint = (PosixPath('/tmp/pytest-of-wildpig2077/pytest-61/test_new_pin_does_not_bypass_s0/model.npz'), 'fc8297074268f2946bbfbcfd179b17fb50a96660945b9173d41c30cd70429492', 'aa6818b8c4e87cd7dce9ca2d1688beee9f145aaefa7da853d1acb9bd86a1276b')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x731e45d70ad0>
+
+    def test_new_pin_does_not_bypass_source_inventory_checks(checkpoint, monkeypatch):
+        path, actual, historical = checkpoint
+        monkeypatch.setattr(rollout, "source_files", lambda *a, **k: (path,))
+        manifest = {"model.npz": actual}
+>       assert audit.sources(manifest, path, model_sha256=actual) is False
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: sources() got an unexpected keyword argument 'model_sha256'
+
+tests/test_house_model_pin.py:60: TypeError
+_____________ test_batch_rejects_missing_or_changed_run_pin[None] ______________
+
+checkpoint = (PosixPath('/tmp/pytest-of-wildpig2077/pytest-61/test_batch_rejects_missing_or_0/model.npz'), 'fc8297074268f2946bbfbcfd179b17fb50a96660945b9173d41c30cd70429492', 'aa6818b8c4e87cd7dce9ca2d1688beee9f145aaefa7da853d1acb9bd86a1276b')
+declared = None
+
+    @pytest.mark.parametrize("declared", [None, "0" * 64])
+    def test_batch_rejects_missing_or_changed_run_pin(checkpoint, declared):
+        path, actual, _ = checkpoint
+        trial = dict(seed=9322, kind="vision", dt_s=1/60, camera_hz=30,
+                     prefix=440, cap=1200, window=[411, 440], task=rollout.paired.TASK,
+                     warmup_steps=5, raise_push=True, raise_mm=3)
+        if declared is not None:
+            trial["expected_model_sha256"] = declared
+        (path.parent / "trial.json").write_text(json.dumps(trial))
+        with pytest.raises(ValueError, match="trial checkpoint pin"):
+>           audit.batch(path.parent, "vision", path, raise_mm=3, pilot_seed=9322,
+                        model_sha256=actual)
+E           TypeError: batch() got an unexpected keyword argument 'model_sha256'
+
+tests/test_house_model_pin.py:77: TypeError
+_ test_batch_rejects_missing_or_changed_run_pin[0000000000000000000000000000000000000000000000000000000000000000] _
+
+checkpoint = (PosixPath('/tmp/pytest-of-wildpig2077/pytest-61/test_batch_rejects_missing_or_1/model.npz'), 'fc8297074268f2946bbfbcfd179b17fb50a96660945b9173d41c30cd70429492', 'aa6818b8c4e87cd7dce9ca2d1688beee9f145aaefa7da853d1acb9bd86a1276b')
+declared = '0000000000000000000000000000000000000000000000000000000000000000'
+
+    @pytest.mark.parametrize("declared", [None, "0" * 64])
+    def test_batch_rejects_missing_or_changed_run_pin(checkpoint, declared):
+        path, actual, _ = checkpoint
+        trial = dict(seed=9322, kind="vision", dt_s=1/60, camera_hz=30,
+                     prefix=440, cap=1200, window=[411, 440], task=rollout.paired.TASK,
+                     warmup_steps=5, raise_push=True, raise_mm=3)
+        if declared is not None:
+            trial["expected_model_sha256"] = declared
+        (path.parent / "trial.json").write_text(json.dumps(trial))
+        with pytest.raises(ValueError, match="trial checkpoint pin"):
+>           audit.batch(path.parent, "vision", path, raise_mm=3, pilot_seed=9322,
+                        model_sha256=actual)
+E           TypeError: batch() got an unexpected keyword argument 'model_sha256'
+
+tests/test_house_model_pin.py:77: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_house_model_pin.py::test_rebuilt_checkpoint_requires_the_callers_explicit_pin
+FAILED tests/test_house_model_pin.py::test_historical_default_and_legacy_archive_keep_the_original_pin
+FAILED tests/test_house_model_pin.py::test_both_cli_parsers_require_an_explicit_opt_in
+FAILED tests/test_house_model_pin.py::test_new_pin_does_not_bypass_source_inventory_checks
+FAILED tests/test_house_model_pin.py::test_batch_rejects_missing_or_changed_run_pin[None]
+FAILED tests/test_house_model_pin.py::test_batch_rejects_missing_or_changed_run_pin[0000000000000000000000000000000000000000000000000000000000000000]
+6 failed, 6 passed in 0.40s

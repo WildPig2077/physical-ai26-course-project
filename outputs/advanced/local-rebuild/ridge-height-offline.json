@@ -1,0 +1,38 @@
+[
+  {
+    "shift_mm": -19.5,
+    "drop_mm": 1.5,
+    "plan_ok": true,
+    "violations": [],
+    "bridge_mm": 5.738993559772789,
+    "roof_mm": 8.807115139532803,
+    "table_mm": 14.360365530934782
+  },
+  {
+    "shift_mm": -19.5,
+    "drop_mm": 2.5,
+    "plan_ok": true,
+    "violations": [],
+    "bridge_mm": 5.684142948393735,
+    "roof_mm": 8.807079800998967,
+    "table_mm": 13.36034884838716
+  },
+  {
+    "shift_mm": -19.5,
+    "drop_mm": 3.0,
+    "plan_ok": true,
+    "violations": [],
+    "bridge_mm": 5.6567695198576,
+    "roof_mm": 8.807126124112806,
+    "table_mm": 12.860327494631507
+  },
+  {
+    "shift_mm": -19.5,
+    "drop_mm": 3.5,
+    "plan_ok": true,
+    "violations": [],
+    "bridge_mm": 5.6293423911787865,
+    "roof_mm": 8.807062124097751,
+    "table_mm": 12.360340290765548
+  }
+]

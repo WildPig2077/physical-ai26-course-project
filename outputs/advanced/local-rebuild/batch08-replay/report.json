@@ -1,0 +1,1776 @@
+{
+  "dataset": "house_assembly_batch08_20261230",
+  "dataset_hashes": {
+    "data/chunk-000/file-000.parquet": "921f2c9973c6ce716fad8c176b75b22ea04bceac84316bdb7384c9abe082faa0",
+    "meta/info.json": "e3c2ae823b0f088d867429b63e69f9622da1a4fde7706efa2fd0131117a66433",
+    "meta/tasks.parquet": "f2341bdb9779196570dec707d36402e43a2f79f19bad23c2a42df3cc15213b6c"
+  },
+  "start_mode": "common",
+  "task": "HCIS-HouseAssembly-SingleArm-v0",
+  "sources": {
+    "replay_house_assembly.py": "3e9a95485e49b51b88f682c996194880a36240cdf5b4f07c38fd3f534214d96d",
+    "house_replay_data.py": "265e9161e7d1b15e65941aa53375a86a8521c51ce71e72e2665bedf6f10656e6",
+    "house_recording_order.py": "b4e6620d52b4ec8e9c246ef223c9dfdd2e8c88c9524a18ef8bbd931c1a96f7d9",
+    "startup.py": "75c977ef9e059ad1d7f75449444895027689cb6dfbc4e65c8f683da53f811244",
+    "success.py": "db5d0e2a6fbc13efa8271bcd9f2fb16ab19b0e8dd4fe2b8de10a821744e7e14d",
+    "house_assembly_env_cfg.py": "ed853e58768d62d549d15523aefeebaae26ae4612cb2523227ea660833e5974c",
+    "house_assembly.py": "7e970fe1b169aa5a96d1e4a135749a47262a9a123d4d64e05f5ddf3f31710854"
+  },
+  "assets": {
+    "green_block": "447d11636898424911f081eab36ae7f12844ebc5ca6679cf2e6983a7adfc2c2e",
+    "red_block": "ea0755103ca4d3c6f6f714ce3ffaa07fe6a0033836149f73d93abf8755cc0592"
+  },
+  "simulator_root": "\\\\wsl.localhost\\Ubuntu\\home\\wildpig2077\\desktop\\final-project\\physical-ai26-course-project\\packages\\simulator\\src\\simulator\\__init__.py",
+  "isaaclab_root": "C:\\physical-ai26-runtime\\dependencies\\IsaacLab\\source\\isaaclab\\isaaclab\\__init__.py",
+  "device": "NVIDIA GeForce RTX 5070 Ti",
+  "torch_version": "2.7.0+cu128",
+  "solver": 1,
+  "physics_dt_s": 0.016666666666666666,
+  "step_dt_s": 0.016666666666666666,
+  "warmup_steps": 5,
+  "settle_steps": 30,
+  "seed": 102,
+  "num_envs": 1,
+  "cameras": true,
+  "filters": {
+    "walls": [
+      "/World/envs/env_0/Scene/Temp/Assembly523/New47/Geom3D__190/Geom3D__190",
+      "/World/envs/env_0/Scene/Temp/Assembly523/New46/Geom3D__189/Geom3D__189",
+      "/World/envs/env_0/Scene/Temp/Assembly523/New_048/Geom3D_/Geom3D_"
+    ],
+    "table": [
+      "/World/envs/env_0/Scene/table/Meshes/table_0000"
+    ]
+  },
+  "configured_j2_rad": -0.5934119456780721,
+  "origins": [
+    [
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "recorded_window_uses_only_file_actions": true,
+  "planned_ids": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "estimated_teacher_prefix": false,
+  "initial_q_override": false,
+  "n_missing_slots": 0,
+  "episodes": [
+    {
+      "episode_index": 0,
+      "num_frames": 775,
+      "action_sha256": "e3cdbe10191423014c97c1af9e7e6d45dbfffebc169daaaad85c95229744049b",
+      "valid": true,
+      "first_sustained_step": 737,
+      "first_sustained_s": 12.283333333333333,
+      "final_sustained_ok": true,
+      "final_stable_steps": 68,
+      "max_stable_steps": 68,
+      "first_bilateral_step": 222,
+      "first_lift_30mm_step": 275,
+      "peak_lift_mm": 176.13160610198975,
+      "bilateral_steps": 420,
+      "warmup_wall_peak_N": 0.0,
+      "action_wall_steps": 0,
+      "peak_wall_N": 0.0,
+      "first_wall_step": null,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9809998273849487,
+      "terminal_table_load_N": 1.9619709253311157,
+      "max_start_error_rad": 0.0,
+      "recorded_j3_rad": 0.0,
+      "observed_j3_rad": 0.0,
+      "initial_max_speed_rad_s": 0.0,
+      "first_five_max_error_rad": 5.960464477539063e-08,
+      "q_mae_rad": 4.747440414121229e-07,
+      "max_q_error_rad": 1.1712312698364258e-05,
+      "end_measurements": {
+        "span_offset_m": 0.0014478829689323902,
+        "thick_offset_m": 0.0025695394724607468,
+        "up_offset_m": 0.03694959729909897,
+        "planar_error_m": 0.002949389396235347,
+        "support_gap_m": -5.401670932769775e-06,
+        "lowest_gap_m": -2.1269732314976864e-05,
+        "green_tilt_deg": 0.0,
+        "red_tilt_deg": 0.02797645516693592,
+        "yaw_align_deg": 0.6644077301025391,
+        "green_speed_m_s": 0.0006877468549646437,
+        "red_speed_m_s": 0.005123235750943422,
+        "finger_open_sum_m": 0.07999926805496216,
+        "tcp_clearance_m": 0.14247405529022217,
+        "measurement_valid": 1.0
+      },
+      "green_block_error_mm": {
+        "start": 0.0002457562368363142,
+        "median": 0.00011920928955078125,
+        "max": 0.011165335774421692,
+        "end": 0.0026495589409023523
+      },
+      "red_block_error_mm": {
+        "start": 5.9604644775390625e-05,
+        "median": 0.0010207024170085788,
+        "max": 0.013893509283661842,
+        "end": 0.011749411933124065
+      },
+      "start": {
+        "joint_pos": [
+          0.0,
+          -0.593411922454834,
+          0.0,
+          -2.356194496154785,
+          0.0,
+          1.5707963705062866,
+          0.7853981852531433,
+          0.03999999910593033,
+          0.03999999910593033
+        ],
+        "joint_vel": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lighting": [
+          4682.3427734375,
+          5483.12890625
+        ],
+        "light_color_rgb": [
+          0.75,
+          0.75,
+          0.75
+        ],
+        "instruction": "pick up the triangle and stack it on top of the bridge.",
+        "object_position": {
+          "green_block": [
+            3.3404529094696045,
+            0.784205973148346,
+            0.3998299241065979
+          ],
+          "red_block": [
+            3.4024152755737305,
+            0.9051167964935303,
+            0.3646728992462158
+          ]
+        },
+        "object_quat_wxyz": {
+          "green_block": [
+            0.6979215145111084,
+            -0.11361577361822128,
+            0.6979171633720398,
+            -0.11361654847860336
+          ],
+          "red_block": [
+            0.27059489488601685,
+            -0.27059850096702576,
+            0.6532867550849915,
+            0.6532772183418274
+          ]
+        },
+        "object_lin_vel": {
+          "green_block": [
+            -5.292671994538978e-05,
+            1.1156661457789596e-05,
+            -8.628419163869694e-05
+          ],
+          "red_block": [
+            5.437083382275887e-05,
+            -0.00018445019668433815,
+            -0.00016186566790565848
+          ]
+        },
+        "object_ang_vel": {
+          "green_block": [
+            -0.00011166543117724359,
+            -0.0024395433720201254,
+            -0.00018151690892409533
+          ],
+          "red_block": [
+            0.001022065058350563,
+            0.001687919721007347,
+            0.0008724015788175166
+          ]
+        },
+        "seed": 102,
+        "reset": {
+          "joint_pos": [
+            0.0,
+            -0.593411922454834,
+            0.0,
+            -2.356194496154785,
+            0.0,
+            1.5707963705062866,
+            0.7853981852531433,
+            0.03999999910593033,
+            0.03999999910593033
+          ],
+          "joint_vel": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "lighting": [
+            4682.3427734375,
+            5483.12890625
+          ],
+          "light_color_rgb": [
+            0.75,
+            0.75,
+            0.75
+          ],
+          "instruction": "pick up the triangle and stack it on top of the bridge.",
+          "object_position": {
+            "green_block": [
+              3.3404531478881836,
+              0.7842060327529907,
+              0.4050000011920929
+            ],
+            "red_block": [
+              3.4024152755737305,
+              0.9051167964935303,
+              0.375
+            ]
+          },
+          "object_quat_wxyz": {
+            "green_block": [
+              0.6979190111160278,
+              -0.1136149987578392,
+              0.6979190111160278,
+              -0.1136149987578392
+            ],
+            "red_block": [
+              0.27059799432754517,
+              -0.27059799432754517,
+              0.6532809734344482,
+              0.6532809734344482
+            ]
+          },
+          "object_lin_vel": {
+            "green_block": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "red_block": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "object_ang_vel": {
+            "green_block": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "red_block": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "warmup_steps": 5,
+        "warmup_action": [
+          0.0,
+          -0.593411922454834,
+          0.0,
+          -2.356194496154785,
+          0.0,
+          1.5707963705062866,
+          0.7853981852531433,
+          1.0
+        ]
+      },
+      "slot": 0,
+      "trace_file": "ep000.npz",
+      "trace_sha256": "a016a14da2f25d9ba325cd88f531e57b4fcf0c3431f7aa719f39683601e83e82",
+      "round_index": 0,
+      "seed": 102
+    },
+    {
+      "episode_index": 1,
+      "num_frames": 775,
+      "action_sha256": "2675a874abbac5e375dde4ee999e16e302233b1c77ccb7780496fde61c21a698",
+      "valid": true,
+      "first_sustained_step": 737,
+      "first_sustained_s": 12.283333333333333,
+      "final_sustained_ok": true,
+      "final_stable_steps": 68,
+      "max_stable_steps": 68,
+      "first_bilateral_step": 222,
+      "first_lift_30mm_step": 276,
+      "peak_lift_mm": 174.63994026184082,
+      "bilateral_steps": 420,
+      "warmup_wall_peak_N": 0.0,
+      "action_wall_steps": 0,
+      "peak_wall_N": 0.0,
+      "first_wall_step": null,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9809998273849487,
+      "terminal_table_load_N": 1.9619979858398438,
+      "max_start_error_rad": 0.0,
+      "recorded_j3_rad": 0.0,
+      "observed_j3_rad": 0.0,
+      "initial_max_speed_rad_s": 0.0,
+      "first_five_max_error_rad": 1.1641532182693481e-09,
+      "q_mae_rad": 1.0178629963775165e-05,
+      "max_q_error_rad": 0.0002396106719970703,
+      "end_measurements": {
+        "span_offset_m": 0.0009790075710043311,
+        "thick_offset_m": 0.0028281505219638348,
+        "up_offset_m": 0.036949899047613144,
+        "planar_error_m": 0.002992806490510702,
+        "support_gap_m": -5.09992241859436e-06,
+        "lowest_gap_m": -1.9628338122856803e-05,
+        "green_tilt_deg": 0.0,
+        "red_tilt_deg": 0.01978234015405178,
+        "yaw_align_deg": 0.6749268174171448,
+        "green_speed_m_s": 0.0003118782478850335,
+        "red_speed_m_s": 0.006232162471860647,
+        "finger_open_sum_m": 0.07999926805496216,
+        "tcp_clearance_m": 0.14260688424110413,
+        "measurement_valid": 1.0
+      },
+      "green_block_error_mm": {
+        "start": 0.00011920928955078125,
+        "median": 0.00011920928955078125,
+        "max": 0.000896054320037365,
+        "end": 0.0002980232238769531
+      },
+      "red_block_error_mm": {
+        "start": 0.0005960464477539062,
+        "median": 0.036708537489175797,
+        "max": 0.3034384250640869,
+        "end": 0.018293989822268486
+      },
+      "start": {
+        "joint_pos": [
+          0.0,
+          -0.593411922454834,
+          0.0,
+          -2.356194496154785,
+          0.0,
+          1.5707963705062866,
+          0.7853981852531433,
+          0.03999999910593033,
+          0.03999999910593033
+        ],
+        "joint_vel": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lighting": [
+          5416.265625,
+          5779.80419921875
+        ],
+        "light_color_rgb": [
+          0.75,
+          0.75,
+          0.75
+        ],
+        "instruction": "pick up the triangle and stack it on top of the bridge.",
+        "object_position": {
+          "green_block": [
+            3.2568178176879883,
+            0.7930750250816345,
+            0.3998298943042755
+          ],
+          "red_block": [
+            3.469511032104492,
+            0.9061611890792847,
+            0.36467233300209045
+          ]
+        },
+        "object_quat_wxyz": {
+          "green_block": [
+            0.6979199647903442,
+            -0.11361662298440933,
+            0.6979184150695801,
+            -0.1136169508099556
+          ],
+          "red_block": [
+            0.2705989181995392,
+            -0.2705976068973541,
+            0.6532805562019348,
+            0.653282105922699
+          ]
+        },
+        "object_lin_vel": {
+          "green_block": [
+            -3.2213116355706006e-05,
+            8.26092127681477e-06,
+            -0.00010071113501908258
+          ],
+          "red_block": [
+            4.831213300349191e-05,
+            -0.00021264300448819995,
+            -0.00011500524124130607
+          ]
+        },
+        "object_ang_vel": {
+          "green_block": [
+            -0.0004793297266587615,
+            -0.0011542768916115165,
+            1.9728762708837166e-05
+          ],
+          "red_block": [
+            0.0020924201235175133,
+            0.0019715363159775734,
+            0.0009644273668527603
+          ]
+        },
+        "seed": 103,
+        "reset": {
+          "joint_pos": [
+            0.0,
+            -0.593411922454834,
+            0.0,
+            -2.356194496154785,
+            0.0,
+            1.5707963705062866,
+            0.7853981852531433,
+            0.03999999910593033,
+            0.03999999910593033
+          ],
+          "joint_vel": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "lighting": [
+            5416.265625,
+            5779.80419921875
+          ],
+          "light_color_rgb": [
+            0.75,
+            0.75,
+            0.75
+          ],
+          "instruction": "pick up the triangle and stack it on top of the bridge.",
+          "object_position": {
+            "green_block": [
+              3.2568178176879883,
+              0.793074905872345,
+              0.4050000011920929
+            ],
+            "red_block": [
+              3.469511032104492,
+              0.9061611890792847,
+              0.375
+            ]
+          },
+          "object_quat_wxyz": {
+            "green_block": [
+              0.6979190111160278,
+              -0.1136149987578392,
+              0.6979190111160278,
+              -0.1136149987578392
+            ],
+            "red_block": [
+              0.27059799432754517,
+              -0.27059799432754517,
+              0.6532809734344482,
+              0.6532809734344482
+            ]
+          },
+          "object_lin_vel": {
+            "green_block": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "red_block": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "object_ang_vel": {
+            "green_block": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "red_block": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "warmup_steps": 5,
+        "warmup_action": [
+          0.0,
+          -0.593411922454834,
+          0.0,
+          -2.356194496154785,
+          0.0,
+          1.5707963705062866,
+          0.7853981852531433,
+          1.0
+        ]
+      },
+      "slot": 0,
+      "trace_file": "ep001.npz",
+      "trace_sha256": "51327e774dd6e47ec65e51ab67b8e05ef6dcc4a13fb318abe0a1a8228591bbd4",
+      "round_index": 1,
+      "seed": 103
+    },
+    {
+      "episode_index": 2,
+      "num_frames": 775,
+      "action_sha256": "54a634b7a302b4b552a5b4acc6f79b21afa1bac4bbbd6a5209e10b219c100ca8",
+      "valid": true,
+      "first_sustained_step": 740,
+      "first_sustained_s": 12.333333333333334,
+      "final_sustained_ok": true,
+      "final_stable_steps": 65,
+      "max_stable_steps": 65,
+      "first_bilateral_step": 222,
+      "first_lift_30mm_step": 276,
+      "peak_lift_mm": 178.19172143936157,
+      "bilateral_steps": 420,
+      "warmup_wall_peak_N": 0.0,
+      "action_wall_steps": 0,
+      "peak_wall_N": 0.0,
+      "first_wall_step": null,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9810022115707397,
+      "terminal_table_load_N": 1.9619991779327393,
+      "max_start_error_rad": 0.0,
+      "recorded_j3_rad": 0.0,
+      "observed_j3_rad": 0.0,
+      "initial_max_speed_rad_s": 0.0,
+      "first_five_max_error_rad": 5.960464477539063e-08,
+      "q_mae_rad": 1.2840959016102715e-06,
+      "max_q_error_rad": 5.060434341430664e-05,
+      "end_measurements": {
+        "span_offset_m": 0.0009444630704820156,
+        "thick_offset_m": 0.00392516003921628,
+        "up_offset_m": 0.03695090115070343,
+        "planar_error_m": 0.004037188831716776,
+        "support_gap_m": -4.0996819734573364e-06,
+        "lowest_gap_m": -1.7795711755752563e-05,
+        "green_tilt_deg": 0.0,
+        "red_tilt_deg": 0.01978234015405178,
+        "yaw_align_deg": 0.5116726160049438,
+        "green_speed_m_s": 0.0004209627222735435,
+        "red_speed_m_s": 0.00472046947106719,
+        "finger_open_sum_m": 0.0799999088048935,
+        "tcp_clearance_m": 0.14679604768753052,
+        "measurement_valid": 1.0
+      },
+      "green_block_error_mm": {
+        "start": 0.00028115452732890844,
+        "median": 0.00026151430211029947,
+        "max": 0.002574065001681447,
+        "end": 0.0016499293269589543
+      },
+      "red_block_error_mm": {
+        "start": 0.0005960464477539062,
+        "median": 0.01015594694763422,
+        "max": 0.04020819440484047,
+        "end": 0.009888848289847374
+      },
+      "start": {
+        "joint_pos": [
+          0.0,
+          -0.593411922454834,
+          0.0,
+          -2.356194496154785,
+          0.0,
+          1.5707963705062866,
+          0.7853981852531433,
+          0.03999999910593033,
+          0.03999999910593033
+        ],
+        "joint_vel": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lighting": [
+          4833.30859375,
+          5542.1611328125
+        ],
+        "light_color_rgb": [
+          0.75,
+          0.75,
+          0.75
+        ],
+        "instruction": "pick up the triangle and stack it on top of the bridge.",
+        "object_position": {
+          "green_block": [
+            3.2456159591674805,
+            0.9187489151954651,
+            0.3998296856880188
+          ],
+          "red_block": [
+            3.3631248474121094,
+            0.8787195682525635,
+            0.36467233300209045
+          ]
+        },
+        "object_quat_wxyz": {
+          "green_block": [
+            0.6979218125343323,
+            -0.11361844837665558,
+            0.6979160904884338,
+            -0.11361782252788544
+          ],
+          "red_block": [
+            0.2705990970134735,
+            -0.27059751749038696,
+            0.6532804369926453,
+            0.6532821655273438
+          ]
+        },
+        "object_lin_vel": {
+          "green_block": [
+            -5.0858358008554205e-05,
+            3.0774219339946285e-05,
+            -0.00011940094555029646
+          ],
+          "red_block": [
+            4.798650479642674e-05,
+            -0.00021248059056233615,
+            -0.0001158267623395659
+          ]
+        },
+        "object_ang_vel": {
+          "green_block": [
+            -0.0019294549711048603,
+            -0.0019797617569565773,
+            9.912912355503067e-05
+          ],
+          "red_block": [
+            0.0020788502879440784,
+            0.001971891149878502,
+            0.0009663560194894671
+          ]
+        },
+        "seed": 104,
+        "reset": {
+          "joint_pos": [
+            0.0,
+            -0.593411922454834,
+            0.0,
+            -2.356194496154785,
+            0.0,
+            1.5707963705062866,
+            0.7853981852531433,
+            0.03999999910593033,
+            0.03999999910593033
+          ],
+          "joint_vel": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "lighting": [
+            4833.30859375,
+            5542.1611328125
+          ],
+          "light_color_rgb": [
+            0.75,
+            0.75,
+            0.75
+          ],
+          "instruction": "pick up the triangle and stack it on top of the bridge.",
+          "object_position": {
+            "green_block": [
+              3.2456159591674805,
+              0.9187487959861755,
+              0.4050000011920929
+            ],
+            "red_block": [
+              3.3631248474121094,
+              0.8787195682525635,
+              0.375
+            ]
+          },
+          "object_quat_wxyz": {
+            "green_block": [
+              0.6979190111160278,
+              -0.1136149987578392,
+              0.6979190111160278,
+              -0.1136149987578392
+            ],
+            "red_block": [
+              0.27059799432754517,
+              -0.27059799432754517,
+              0.6532809734344482,
+              0.6532809734344482
+            ]
+          },
+          "object_lin_vel": {
+            "green_block": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "red_block": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "object_ang_vel": {
+            "green_block": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "red_block": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "warmup_steps": 5,
+        "warmup_action": [
+          0.0,
+          -0.593411922454834,
+          0.0,
+          -2.356194496154785,
+          0.0,
+          1.5707963705062866,
+          0.7853981852531433,
+          1.0
+        ]
+      },
+      "slot": 0,
+      "trace_file": "ep002.npz",
+      "trace_sha256": "d299b5871d35afd72b27cf437fe0f00473de6335691e3a65572091c240fbf23c",
+      "round_index": 2,
+      "seed": 104
+    },
+    {
+      "episode_index": 3,
+      "num_frames": 775,
+      "action_sha256": "609d7bfdd3b1036222ac7c13ac1fc22178c74efe12c5e622edf37ee4787f61a0",
+      "valid": true,
+      "first_sustained_step": 739,
+      "first_sustained_s": 12.316666666666666,
+      "final_sustained_ok": true,
+      "final_stable_steps": 66,
+      "max_stable_steps": 66,
+      "first_bilateral_step": 222,
+      "first_lift_30mm_step": 274,
+      "peak_lift_mm": 177.92224884033203,
+      "bilateral_steps": 420,
+      "warmup_wall_peak_N": 0.0,
+      "action_wall_steps": 0,
+      "peak_wall_N": 0.0,
+      "first_wall_step": null,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9820953011512756,
+      "terminal_table_load_N": 1.9631729125976562,
+      "max_start_error_rad": 0.0,
+      "recorded_j3_rad": 0.0,
+      "observed_j3_rad": 0.0,
+      "initial_max_speed_rad_s": 0.0,
+      "first_five_max_error_rad": 9.313225746154785e-10,
+      "q_mae_rad": 2.255076623214336e-07,
+      "max_q_error_rad": 5.245208740234375e-06,
+      "end_measurements": {
+        "span_offset_m": 0.002284958027303219,
+        "thick_offset_m": 0.009318852797150612,
+        "up_offset_m": 0.03695341572165489,
+        "planar_error_m": 0.00959489680826664,
+        "support_gap_m": -1.5813857316970825e-06,
+        "lowest_gap_m": -2.3851334844948724e-05,
+        "green_tilt_deg": 0.0,
+        "red_tilt_deg": 0.03956468030810356,
+        "yaw_align_deg": 1.2937685251235962,
+        "green_speed_m_s": 0.00019602487736847252,
+        "red_speed_m_s": 0.004855876788496971,
+        "finger_open_sum_m": 0.07999963313341141,
+        "tcp_clearance_m": 0.14634698629379272,
+        "measurement_valid": 1.0
+      },
+      "green_block_error_mm": {
+        "start": 6.664002285106108e-05,
+        "median": 6.664002285106108e-05,
+        "max": 0.04806622117757797,
+        "end": 0.04793936759233475
+      },
+      "red_block_error_mm": {
+        "start": 0.0,
+        "median": 0.0009830249473452568,
+        "max": 0.0734223797917366,
+        "end": 0.07244473695755005
+      },
+      "start": {
+        "joint_pos": [
+          0.0,
+          -0.593411922454834,
+          0.0,
+          -2.356194496154785,
+          0.0,
+          1.5707963705062866,
+          0.7853981852531433,
+          0.03999999910593033,
+          0.03999999910593033
+        ],
+        "joint_vel": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lighting": [
+          5082.388671875,
+          5858.00390625
+        ],
+        "light_color_rgb": [
+          0.75,
+          0.75,
+          0.75
+        ],
+        "instruction": "pick up the triangle and stack it on top of the bridge.",
+        "object_position": {
+          "green_block": [
+            3.330328941345215,
+            0.856087327003479,
+            0.39982983469963074
+          ],
+          "red_block": [
+            3.454239845275879,
+            0.8527652025222778,
+            0.36467233300209045
+          ]
+        },
+        "object_quat_wxyz": {
+          "green_block": [
+            0.6979217529296875,
+            -0.1136171743273735,
+            0.6979166865348816,
+            -0.11361638456583023
+          ],
+          "red_block": [
+            0.2705990970134735,
+            -0.27059757709503174,
+            0.6532804369926453,
+            0.6532822251319885
+          ]
+        },
+        "object_lin_vel": {
+          "green_block": [
+            -5.435163984657265e-05,
+            1.308382888964843e-05,
+            -7.943995296955109e-05
+          ],
+          "red_block": [
+            4.752866516355425e-05,
+            -0.00021280536020640284,
+            -0.00012315866479184479
+          ]
+        },
+        "object_ang_vel": {
+          "green_block": [
+            -0.0006798365502618253,
+            -0.002591256983578205,
+            6.10529059485998e-06
+          ],
+          "red_block": [
+            0.001985645852982998,
+            0.002040222752839327,
+            0.0009801654377952218
+          ]
+        },
+        "seed": 105,
+        "reset": {
+          "joint_pos": [
+            0.0,
+            -0.593411922454834,
+            0.0,
+            -2.356194496154785,
+            0.0,
+            1.5707963705062866,
+            0.7853981852531433,
+            0.03999999910593033,
+            0.03999999910593033
+          ],
+          "joint_vel": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "lighting": [
+            5082.388671875,
+            5858.00390625
+          ],
+          "light_color_rgb": [
+            0.75,
+            0.75,
+            0.75
+          ],
+          "instruction": "pick up the triangle and stack it on top of the bridge.",
+          "object_position": {
+            "green_block": [
+              3.330328941345215,
+              0.856087327003479,
+              0.4050000011920929
+            ],
+            "red_block": [
+              3.454239845275879,
+              0.8527652025222778,
+              0.375
+            ]
+          },
+          "object_quat_wxyz": {
+            "green_block": [
+              0.6979190111160278,
+              -0.1136149987578392,
+              0.6979190111160278,
+              -0.1136149987578392
+            ],
+            "red_block": [
+              0.27059799432754517,
+              -0.27059799432754517,
+              0.6532809734344482,
+              0.6532809734344482
+            ]
+          },
+          "object_lin_vel": {
+            "green_block": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "red_block": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "object_ang_vel": {
+            "green_block": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "red_block": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "warmup_steps": 5,
+        "warmup_action": [
+          0.0,
+          -0.593411922454834,
+          0.0,
+          -2.356194496154785,
+          0.0,
+          1.5707963705062866,
+          0.7853981852531433,
+          1.0
+        ]
+      },
+      "slot": 0,
+      "trace_file": "ep003.npz",
+      "trace_sha256": "423bb907f9d6a3ef46e2650344a4fa5ebd041d2e71898fb234e3c076798df0e1",
+      "round_index": 3,
+      "seed": 105
+    },
+    {
+      "episode_index": 4,
+      "num_frames": 775,
+      "action_sha256": "57a1359c8c7b0914fba85c37855fbce405a4948b136be81f725d6e3656002c91",
+      "valid": true,
+      "first_sustained_step": 739,
+      "first_sustained_s": 12.316666666666666,
+      "final_sustained_ok": true,
+      "final_stable_steps": 66,
+      "max_stable_steps": 66,
+      "first_bilateral_step": 222,
+      "first_lift_30mm_step": 272,
+      "peak_lift_mm": 180.06283044815063,
+      "bilateral_steps": 420,
+      "warmup_wall_peak_N": 0.0,
+      "action_wall_steps": 0,
+      "peak_wall_N": 0.0,
+      "first_wall_step": null,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9810018539428711,
+      "terminal_table_load_N": 1.9620003700256348,
+      "max_start_error_rad": 0.0,
+      "recorded_j3_rad": 0.0,
+      "observed_j3_rad": 0.0,
+      "initial_max_speed_rad_s": 0.0,
+      "first_five_max_error_rad": 1.1641532182693481e-09,
+      "q_mae_rad": 3.751919166461448e-07,
+      "max_q_error_rad": 2.6464462280273438e-05,
+      "end_measurements": {
+        "span_offset_m": 0.002078440971672535,
+        "thick_offset_m": 0.0033189239911735058,
+        "up_offset_m": 0.036950524896383286,
+        "planar_error_m": 0.003916014917194843,
+        "support_gap_m": -4.474073648452759e-06,
+        "lowest_gap_m": -2.0456500351428986e-05,
+        "green_tilt_deg": 0.0,
+        "red_tilt_deg": 0.02797645516693592,
+        "yaw_align_deg": 0.6094145774841309,
+        "green_speed_m_s": 0.00038114082417450845,
+        "red_speed_m_s": 0.005311945453286171,
+        "finger_open_sum_m": 0.07999962568283081,
+        "tcp_clearance_m": 0.1458042860031128,
+        "measurement_valid": 1.0
+      },
+      "green_block_error_mm": {
+        "start": 2.9802322387695312e-05,
+        "median": 0.0,
+        "max": 0.0004842304333578795,
+        "end": 5.9604644775390625e-05
+      },
+      "red_block_error_mm": {
+        "start": 0.0006258487701416016,
+        "median": 0.0016214216593652964,
+        "max": 0.012600885704159737,
+        "end": 0.0020863753743469715
+      },
+      "start": {
+        "joint_pos": [
+          0.0,
+          -0.593411922454834,
+          0.0,
+          -2.356194496154785,
+          0.0,
+          1.5707963705062866,
+          0.7853981852531433,
+          0.03999999910593033,
+          0.03999999910593033
+        ],
+        "joint_vel": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lighting": [
+          4617.73828125,
+          5396.64599609375
+        ],
+        "light_color_rgb": [
+          0.75,
+          0.75,
+          0.75
+        ],
+        "instruction": "pick up the triangle and stack it on top of the bridge.",
+        "object_position": {
+          "green_block": [
+            3.2927966117858887,
+            0.8612985014915466,
+            0.3998298645019531
+          ],
+          "red_block": [
+            3.37937593460083,
+            0.8305096626281738,
+            0.36467230319976807
+          ]
+        },
+        "object_quat_wxyz": {
+          "green_block": [
+            0.6979197263717651,
+            -0.11361702531576157,
+            0.6979187726974487,
+            -0.11361628025770187
+          ],
+          "red_block": [
+            0.2705991566181183,
+            -0.2705976068973541,
+            0.65328049659729,
+            0.6532822251319885
+          ]
+        },
+        "object_lin_vel": {
+          "green_block": [
+            -2.1990848836139776e-05,
+            1.662353315623477e-05,
+            -8.31854049465619e-05
+          ],
+          "red_block": [
+            4.8117333790287375e-05,
+            -0.0002129045460605994,
+            -0.00012614030856639147
+          ]
+        },
+        "object_ang_vel": {
+          "green_block": [
+            -0.0007814920973032713,
+            -0.0006517661968246102,
+            -5.2292329201009125e-05
+          ],
+          "red_block": [
+            0.0019390331581234932,
+            0.0020860193762928247,
+            0.0009840691927820444
+          ]
+        },
+        "seed": 106,
+        "reset": {
+          "joint_pos": [
+            0.0,
+            -0.593411922454834,
+            0.0,
+            -2.356194496154785,
+            0.0,
+            1.5707963705062866,
+            0.7853981852531433,
+            0.03999999910593033,
+            0.03999999910593033
+          ],
+          "joint_vel": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "lighting": [
+            4617.73828125,
+            5396.64599609375
+          ],
+          "light_color_rgb": [
+            0.75,
+            0.75,
+            0.75
+          ],
+          "instruction": "pick up the triangle and stack it on top of the bridge.",
+          "object_position": {
+            "green_block": [
+              3.2927966117858887,
+              0.8612985014915466,
+              0.4050000011920929
+            ],
+            "red_block": [
+              3.37937593460083,
+              0.8305096626281738,
+              0.375
+            ]
+          },
+          "object_quat_wxyz": {
+            "green_block": [
+              0.6979190111160278,
+              -0.1136149987578392,
+              0.6979190111160278,
+              -0.1136149987578392
+            ],
+            "red_block": [
+              0.27059799432754517,
+              -0.27059799432754517,
+              0.6532809734344482,
+              0.6532809734344482
+            ]
+          },
+          "object_lin_vel": {
+            "green_block": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "red_block": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "object_ang_vel": {
+            "green_block": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "red_block": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "warmup_steps": 5,
+        "warmup_action": [
+          0.0,
+          -0.593411922454834,
+          0.0,
+          -2.356194496154785,
+          0.0,
+          1.5707963705062866,
+          0.7853981852531433,
+          1.0
+        ]
+      },
+      "slot": 0,
+      "trace_file": "ep004.npz",
+      "trace_sha256": "5d76125df82b11a3d41413c21f67bd7a2b609cb25949413fc473c9f7d804554f",
+      "round_index": 4,
+      "seed": 106
+    },
+    {
+      "episode_index": 5,
+      "num_frames": 775,
+      "action_sha256": "d4aa433345100c72fe6bdf64f261582a4d873455e97c60c573441d8524cf037d",
+      "valid": true,
+      "first_sustained_step": 741,
+      "first_sustained_s": 12.35,
+      "final_sustained_ok": true,
+      "final_stable_steps": 64,
+      "max_stable_steps": 64,
+      "first_bilateral_step": 222,
+      "first_lift_30mm_step": 276,
+      "peak_lift_mm": 175.26715993881226,
+      "bilateral_steps": 420,
+      "warmup_wall_peak_N": 0.0,
+      "action_wall_steps": 0,
+      "peak_wall_N": 0.0,
+      "first_wall_step": null,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9809978604316711,
+      "terminal_table_load_N": 1.9619964361190796,
+      "max_start_error_rad": 0.0,
+      "recorded_j3_rad": 0.0,
+      "observed_j3_rad": 0.0,
+      "initial_max_speed_rad_s": 0.0,
+      "first_five_max_error_rad": 9.313225746154785e-10,
+      "q_mae_rad": 4.82881223433651e-05,
+      "max_q_error_rad": 0.0002809762954711914,
+      "end_measurements": {
+        "span_offset_m": 0.0004025550442747772,
+        "thick_offset_m": 0.002345104468986392,
+        "up_offset_m": 0.03694791719317436,
+        "planar_error_m": 0.002379404380917549,
+        "support_gap_m": -7.081776857376099e-06,
+        "lowest_gap_m": -2.439421041344758e-05,
+        "green_tilt_deg": 0.0,
+        "red_tilt_deg": 0.03426402062177658,
+        "yaw_align_deg": 0.6510199308395386,
+        "green_speed_m_s": 0.0009120683535002172,
+        "red_speed_m_s": 0.006598584353923798,
+        "finger_open_sum_m": 0.07999987155199051,
+        "tcp_clearance_m": 0.14669495820999146,
+        "measurement_valid": 1.0
+      },
+      "green_block_error_mm": {
+        "start": 0.00017881393432617188,
+        "median": 0.0002980232238769531,
+        "max": 0.006226331926882267,
+        "end": 0.0015750182792544365
+      },
+      "red_block_error_mm": {
+        "start": 0.0005990192294120789,
+        "median": 0.18727314472198486,
+        "max": 0.34953799843788147,
+        "end": 0.19518068432807922
+      },
+      "start": {
+        "joint_pos": [
+          0.0,
+          -0.593411922454834,
+          0.0,
+          -2.356194496154785,
+          0.0,
+          1.5707963705062866,
+          0.7853981852531433,
+          0.03999999910593033,
+          0.03999999910593033
+        ],
+        "joint_vel": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lighting": [
+          5348.36181640625,
+          5802.94287109375
+        ],
+        "light_color_rgb": [
+          0.75,
+          0.75,
+          0.75
+        ],
+        "instruction": "pick up the triangle and stack it on top of the bridge.",
+        "object_position": {
+          "green_block": [
+            3.337092161178589,
+            0.8914896845817566,
+            0.3998296856880188
+          ],
+          "red_block": [
+            3.445281982421875,
+            0.9049827456474304,
+            0.3646728992462158
+          ]
+        },
+        "object_quat_wxyz": {
+          "green_block": [
+            0.6979219913482666,
+            -0.11361763626337051,
+            0.6979162096977234,
+            -0.11361761391162872
+          ],
+          "red_block": [
+            0.2705949544906616,
+            -0.27059832215309143,
+            0.6532863974571228,
+            0.6532776355743408
+          ]
+        },
+        "object_lin_vel": {
+          "green_block": [
+            -6.378054240485653e-05,
+            6.084446795284748e-07,
+            -0.0001328545477008447
+          ],
+          "red_block": [
+            5.44130707567092e-05,
+            -0.00018477352568879724,
+            -0.00016163691179826856
+          ]
+        },
+        "object_ang_vel": {
+          "green_block": [
+            -0.0010227413149550557,
+            -0.0029616246465593576,
+            0.0004313723184168339
+          ],
+          "red_block": [
+            0.0010067616822198033,
+            0.0016795796109363437,
+            0.0008746763924136758
+          ]
+        },
+        "seed": 107,
+        "reset": {
+          "joint_pos": [
+            0.0,
+            -0.593411922454834,
+            0.0,
+            -2.356194496154785,
+            0.0,
+            1.5707963705062866,
+            0.7853981852531433,
+            0.03999999910593033,
+            0.03999999910593033
+          ],
+          "joint_vel": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "lighting": [
+            5348.36181640625,
+            5802.94287109375
+          ],
+          "light_color_rgb": [
+            0.75,
+            0.75,
+            0.75
+          ],
+          "instruction": "pick up the triangle and stack it on top of the bridge.",
+          "object_position": {
+            "green_block": [
+              3.337092399597168,
+              0.8914895057678223,
+              0.4050000011920929
+            ],
+            "red_block": [
+              3.445281982421875,
+              0.9049828052520752,
+              0.375
+            ]
+          },
+          "object_quat_wxyz": {
+            "green_block": [
+              0.6979190111160278,
+              -0.1136149987578392,
+              0.6979190111160278,
+              -0.1136149987578392
+            ],
+            "red_block": [
+              0.27059799432754517,
+              -0.27059799432754517,
+              0.6532809734344482,
+              0.6532809734344482
+            ]
+          },
+          "object_lin_vel": {
+            "green_block": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "red_block": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "object_ang_vel": {
+            "green_block": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "red_block": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "warmup_steps": 5,
+        "warmup_action": [
+          0.0,
+          -0.593411922454834,
+          0.0,
+          -2.356194496154785,
+          0.0,
+          1.5707963705062866,
+          0.7853981852531433,
+          1.0
+        ]
+      },
+      "slot": 0,
+      "trace_file": "ep005.npz",
+      "trace_sha256": "5db4ea7faae54e27904c83d94d462010a1eefdae4264465fa30017709611d330",
+      "round_index": 5,
+      "seed": 107
+    },
+    {
+      "episode_index": 6,
+      "num_frames": 775,
+      "action_sha256": "1e2aae835d0f1f47bef3e744910fb9e922a6770a58fd9d219f9288437271356a",
+      "valid": true,
+      "first_sustained_step": 736,
+      "first_sustained_s": 12.266666666666666,
+      "final_sustained_ok": true,
+      "final_stable_steps": 69,
+      "max_stable_steps": 69,
+      "first_bilateral_step": 222,
+      "first_lift_30mm_step": 276,
+      "peak_lift_mm": 175.2340793609619,
+      "bilateral_steps": 420,
+      "warmup_wall_peak_N": 0.0,
+      "action_wall_steps": 0,
+      "peak_wall_N": 0.0,
+      "first_wall_step": null,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9807405471801758,
+      "terminal_table_load_N": 1.9617359638214111,
+      "max_start_error_rad": 0.0,
+      "recorded_j3_rad": 0.0,
+      "observed_j3_rad": 0.0,
+      "initial_max_speed_rad_s": 0.0,
+      "first_five_max_error_rad": 1.1641532182693481e-09,
+      "q_mae_rad": 4.753621033160016e-05,
+      "max_q_error_rad": 0.00029146671295166016,
+      "end_measurements": {
+        "span_offset_m": 0.0017029008595272899,
+        "thick_offset_m": 0.004022249951958656,
+        "up_offset_m": 0.036950964480638504,
+        "planar_error_m": 0.0043678791262209415,
+        "support_gap_m": -4.034489393234253e-06,
+        "lowest_gap_m": -1.8713968529482372e-05,
+        "green_tilt_deg": 0.0,
+        "red_tilt_deg": 0.01978234015405178,
+        "yaw_align_deg": 0.5496522188186646,
+        "green_speed_m_s": 0.00031850882805883884,
+        "red_speed_m_s": 0.005075863562524319,
+        "finger_open_sum_m": 0.07999931275844574,
+        "tcp_clearance_m": 0.1433154046535492,
+        "measurement_valid": 1.0
+      },
+      "green_block_error_mm": {
+        "start": 0.00013328004570212215,
+        "median": 0.00014901161193847656,
+        "max": 0.0035623437725007534,
+        "end": 0.0009652457083575428
+      },
+      "red_block_error_mm": {
+        "start": 0.0005693725543096662,
+        "median": 0.34185484051704407,
+        "max": 0.5161716938018799,
+        "end": 0.34656476974487305
+      },
+      "start": {
+        "joint_pos": [
+          0.0,
+          -0.593411922454834,
+          0.0,
+          -2.356194496154785,
+          0.0,
+          1.5707963705062866,
+          0.7853981852531433,
+          0.03999999910593033,
+          0.03999999910593033
+        ],
+        "joint_vel": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "lighting": [
+          4506.8115234375,
+          5360.92919921875
+        ],
+        "light_color_rgb": [
+          0.75,
+          0.75,
+          0.75
+        ],
+        "instruction": "pick up the triangle and stack it on top of the bridge.",
+        "object_position": {
+          "green_block": [
+            3.2695765495300293,
+            0.8084732890129089,
+            0.3998299241065979
+          ],
+          "red_block": [
+            3.387000560760498,
+            0.9254576563835144,
+            0.36467286944389343
+          ]
+        },
+        "object_quat_wxyz": {
+          "green_block": [
+            0.6979207396507263,
+            -0.11361636966466904,
+            0.6979174613952637,
+            -0.1136181429028511
+          ],
+          "red_block": [
+            0.27059510350227356,
+            -0.2705984115600586,
+            0.6532861590385437,
+            0.6532777547836304
+          ]
+        },
+        "object_lin_vel": {
+          "green_block": [
+            -4.106972846784629e-05,
+            1.3560414117819164e-05,
+            -9.915271948557347e-05
+          ],
+          "red_block": [
+            5.4192871175473556e-05,
+            -0.00018491744413040578,
+            -0.00015728262951597571
+          ]
+        },
+        "object_ang_vel": {
+          "green_block": [
+            -0.001244077691808343,
+            -0.001732064294628799,
+            0.00024262700753752142
+          ],
+          "red_block": [
+            0.001051316736266017,
+            0.0016503307269886136,
+            0.000870951043907553
+          ]
+        },
+        "seed": 108,
+        "reset": {
+          "joint_pos": [
+            0.0,
+            -0.593411922454834,
+            0.0,
+            -2.356194496154785,
+            0.0,
+            1.5707963705062866,
+            0.7853981852531433,
+            0.03999999910593033,
+            0.03999999910593033
+          ],
+          "joint_vel": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "lighting": [
+            4506.8115234375,
+            5360.92919921875
+          ],
+          "light_color_rgb": [
+            0.75,
+            0.75,
+            0.75
+          ],
+          "instruction": "pick up the triangle and stack it on top of the bridge.",
+          "object_position": {
+            "green_block": [
+              3.2695765495300293,
+              0.8084731698036194,
+              0.4050000011920929
+            ],
+            "red_block": [
+              3.387000560760498,
+              0.9254577159881592,
+              0.375
+            ]
+          },
+          "object_quat_wxyz": {
+            "green_block": [
+              0.6979190111160278,
+              -0.1136149987578392,
+              0.6979190111160278,
+              -0.1136149987578392
+            ],
+            "red_block": [
+              0.27059799432754517,
+              -0.27059799432754517,
+              0.6532809734344482,
+              0.6532809734344482
+            ]
+          },
+          "object_lin_vel": {
+            "green_block": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "red_block": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "object_ang_vel": {
+            "green_block": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "red_block": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "warmup_steps": 5,
+        "warmup_action": [
+          0.0,
+          -0.593411922454834,
+          0.0,
+          -2.356194496154785,
+          0.0,
+          1.5707963705062866,
+          0.7853981852531433,
+          1.0
+        ]
+      },
+      "slot": 0,
+      "trace_file": "ep006.npz",
+      "trace_sha256": "d661777aebc2858773878267eb87372b7fd1c134c102d987de232f653fc4bfc6",
+      "round_index": 6,
+      "seed": 108
+    }
+  ],
+  "complete": true,
+  "replayed_episodes": 7,
+  "valid_episodes": 7,
+  "ever_passed": 7,
+  "passed_episodes": 7,
+  "physical_passes": 7,
+  "elapsed_s": 279.56024349998916
+}

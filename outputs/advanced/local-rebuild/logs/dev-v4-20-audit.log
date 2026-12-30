@@ -1,0 +1,21 @@
+verified 1/20
+verified 2/20
+verified 3/20
+verified 4/20
+verified 5/20
+verified 6/20
+verified 7/20
+verified 8/20
+verified 9/20
+verified 10/20
+verified 11/20
+verified 12/20
+verified 13/20
+verified 14/20
+verified 15/20
+verified 16/20
+verified 17/20
+verified 18/20
+verified 19/20
+verified 20/20
+{'policy': 'vision', 'model_sha256': '8437a65b151e9adfd69d22da01d4994c4d0d5e87a1602eb85c7c054f07c528fc', 'rankable': False, 'verified': 20, 'runtime_identified': True, 'inspected_all_rgb': True, 'unique_images_verified': 14760, 'successes': 20, 'successes_with_physical_support': 20, 'wall_cases': 0, 'valid_steps': 14739}

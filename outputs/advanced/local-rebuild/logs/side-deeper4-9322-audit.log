@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/wildpig2077/desktop/final-project/physical-ai26-course-project/outputs/advanced/local-rebuild/audit_side_batch.py", line 25, in <module>
+    checked = audit.batch(trial_root, 'vision', weight, raise_mm=3,
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/wildpig2077/desktop/final-project/physical-ai26-course-project/.worktree/advanced-grasp-candidate/scripts/diagnostics/house_righting/audit.py", line 686, in batch
+    require(indices is not None,"missing batch summary, supply --indices for partial diagnostics")
+  File "/home/wildpig2077/desktop/final-project/physical-ai26-course-project/.worktree/advanced-grasp-candidate/scripts/diagnostics/house_righting/audit.py", line 78, in require
+    raise ValueError(field)
+ValueError: missing batch summary, supply --indices for partial diagnostics

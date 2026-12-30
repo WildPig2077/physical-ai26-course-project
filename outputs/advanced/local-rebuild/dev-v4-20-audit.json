@@ -1,0 +1,455 @@
+{
+  "policy": "vision",
+  "model_sha256": "8437a65b151e9adfd69d22da01d4994c4d0d5e87a1602eb85c7c054f07c528fc",
+  "rankable": false,
+  "verified": 20,
+  "runtime_identified": true,
+  "inspected_all_rgb": true,
+  "unique_images_verified": 14760,
+  "successes": 20,
+  "successes_with_physical_support": 20,
+  "wall_cases": 0,
+  "valid_steps": 14739,
+  "episodes": [
+    {
+      "case_id": "dev_in_dist_right_00",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9810583591461182,
+      "terminal_table_load_N": 1.9620611667633057
+    },
+    {
+      "case_id": "dev_in_dist_right_01",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9829733371734619,
+      "terminal_table_load_N": 1.9647576808929443
+    },
+    {
+      "case_id": "dev_in_dist_right_02",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9807925224304199,
+      "terminal_table_load_N": 1.9619896411895752
+    },
+    {
+      "case_id": "dev_in_dist_right_03",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9807477593421936,
+      "terminal_table_load_N": 1.961715579032898
+    },
+    {
+      "case_id": "dev_in_dist_right_04",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9809589982032776,
+      "terminal_table_load_N": 1.9620001316070557
+    },
+    {
+      "case_id": "dev_in_dist_right_05",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.976869523525238,
+      "terminal_table_load_N": 1.9571319818496704
+    },
+    {
+      "case_id": "dev_gap_closure_left_00",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.980771541595459,
+      "terminal_table_load_N": 1.9620007276535034
+    },
+    {
+      "case_id": "dev_gap_closure_left_01",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9809457063674927,
+      "terminal_table_load_N": 1.9620003700256348
+    },
+    {
+      "case_id": "dev_gap_closure_left_02",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9809187650680542,
+      "terminal_table_load_N": 1.961996078491211
+    },
+    {
+      "case_id": "dev_gap_closure_left_03",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9810048341751099,
+      "terminal_table_load_N": 1.9620009660720825
+    },
+    {
+      "case_id": "dev_gap_closure_left_04",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9809423685073853,
+      "terminal_table_load_N": 1.9619896411895752
+    },
+    {
+      "case_id": "dev_gap_closure_left_05",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9809205532073975,
+      "terminal_table_load_N": 1.9620037078857422
+    },
+    {
+      "case_id": "dev_diagonal_combo_00",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9806979894638062,
+      "terminal_table_load_N": 1.961989164352417
+    },
+    {
+      "case_id": "dev_diagonal_combo_01",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9809927344322205,
+      "terminal_table_load_N": 1.9620082378387451
+    },
+    {
+      "case_id": "dev_diagonal_combo_02",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9816036820411682,
+      "terminal_table_load_N": 1.962674617767334
+    },
+    {
+      "case_id": "dev_diagonal_combo_03",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9806369543075562,
+      "terminal_table_load_N": 1.9620060920715332
+    },
+    {
+      "case_id": "dev_out_of_bounds_00",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9807136058807373,
+      "terminal_table_load_N": 1.9620020389556885
+    },
+    {
+      "case_id": "dev_out_of_bounds_01",
+      "steps": 736,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9809668660163879,
+      "terminal_table_load_N": 1.9619966745376587
+    },
+    {
+      "case_id": "dev_out_of_bounds_02",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9810110330581665,
+      "terminal_table_load_N": 1.9620109796524048
+    },
+    {
+      "case_id": "dev_out_of_bounds_03",
+      "steps": 737,
+      "frames_verified": 738,
+      "inferred_from_frames": [
+        [
+          1,
+          1
+        ]
+      ],
+      "succeeded": true,
+      "failure_mode": null,
+      "warmup_wall_peak_N": 0.0,
+      "peak_wall_N": 0.0,
+      "action_wall_steps": 0,
+      "first_wall_step": null,
+      "bilateral_steps": 420,
+      "last_terminal_support_steps": 30,
+      "verified_physical_end": true,
+      "terminal_roof_load_N": 0.9858649969100952,
+      "terminal_table_load_N": 1.9705852270126343
+    }
+  ]
+}
