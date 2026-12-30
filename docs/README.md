@@ -17,6 +17,8 @@
 
 **兩階段共用**　[機械手臂控制方式](robot-arm-control.md) · [GlowsAI 操作建議](GlowsAI操作建議.md) · [模擬任務](../packages/simulator/src/simulator/tasks/) · [驗證工具](../packages/data_verification/) · [評測設定](../eval/) · [測試](../tests/)
 
+[閱卷與實驗重現入口](../REPRODUCE.md) · [兩組 44 筆重訓與驗證](advanced-level/house-coverage-refit.md)
+
 **[Entry 與 Advanced 英文期末報告](report/report.pdf)**　依課程 §6.4 將兩階段合為 15 頁。可查閱[重算方式與原始圖表](report/README.md)和[組內權重、示範](project-resources.md)。早期的 [BlockIL 報告](entry-level/report.pdf)只涵蓋 Entry。
 
 ## 課程文件

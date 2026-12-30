@@ -8,6 +8,22 @@
 
 **存取限制**　課程 §6.4 要求提供公開可讀的資料集、最佳權重與程式庫連結。團隊 GitHub、Hugging Face 資料集和模型均維持私有，與該公開要求有差異。教師及助教須取得讀取授權，團隊另行處理。PDF 內的連結、下列指令和範例都不會授權或傳送邀請。
 
+## 報告名稱與實驗紀錄對照
+
+報告以示範數、動作或控制條件區分實驗。下表供查詢程式參數、原始檔名與逐題紀錄，代號在不同任務中各自編排。
+
+| 頁次及實驗 | 報告名稱 | 原始紀錄 |
+|---|---|---|
+| 3–8、15　Entry | BlockIL 以 10 或 24 筆示範訓練。公開 50 題使用 10 筆模型 | [v1、v2](../../scripts/blockil/README.md) |
+| 5、9–10、14　直立堆疊 | IK baseline → Smoothed path → Quintic descent → Raised grasp (+5 mm) | [VisualIL v1、v2、v3、v4](../advanced-level/house-visual-il.md)。移橋 55 mm 用 v2，直立保留集用 55 筆 v4 |
+| 11　雙物件旋轉 | 初次測試及補測各一次逾時 | [9317-31、9403-19](../advanced-level/house-xy-yaw-gaps.md) |
+| 12　早期側倒對照 | Initial push、Reposition and retry | [歷史版本](../advanced-level/house-side-recovery.md)，與後續四版分開計算 |
+| 13–14　側倒控制器 | Baseline push、Deeper reach、Slip tracking、Adaptive pad shift | [A、B、G2、G4](../advanced-level/house-grasp-review.md)。[新擺位](../advanced-level/house-side-transfer.md)比較 A 與 G4 |
+| 13　局部檢查 | 單步碰桌、卡住後的翻轉、三題指定複測 | [9322-70、9322-58](../advanced-level/evidence/advanced55-cases.csv)、[9322-56 至 58](../advanced-level/evidence/diag-pt22.json) |
+| 14　個別失敗 | Windows 撤手不足、直立中斷批次逾時 | 9318-68、直立保留集第 13 題 |
+
+[第 8 頁新增八個配對擺位](../entry-level/paired-audit/README.md) · [第 10 頁線速敏感度](../advanced-level/house-heldout-v4.md#同一個末段視窗的速度門檻敏感度) · [第 9 頁配對重訓與逐筆誤差](../advanced-level/house-coverage-refit.md) · [獨立重現步驟](../../REPRODUCE.md)
+
 ## 重建與檢查
 
 在倉庫根目錄使用 Python 3.10 以上和已安裝的 ReportLab、Pillow、pypdf。可在獨立虛擬環境執行以下指令。只有安裝缺少的套件需要連線。生成 PDF 和測試均可離線使用 CPU，無需 Isaac Sim 或存取權杖。

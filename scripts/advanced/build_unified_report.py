@@ -61,15 +61,29 @@ ROLES = (
     "Student models, visual control, independent audits, simulation studies, analysis and report preparation.",
     "Scene and recorder integration, teacher and manual collection, data reconstruction and grasp refinement.",
 )
+# Evidence keys remain stable across CSV audits, reruns and checkpoint links.
+POLICY_NAMES = {
+    "ACT": "ACT",
+    "v1": "IK baseline",
+    "v2": "Smoothed path",
+    "v3": "Quintic descent",
+    "v4": "Raised grasp (+5 mm)",
+}
+CONTROL_NAMES = {
+    "A": "Baseline push",
+    "B": "Deeper reach",
+    "G2": "Slip tracking",
+    "G4": "Adaptive pad shift",
+}
 RESOURCE_ROWS = (
-    ("entry_data", "Entry", "Teacher v1 and v2", "10 and 24 demonstrations"),
+    ("entry_data", "Entry", "IK teacher demonstrations", "10 and 24 demonstrations"),
     ("entry_dev_data", "Entry", "Fixed development pair", "2 development episodes"),
-    ("manual_data", "Entry", "Manual recordings", "11 episodes for ACT"),
-    ("entry_model", "Entry", "BlockIL v1", PIN_E[:16]),
+    ("manual_data", "Entry", "Manual recordings", "11 saved, 10 used for ACT"),
+    ("entry_model", "Entry", "BlockIL, 10 demos", PIN_E[:16]),
     ("advanced_data", "Advanced", "House assembly", "55 demonstrations"),
-    ("advanced_model", "Advanced", "VisualIL v4", PIN_A[:16]),
+    ("advanced_model", "Advanced", "VisualIL, 55 demos (+5 mm)", PIN_A[:16]),
     ("advanced7_data", "Advanced", "Independent rebuild", "7 demonstrations"),
-    ("advanced7_model", "Advanced", "Rebuilt VisualIL v4", PIN_SEVEN[:16]),
+    ("advanced7_model", "Advanced", "VisualIL, 7 demos (+5 mm)", PIN_SEVEN[:16]),
     ("repo", "Both", "Project repository", "Source and audit tables"),
 )
 
@@ -377,7 +391,7 @@ def entry_results():
     p = [sum(r[k] == "succeeded" for r in paired) for k in ("v1", "v2", "zero_xy")]
     check(p == [12, 12, 3] and all(r["seed"] == "443" for r in paired), "Revisit paired ablation")
     coverage = []
-    for key, label in [("manual10", "Keyboard, 10"), ("v1", "Teacher v1, 10"), ("v2", "Teacher v2, 24")]:
+    for key, label in [("manual10", "Keyboard, 10"), ("v1", "IK teacher, 10"), ("v2", "IK teacher, 24")]:
         sets = [[r for r in grid if r["dataset"] == key and r["grid"] == g] for g in ("teacher", "public")]
         coarse, fine = sets
         check(len(coarse) == 12 and len(fine) == 27 and
@@ -470,7 +484,7 @@ def recovery_results():
     check(Counter((r["before_placed"], r["after_placed"]) for r in trials) ==
           {("1","1"):78, ("0","1"):11, ("1","0"):1, ("0","0"):6}, "Changed historical recovery pairs")
     out = []
-    for mode, label in [("before", "Earlier controller"), ("after", "Recovery enabled")]:
+    for mode, label in [("before", "Initial push"), ("after", "Reposition and retry")]:
         values = [total(trials, f"{mode}_{k}") for k in ("righted_at_440", "placed", "stacked", "speed_only")]
         out.append([label, *[str(v) for v in values]])
     check([r[1:] for r in out] == [["79", "79", "75", "4"], ["91", "89", "85", "4"]],
@@ -1003,7 +1017,7 @@ class Pages:
             self.head(179, title, x, HALF)
             self.fig(self.images[im], x, 209, HALF, HALF*.75)
             self.para(403, body, 505, x, HALF, 10.1)
-        self.small(512, "Figure 1. Front RGB from autonomous rollouts. Left, BlockIL at the red release command in a center-box diagnostic. Right, VisualIL v4 at the end of upright development case 06.", 543)
+        self.small(512, "Figure 1. Front RGB from autonomous rollouts. Left, BlockIL at the red release command in a center-box diagnostic. Right, the raised-grasp policy after stacking the roof in an upright trial.", 543)
         self.line(L, 554, R, 554)
         self.label(571, "Two distinct tests")
         self.txt(L, 616, "50 / 50", 26, SERIF, TEAL)
@@ -1030,15 +1044,15 @@ class Pages:
             ["Release", "Finger opening at least 65 mm. Tool center at least 40 mm above the apex."],
             ["Stillness", "Both linear speeds strictly below 15 mm/s for the same 30 steps."],
         ], step=25, left=(0, 1), size=9.0)
-        self.para(533, "The 1 mm check rejects visible gaps that the coarse height band would allow. At 60 Hz, the half-second hold rejects brief alignment during a drop. A break restarts the counter. The first complete hold earns the original score, with a 1,200-step limit.", 594)
+        self.para(533, "These are team tolerances. The narrower bridge axis allows less offset. Angle limits reject tipped or skewed roofs. The 1 mm check rules out hovering. At 15 mm/s a part could drift 7.5 mm in half a second. The first 30-step hold within 1,200 steps passes.", 594)
         self.head(607, "A second test asks what actually carries the load")
-        self.para(630, "We inspect the final 30 steps for positive upward support from table to bridge and bridge to roof, with no table support under the roof. The upright audit also checks for finger contact. A support count alone cannot establish a completed house.", 692)
+        self.para(630, "Open fingers and tool clearance reduce the risk of holding the roof in place. For the last 30 steps we check upward support from table to bridge and bridge to roof, with no direct table support under the roof. The upright audit also checks finger contact.", 692)
         self.note(702, "Side recovery   /   Separate outcomes", "Placement adds final geometry, withdrawal and zero robot contact with both parts to sustained support. The original score retains its speed test. We report both.", 67)
 
     def collection(self):
         self.start("02   /   Data collection", "Entry + Advanced", "Which demonstrations went into training?",
-                   "We count retained episodes within each recording set. Development runs, repeated playback and additional stress tests remain outside the training inventory.",
-                   "Entry training inventory from report_support/teacher/metrics.json. Advanced recording and replay in house-assembly-protocol.md, house-local-rebuild.md and xy-yaw-d-coverage.csv.")
+                   "We retained 37 Entry and 62 Advanced episodes, including two Entry development cases. Counts exclude pilots, repeated playback and stress tests.",
+                   "Entry attempts in docs/entry-level/blockil/teacher-attempts.csv. See house-assembly-protocol.md and house-local-rebuild.md for Advanced recording and replay.")
         self.table(157, [108, 75, 97, 130, 99], [
             ["Recording set", "Saved", "Keyboard", "State machine¹", "Custom IK"],
             ["Entry", "37", "11  (29.7%)", "0", "26  (70.3%)"],
@@ -1074,8 +1088,23 @@ class Pages:
         self.small(540, "Figure 2. LeRobot visualizer exports of episode 0 in each recording. Front and wrist images show closure, transfer and release. Measured finger separation (mm) over each full episode reveals three grasps versus one. Both cameras sample at about 30 Hz. Commands and joint states use 60 Hz.", 581)
         self.label(592, "Entry", L)
         self.label(592, "Advanced", L+HALF+15, BLUE)
-        self.para(611, "The operator saved 11/28 attempts, or 22,246 rows. Ten trained ACT. Our custom teacher shifted pickups using object poses and damped inverse kinematics (IK), then blended into a shared transfer. After screening we kept 26/29 recordings, or 41,990 rows. Two served as development cases. We trained v1 on ten and v2 on all 24.", 769, L, HALF, 9.65, leading=1.36)
-        self.para(611, "The teacher lifts the roof, aligns it over the measured bridge and withdraws after release. We saved 55 episodes of 775 rows. Eight-dimensional replay passed the terminal rule in 53/55. The original teacher attempt count is unknown. A separate rebuild at seed 102 saved 7/8 attempts, or 5,425 rows.", 769, L+HALF+15, HALF, 9.65, leading=1.36)
+        self.para(611, "We saved 11/28 manual attempts (22,246 rows). Ten trained ACT. Object poses and damped inverse kinematics (IK) guided pickups. We retained 26/29 teacher runs (41,990 rows), reserved two and fitted BlockIL on 10 then 24. We restored state, rendered five times without physics and set LeRobot to skip zero steps instead of five. The first command was recorded. Initial wall contact did not disqualify a run.", 769, L, HALF, 9.65, leading=1.36)
+        self.para(611, "Our state machine lifts the roof, aligns it over the measured bridge and withdraws. We saved 55 episodes of 775 rows. Eight-channel replay passed the terminal rule in 53/55. The original attempt count is unknown. A separate rebuild at seed 102 saved 7/8 attempts (5,425 rows). The upright evaluation gives the arm five unscored steps to settle before observing the scene.", 769, L+HALF+15, HALF, 9.65, leading=1.36)
+
+    def policy_flow(self, y, stages):
+        """Three processing stages with the learned part highlighted."""
+        gap = 19
+        width = (S - 2 * gap) / 3
+        for j, (label, detail) in enumerate(stages):
+            x = L + j * (width + gap)
+            self.rect(x, y, width, 38, WASH if j == 1 else PALE)
+            self.txt(x + width/2, y+14, label, 9.2, BOLD, TEAL if j == 1 else INK,
+                     "center", limit=width-6)
+            self.txt(x + width/2, y+28, detail, 8.5, FONT, BODY, "center", limit=width-6)
+            if j:
+                self.line(x-16, y+19, x-4, y+19, TEAL, 1)
+                for dy in (-3, 3):
+                    self.line(x-8, y+19+dy, x-4, y+19, TEAL, 1)
 
     def entry_training(self):
         self.start("03   /   Policy training", "Entry + Advanced", "A sequence model and a simpler alternative",
@@ -1092,8 +1121,13 @@ class Pages:
             ["Learning rate", "Peak 0.00005, backbone 0.00001. Warm up for 80 steps, cosine to 15%."],
             ["Execution", "Replan after 50 steps in Entry or 20 in Advanced. No temporal averaging."],
         ], step=23, left=(0,1), size=8.95)
-        self.label(433, "Entry   /   Selected model, BlockIL v1")
-        self.para(453, "The student finds colored components in 640 × 480 front RGB and refines the blue center with brightness edges. It takes the median of four observations per block. The teacher’s poses never enter the student. One output contains seven absolute joint targets in radians and a gripper sign.", 519)
+        self.label(433, "Entry   /   Selected model, BlockIL trained on 10 layouts")
+        self.policy_flow(450, [
+            ("Front RGB, 640 × 480", "Color masks and edges"),
+            ("Learned regression", "Seven joint targets in radians"),
+            ("Fixed schedule", "Pickup order and gripper timing"),
+        ])
+        self.para(494, "We use the median block center over four frames. The teacher can read simulator poses. The student sees only image features.", 528, size=9.6)
         self.table(531, [130,176,97,106], [
             ["Block", "Image rows, from 0", "Open step¹", "Quadratic cost"],
             ["Blue cylinder", "22, 26, 30, 34", "469", "0.1"],
@@ -1106,19 +1140,23 @@ class Pages:
 
     def advanced_training(self):
         self.start("03   /   Policy training", "Advanced level", "Learning the pickup and the destination",
-                   "VisualIL uses the roof to predict the pickup and the bridge to predict the release. Demonstrations provide a common motion between these two targets.",
+                   "VisualIL learns from upright demonstrations without reinforcement learning. The roof guides pickup and the bridge guides release. A controller adds turns and pushes.",
                    "Training in scripts/advanced/house_visual_il.py. See house-visual-il.md and house-visual-bridge.md. All fitting errors use demonstration targets, not measured contact positions.")
         self.fig(self.images["initial.png"], L, 155, HALF, 184)
         self.fig(self.images["final.png"], L+HALF+15, 155, HALF, 184)
-        self.small(347, "Figure 3. Local VisualIL v4 development case 06, first observation and terminal frame. This upright policy uses the first front image and measured starting joints. It receives no later image correction.", 385)
+        self.small(347, "Figure 3. Raised grasp on the local machine, initial and final views. This upright policy uses the first front image and measured starting joints. It receives no later image correction.", 385)
         self.head(394, "From image coordinates to hand motion")
         self.para(417, "Forward kinematics gives horizontal hand targets at closure and opening. We fit a five-parameter projective map separately for each object by least squares. We subtract (320, 310) pixels from the observed centroid to obtain u and v, then predict a target in the robot base frame.", 484)
         self.rect(L, 495, S, 42, WASH)
         self.txt((L+R)/2, 521, "x = (a + b v) / (1 + e v)          y = (c + d u) / (1 + e v)", 12.6, BOLD, TEAL, "center")
         self.para(550, "At each row we fit one scalar gain per object to move the mean hand path with the two predicted targets. We average rotations and project them onto valid rotations. A majority vote supplies the gripper sign. Damped IK converts each pose back to seven joint angles.", 611)
         self.head(625, "What changed in the decoder?")
-        self.para(646, "Version 2 smooths joint targets with a four-step Gaussian standard deviation away from events. Version 3 reshapes the descent using a quintic with zero end velocity and acceleration. Version 4 gradually adds 5 mm of height from rows 107 to 215, holds it through opening and returns to zero by row 774.", 716)
-        self.para(726, "The yaw and recovery experiments add geometric control to this learned trajectory. No rotated demonstration or reinforcement learning update enters either v4 fit.", 772, size=9.9)
+        self.para(646, "We smoothed the IK baseline away from grasp and release events with a Gaussian filter (standard deviation of 4 steps). We then added a quintic descent with zero end velocity and acceleration. The raised grasp adds 5 mm over rows 107–215, holds through opening and returns to zero by row 774.", 716)
+        self.policy_flow(723, [
+            ("Front image and joints", "Roof and bridge centers"),
+            ("Learned trajectory", "Targets, gains and timing"),
+            ("Geometric control", "IK, plus yaw or push as needed"),
+        ])
 
 
     def curves(self):
@@ -1152,11 +1190,11 @@ class Pages:
         self.head(508, "Entry   /   Seven-joint mean absolute error in degrees")
         self.table(535, [129,112,136,132], [
             ["BlockIL fit", "Training", "Leave one layout out", "Two fixed dev layouts"],
-            *[[name, *[f"{v:.5f}" for v in errors]] for name, errors in zip(("v1, 10 episodes", "v2, 24 episodes"), self.data["errors"])]
+            *[[name, *[f"{v:.5f}" for v in errors]] for name, errors in zip(("10 demonstrations", "24 demonstrations"), self.data["errors"])]
         ], step=23.5)
         self.para(616, "Adding 14 layouts reduced error on the same two demonstrations. Both tests supplied the recorded images. They measure how well each model imitates a teacher, while an autonomous rollout must also handle the consequences of its own actions.", 674)
         a, b = self.data["fit"], self.data["seven_fit"]
-        self.note(687, "Advanced   /   Two independently fitted v4 models",
+        self.note(687, "Advanced   /   Raised grasp trained on two separate datasets",
                   f"Mean horizontal fit error at closure and release was {a['close_mean_mm']:.3f} and {a['release_mean_mm']:.3f} mm for the 55-demo model, versus {b['close_mean_mm']:.3f} and {b['release_mean_mm']:.3f} mm for the seven-demo rebuild. The training sets and code revisions differ.", 79)
 
     def grid_panel(self, name, center, top, h, matrix, x_range, y_range, show_x):
@@ -1210,35 +1248,43 @@ class Pages:
                         matrix[int(r["y_index"])][int(r["x_index"])] = int(r["starts"])
                 check(sum(map(sum,matrix)) == (10 if i==0 else 24), "Wrong number of training starts")
                 self.grid_panel(f"{v}-{obj}.png",center,237+i*104,93,matrix,(cx-.04,cx+.04),(cy-.04,cy+.04),i==1)
-        self.txt(L, 289, "v1", 11, BOLD, TEAL)
-        self.txt(L, 393, "v2", 11, BOLD, TEAL)
+        self.txt(L, 289, "10", 11, BOLD, TEAL)
+        self.txt(L, 393, "24", 11, BOLD, TEAL)
         self.para(460, "X increases rightward and Y upward, in metres. Green cells have at least two starts. Pink cells fall below two.", 491, size=9.7, font=BOLD, leading=1.25)
-        self.small(494, "Figure 5. Verifier counts before and after adding 14 starts, including five targeting higher red Y.", 513)
+        self.small(494, "Figure 5. Top row, 10 demonstrations. Bottom row, 24 after adding 14 starts, five targeting higher red Y.", 513)
         self.table(522, [132,128,125,124], [
             ["Training data", "4 cm cells with 2+", "2 cm cells visited", "2 cm cells with 5+"], *coverage
         ], step=23)
         self.para(629, "We required two visits per quadrant in the ±4 cm teacher region to check repetition. The expansion filled the missing blue and upper red quadrants. In the ±3 cm public region, five visits per fine cell require 45 layouts per object. No set reached that density.", 691)
-        self.note(698, "Coverage and public performance", "All three starts must qualify. Frozen v1 passed 24/24 covered and 26/26 uncovered trials on the coarse grid. The fine grid left all 50 uncovered, so it provides no covered comparison.", 71)
+        self.note(698, "Coverage and public performance", "All three starts must qualify. The 10-demo model passed 24/24 covered and 26/26 uncovered trials on the coarse grid. The fine grid left all 50 uncovered, so it provides no covered comparison.", 71)
 
     def entry_tests(self, shifts):
         self.start("04   /   Experimental results", "Entry level", "The policy adapted pickups to the image",
                    "Removing measured block positions cost nine successes in twelve matched trials. Moving the box had little effect on the robot’s release position.",
-                   "Entry evidence in docs/report/assets/entry-rollouts.csv and docs/entry-level/blockil/{paired12,public50,box54}.csv. Timing excludes initialization.")
+                   "See docs/entry-level/paired-audit/paired.csv and blockil/{paired12,public50,box54}.csv. Timing excludes initialization.")
         self.head(155, "Development   /   What happens if position features are removed?")
-        self.para(177, "We froze v1 after it passed all 12 layouts at seed 443. After the 50-trial test, we ran v2 and the ablation on the same 12 layouts. Both full models passed at step 1,522.", 222)
+        self.para(177, "We froze the 10-demo model after 12 successes at seed 443. After public testing, we reused those layouts to test the 24-demo model and the 10-demo model with zero position inputs.", 222)
         self.table(226, [162,200,147], [
-            ["Controller", "Inputs to the regression", "Three roots inside"],
-            ["BlockIL v1", "Measured features", "12 / 12"],
-            ["BlockIL v2", "Measured features", "12 / 12"],
-            ["BlockIL v1", "All five position terms zero", "3 / 12"],
+            ["BlockIL training set", "Inputs to the regression", "Three roots inside"],
+            ["10 demos", "Measured features", "12 / 12"],
+            ["24 demos", "Measured features", "12 / 12"],
+            ["10 demos", "All five position terms zero", "3 / 12"],
         ], step=20, left=(0,1))
-        self.small(314, "Zeroing all five terms keeps v1 weights and timing but forces one fixed path. In a separate comparison at seed 42, both ACT fits failed on two layouts and v1 passed both.", 348)
-        self.head(357, "Public scene   /   50 distinct layouts after freezing v1")
-        self.para(378, "Only v1 ran on these 50 layouts. With the course rule and our loader on an RTX 4090, all 25 trials at each seed (271828 and 314159) passed at step 1,522, or 25.37 s.", 421, size=10.1)
+        self.small(314, "Both full models passed at step 1,522. Zero inputs keep weights and timing fixed but force one path. At seed 42, both ACT fits failed on two layouts. The 10-demo model passed both.", 348)
+        self.head(357, "Public scene   /   50 distinct layouts with the frozen 10-demo model")
+        pairs = rows(ROOT / "docs/entry-level/paired-audit/paired.csv")
+        check(len(pairs) == len({r["scene_sha256"] for r in pairs}) == 8
+              and all(r["seed"] == "546281" for r in pairs)
+              and {int(r["episode"]) for r in pairs} == set(range(8))
+              and all(r[f"success_{n}"] == "1" and r[f"steps_{n}"] == "1522"
+                      for n in (10, 24) for r in pairs)
+              and [sum(int(r[f"covered_{n}"]) for r in pairs) for n in (10, 24)] == [5, 8],
+              "Check the eight new paired starts")
+        self.para(377, "On an RTX 4090, all 25 trials per seed (271828, 314159) passed at step 1,522 (25.37 s) using our loader. In eight separate paired starts (seed 546281), coarse coverage rose from 5/8 to 8/8 with more data. Both models passed 8/8 at the same step.", 422, size=9.8)
         for j, name in enumerate(("front", "blue", "green", "drop")):
             w = (S-15)/4
             self.fig(self.images[name+".jpg"], L+j*(w+5), 427, w, w*.75)
-        self.small(527, "The same student in a separate fixed-box diagnostic. From left to right, step 34 and the release commands for blue, green and red at steps 469, 993 and 1,517.", 563)
+        self.small(527, "The 10-demo student in a separate fixed-box diagnostic. From left to right, step 34 and the release commands for blue, green and red at steps 469, 993 and 1,517.", 563)
         self.head(568, "Box shifts   /   Six reused layouts and nine positions each")
         self.table(590, [125,111,125,148], [
             ["Shift magnitude", "Inside at end", "Open and stable", "Median release shift"], *shifts
@@ -1249,7 +1295,7 @@ class Pages:
     def advanced_coverage(self):
         self.start("04   /   Experimental results", "Advanced level", "The demonstrations all put the roof on one side",
                    "A grid for each part can miss how the pair is arranged. We extended the course verifier to count the roof’s position relative to the bridge.",
-                   "Advanced specs in specs/object_pose.ttl and relative_pose.ttl. Counts and development coverage in house-coverage.md. Solver and query code in data_verification/axes/relative_pose.")
+                   "See docs/advanced-level/specs/{object_pose,relative_pose}.ttl, house-coverage.md and house-coverage-refit.md. Errors from evidence/coverage-refit.csv.")
         self.para(155, "We built separate RDF stores for 55 and seven upright demonstrations. Each uses the first stored root positions. The relative axis measures red minus green in local metres. We check rollout starts after warmup against the same grids.", 213)
         table = [["Grid", "Range in metres, X by Y", "Min. / cell", "55 demos", "7 demos"]]
         check(self.data["parquet7"] == PIN_SEVEN_TRAIN, "Unexpected seven-demo input")
@@ -1271,24 +1317,39 @@ class Pages:
         self.para(371, "X increases rightward and Y upward, in metres. Green means at least four starts per object cell or six per relative cell. Pink marks a shortfall.", 400, size=9.7, font=BOLD, leading=1.25)
         self.small(404, "Figure 6. The roof began to the right of the bridge in all 55 demonstrations (positive relative X).", 421)
         self.table(425, [113,158,78,80,80], table, left=(0,1), step=23)
-        self.para(531, "We chose four repeats per object cell and six for the harder relative transfer. A balanced set of 55 can meet both targets. With seven examples, no cell met its target, yet that model passed 20/20 development trials. The verifier measures exposure and cannot predict success on its own.", 596)
+        self.para(531, "We required four starts per object cell and six for relative position, where both parts vary. A balanced set of 55 can meet both targets. With seven demos no cell qualified, yet the model passed 20/20 development trials. Coverage alone cannot predict success.", 596)
         m = self.data["subsets"]
         check(len(set(m["A"])) == len(set(m["B"])) == 44 and len(set(m["A"]) & set(m["B"])) == 38
               and [v[6] for v in m["relative_counts"]] == [0, 6] and
               [sum(k>=6 for k in v) for v in m["relative_counts"]] == [3,4], "Controlled subset mismatch")
-        self.para(602, "Two 44-episode subsets shared 38 demonstrations and had identical counts in every single-object cell. The near-right cell with nonnegative relative Y had zero examples in one subset and six in the other. Relative coverage rose from 3/8 to 4/8 in this offline test.", 663)
-        self.note(674, "What would close the training gap?", "The four empty relative cells need at least 24 additional demonstrations. Even a covered cell can fail. Cloud v3 passed 3/4 covered and 16/16 uncovered starts. The covered failure exceeded the roof speed limit.", 86)
+        path = EV / "coverage-refit.csv"
+        check(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+              == "1be49ed5be07645986db84277379d33f40b1ec5c32ccfb8e0354491f8f039b10",
+              "Review paired refit results")
+        omitted = [r for r in rows(path) if r["split"] == "omitted5"]
+        check(len(omitted) == 5 and all(r["relative_cell"] == "6" for r in omitted)
+              and {int(r["episode"]) for r in omitted} == set(range(55)) - set(m["A"]) - set(m["B"]),
+              "Refit evaluation overlaps training")
+        def errors(group):
+            return "/".join(f"{st.mean(float(r[group+'_'+event+'_mm']) for r in omitted):.3f}"
+                            for event in ("close", "release"))
+        self.para(598, "Two 44-demo fits shared 38 starts and matched every single-object cell count. "
+                  "Swapping six demos filled a near-right gap (0 to 6), raising relative coverage from 3/8 to 4/8. "
+                  f"On five starts excluded from both fits, mean close/release XY errors went from {errors('empty')} "
+                  f"to {errors('filled')} mm. This small offline test found no reliable gain.", 668, size=9.9)
+        self.note(674, "What would close the training gap?", "The four empty relative cells need at least 24 additional demonstrations. Even a covered cell can fail. In the cloud, quintic descent passed 3/4 covered and 16/16 uncovered starts. The covered failure exceeded the roof speed limit.", 86)
 
 
     def upright(self, development, held):
         self.start("04   /   Experimental results", "Advanced level", "Upright assembly with a frozen model",
-                   "We selected the 55-demonstration v4 fit using development evidence. The separate 30-case evaluation uses that one model and the original rule on page 2.",
+                   "Development trials led us to select the 55-demo raised grasp. The separate 30-case evaluation uses that one model and the original rule on page 2.",
                    "Development in development.csv, approach-contact.csv and release-summary.csv. Held-out audit in house_heldout_results.py and store.py compare.")
         self.label(154, "Development   /   Same 20 cases per row")
-        self.table(175, [70,73,89,77,99,101], [
-            ["Machine", "Model", "Success", "Time (s)", "Jerk (rad/s²)", "Center (mm)"], *development
+        self.table(175, [58,124,68,66,96,97], [
+            ["Machine", "Policy", "Success", "Time (s)", "Jerk (rad/s²)", "Center (mm)"],
+            *[[host, POLICY_NAMES[model], *metrics] for host, model, *metrics in development]
         ], step=19, left=(0,1), size=9.0, bold=(5,7))
-        self.small(336, "Local RTX 5070 Ti Laptop and cloud RTX 4090. Medians use successes. Jerk sums seven-joint third-difference norms divided by the square root of seven and the squared time step. Cloud v1 and v2 passed 20/20 each. The separate seven-demo rebuild passed 20/20 on the same development list.", 386)
+        self.small(336, "Local RTX 5070 Ti Laptop and cloud RTX 4090. Medians use successes. Jerk sums seven-joint third-difference norms divided by the square root of seven and the squared time step. The IK baseline and smoothed path each passed 20/20 in the cloud. The seven-demo rebuild also passed 20/20.", 386)
         self.para(390, "Raising the grasp by 5 mm reduced pre-close fingertip contact with the table from 15/20 to 0/20 in separate cloud approach replays. The tradeoff appeared at release. From steps 640 to 646, cases with a gap in both finger force and support rose from 3/20 to 15/20 locally.", 455)
         self.label(471, "Frozen evaluation   /   Team held-out split", color=BLUE)
         if held:
@@ -1306,10 +1367,12 @@ class Pages:
                     ("Diagonal", "diagonal_combo", "Absolute XY", "object_pose"),
                     ("Beyond bounds", "out_of_bounds", "Relative XY", "relative_pose")]]
             ], step=21, left=(0,2), size=9.2)
-            self.small(605, "The stratum rows partition the same 30 cases as the first two grid rows. The last two grid rows overlap. Coverage uses measured root positions. No held-out start lay within 10 mm of a training layout on both objects.", 646)
+            self.small(605, "We balanced left and right to test transfer, then varied the diagonal and range to probe extrapolation. The last two grid rows overlap. Coverage uses measured roots. No test start was within 10 mm of a training layout on both objects.", 646)
             elapsed = f"{a['median_completion_time_s']:.3f} s" if a["succeeded"] else "unavailable"
+            slow = sum(max(float(r[f"{part}_speed_peak_mm_s"]) for part in ("red", "green")) < 10
+                       for r in details)
             self.note(653, f"Original score   /   {a['succeeded']} of 30",
-                      f"Median time on success was {elapsed}. Sustained support appeared in {a['support_30']}/30 final windows. The original score and support audit both passed in {a['verified_physical_end']}/30. The audit checked {a['rgb_frames']:,} new camera frames and reproduced the exact commands for {a['commands_identical_cases']}/30 runs.", 90)
+                      f"Median success time was {elapsed}. The score and support audit agreed on {a['verified_physical_end']}/30 passes. We checked {a['rgb_frames']:,} frames and matched commands in {a['commands_identical_cases']}/30 runs. Only {slow}/30 recorded final windows would clear a stricter 10 mm/s speed limit. We did not rerun with that rule.", 90)
         else:
             self.note(496, "Awaiting the complete independent run", "The split contains nine right, nine left, six diagonal and six beyond-bounds starts. A full run, matched episode manifest, physical audit and both coverage comparisons are required before reporting any held-out score.", 92, True)
             self.para(611, "We exclude an interrupted earlier run from the result. The replacement starts at the first case. Development numbers above use their own 20 layouts. They cannot substitute for this evaluation.", 690)
@@ -1347,8 +1410,8 @@ class Pages:
         x = L+332
         self.para(427, "Blue counts show the 48 initial RGB tests. Although every turn interval had eight examples, only 27 of the 48 joint cells had any observations.", 531, x, S-332, 9.6)
         self.para(537, "We ran one new case in each empty cell. Green + marks a pass. T marks the single timeout among the 21 additions.", 621, x, S-332, 9.6)
-        self.small(630, "Bands use red minus green in mm. Negative Y runs from -160 to 0, the upper band from 0 to 160. Headings give the lower edge of each turn interval. The original 9317-31 timeout is included in its blue count.", 674)
-        self.note(684, "Targeted follow-up   /   20 of 21", "Case 9403-19 required a turn of only 4.70°. Both fingers held for 420 steps. In the final 30 steps, roof speed reached at least 15 mm/s on 15 steps. We kept the timeout. One visit per added cell cannot establish reliability.", 84)
+        self.small(630, "Bands use red minus green in mm. Negative Y runs from -160 to 0, the upper band from 0 to 160. Headings give the lower edge of each turn interval. The blue counts include the first test’s single timeout.", 674)
+        self.note(684, "Targeted follow-up   /   20 of 21", "The timeout required a turn of only 4.70°. Both fingers held for 420 steps. In the final 30 steps, roof speed reached at least 15 mm/s on 15 steps. We kept the timeout. One visit per added cell cannot establish reliability.", 84)
 
     def side(self, historical):
         self.start("04   /   Experimental results", "Advanced level", "Righting the roof before grasping it",
@@ -1375,8 +1438,8 @@ class Pages:
         self.start("04   /   Experimental results", "Advanced level", "Four controllers for side-lying roofs",
                    "All variants target the same 96 case IDs on GlowsAI. Physical states can differ after reset. We count a seed only after all 24 trials pass audit.",
                    "Sources in advanced55 and advanced7 case and command tables, audited using compare_55.py. Targeted probes in edge-physics-pt22.csv. Each seed uses a fresh process per variant.")
-        self.para(153, "A is the reference. B widens the ridge search and allows 4 mm of extra descent. With the seven-demo model, B used that allowance in 0/96 trials (seven-case70-audit.json). G2 retries grasp points without extra descent and uses images to adjust the push. G4 also shifts the finger pad when a turn stalls.", 221)
-        table = [["Fit", "Version", "Audited", "Placed", "Original", "Speed only", "Table", "Time (s)"]]
+        self.para(153, "The baseline pushes the roof upright. Deeper reach widens the ridge search and allows 4 mm more descent, unused in all 96 seven-demo trials. Slip tracking retries grasps at the original height and corrects the push from images. Adaptive pad shift adds a sideways pad motion if the turn stalls.", 221)
+        table = [["Fit", "Controller", "Audited", "Placed", "Original", "Speed only", "Table", "Time (s)"]]
         notes = []
         for count, data in clouds.items():
             arms = data["arms"] if data else {}
@@ -1390,15 +1453,15 @@ class Pages:
                             f"{duration:.2f}" if duration is not None else "-"]
                 else:
                     vals = ["Pending", "-", "-", "-", "-", "-"]
-                table.append([str(count), key, *vals])
+                table.append([str(count), CONTROL_NAMES[key], *vals])
             if data and data["all_arms"]["complete"]:
                 pair = data["pairs"]["G2-G4"]
                 g = pair["stacked"]
                 m = pair["matching_236"]
                 gains = len(g["gained"])
                 images = m["same_front236"] or "none"
-                notes.append(f"{count} demos. G4 gained {gains} {'pass' if gains == 1 else 'passes'} "
-                             f"and lost {len(g['lost'])} vs G2. The pad shifted in {arms['G4']['pad_slide']}/96. "
+                notes.append(f"{count} demos. Adaptive pad shift gained {gains} "
+                             f"and lost {len(g['lost'])} vs slip tracking. The pad moved in {arms['G4']['pad_slide']}/96. "
                              f"Starts matched in {pair['same_start']}/96. Commands and states matched "
                              f"through step 236 in {m['n']}/96. "
                              + (f"Of those, {images} had identical front images." if m['n'] else ""))
@@ -1407,35 +1470,35 @@ class Pages:
                 for key in ARMS:
                     if key in arms and arms[key]["n"]:
                         seeds = [str(x) for x in SEEDS if x not in arms[key]["missing_seeds"]]
-                        detail.append(f"{key} ({', '.join(seeds)})")
+                        detail.append(f"{CONTROL_NAMES[key]} ({', '.join(seeds)})")
                 notes.append(f"{count} demos. " + ("Audited seed batches include " + ", ".join(detail) + "."
                              if detail else "Awaiting verified batches."))
-        self.table(229, [42,62,73,59,68,82,56,67], table, step=21, left=(0,1), size=8.9)
+        self.table(229, [36,107,57,57,62,68,50,72], table, step=21, left=(0,1), size=8.9)
         caution = ("Partial rows cover different seeds and cannot be compared directly." if
                    not all(d and d.get("all_arms", {}).get("complete") for d in clouds.values()) else
                    "All four versions reused the same development layouts. See page 14 for new starts. "
-                   f"With 55 demos, B passed 9322-70 despite one step of table contact ({clouds[55]['table_peak']:.2f} N).")
-        self.small(427, "Fit gives demonstration count. Table counts trials with positive robot–table force. Time is the median for original successes. " + caution, 471)
+                   f"With 55 demos, deeper reach passed once despite one step of table contact ({clouds[55]['table_peak']:.2f} N).")
+        self.small(427, "Fit counts demonstrations. Table counts trials with robot–table contact force. Time is the median for original successes. " + caution, 471)
         for i, line in enumerate(notes):
             self.para(478+i*34, line, 509+i*34, size=9.65, leading=1.3)
-        self.head(551, "Did the pad shift rescue case 9322-58?")
+        self.head(551, "Did shifting the pad rescue a stalled turn?")
         if all(d and d["turn58"] for d in clouds.values()):
             angle = float(clouds[7]["turn58"]["red_tilt236_delta_deg"])
-            detail = ("G2 failed and G4 passed with each model. With 55 demos, G4 shifted the pad and commands "
+            detail = ("In one stalled-turn case, slip tracking failed and adaptive pad shift passed with both fits. With 55 demos the pad moved and commands "
                       "first differed at step 237. With seven demos, the first command differed by less than one "
-                      f"microradian. At step 236, roof tilt differed by {angle:.2f}°. G4 never shifted the pad. "
-                      "The first difference alone cannot establish the cause.")
+                      f"microradian. Roof tilt differed by {angle:.2f}° at step 236. The pad never shifted. "
+                      "We cannot attribute both gains to pad motion.")
         else:
             detail = ("In separate probes, the first command change came at step 237. Wrist rotation alone "
                       "left the roof on its side. A pad shift carried it upright without increasing the measured "
                       "peak pad force. These probes are excluded from the table above.")
         self.para(576, detail, 633, size=10.0)
         lines = [["Separate 55-demo probe", "Peak turn", "Peak pad force", "Outcome"]]
-        for label, (first, turn, force, status) in zip(("G2 reseat", "J7 rotation", "G4 shift"), self.data["pad"]):
+        for label, (first, turn, force, status) in zip(("Reseat finger", "Rotate wrist", "Shift finger pad"), self.data["pad"]):
             lines.append([label, f"{float(turn):.2f}°", f"{float(force):.3f} N",
                           "Stacked" if status=="sustained_stack" else "No handoff"])
         self.table(644, [154,92,116,147], lines, step=21.5)
-        self.small(741, "The targeted pad-shift check passed all three cases, 9322-56 to 58. We selected them after earlier failures and excluded them from the main counts. They cannot establish a new success rate.", 775)
+        self.small(741, "The pad-shift controller passed all three targeted checks. We selected them after earlier failures and excluded them from the main counts. They cannot establish a new success rate.", 775)
 
     def discussion(self, held):
         self.start("05   /   Discussion", "Entry + Advanced", "What the experiments establish",
@@ -1443,7 +1506,7 @@ class Pages:
                    "See house-side-transfer.md, house-visual-bridge.md, diag-wg18.json and g2-platform-pairs.csv. Reproduction details in docs/report and the Advanced checklist.")
         self.head(151, "The goal needs its own visual cue")
         shift = opening_shift(self.data["bridge_v2"])
-        self.para(173, f"Entry tolerated box motion without tracking it. In an Advanced v2 probe, moving the bridge 55 mm shifted the opening point by a median {shift:.2f} mm along that direction. All four original and four shifted layouts passed. Using the original bridge feature on shifted scenes gave 0/4.", 219, size=9.8)
+        self.para(173, f"Entry tolerated box motion without tracking it. With the smoothed VisualIL path, moving the bridge 55 mm shifted the opening point by a median {shift:.2f} mm along that direction. All four original and four shifted layouts passed. Using the original bridge feature on shifted scenes gave 0/4.", 219, size=9.8)
         new = self.data["transfer"]
         old = self.data["dev55"]
         self.head(225, "The development gain did not carry over" if new and old else
@@ -1453,10 +1516,10 @@ class Pages:
         if new:
             if old:
                 check(old["G4"]["stacked"] > old["A"]["stacked"], "Review development comparison")
-                protocol = (f"G4 improved the original development score from A’s {old['A']['stacked']}/96 "
-                            f"to {old['G4']['stacked']}/96. " + protocol)
-            self.para(246, protocol + "A and G4 passed the original and placement checks on the same 40/48. "
-                      "Full commands matched on 43/48, including all eight failures. G4 never shifted the pad.",
+                protocol = (f"The baseline push and adaptive pad shift scored {old['A']['stacked']}/96 "
+                            f"and {old['G4']['stacked']}/96 in development. " + protocol)
+            self.para(246, protocol + "Each met the original and placement criteria on the same 40/48. "
+                      "Commands matched on 43/48, including all eight failures. The pad never shifted.",
                       302, size=9.75)
             if (offset := new["span_error"]) is not None:
                 self.para(304, "Each version rejected two push plans and timed out before pushing in four cases. "
@@ -1467,20 +1530,20 @@ class Pages:
             self.para(246, "Seeds 9324 and 9325 supply 24 new layouts, each with two tip directions. "
                       "We withhold results until all four batches pass the paired audit.", 320, size=9.8)
         self.head(352, "Why check individual trials?")
-        systems = ("Separately, 55-demo G2 scored 90/96 on both Windows and Linux. Six outcomes differed, "
+        systems = ("With 55 demos, slip tracking scored 90/96 on both Windows and Linux. Six outcomes differed, "
                    "three each way. Support held for 30 steps in 96/96 and 95/96, respectively."
                    if self.data["systems"] else
-                   "A separate Windows G2 batch passed 24/24 at seed 9322. It cannot replace a cloud run.")
-        self.para(373, "Two Windows trials passed the original rule, but 9318-68 failed hand clearance. "
+                   "A separate Windows slip-tracking batch passed 24/24 at seed 9322. It cannot replace a cloud run.")
+        self.para(373, "Two Windows trials passed the original rule, but one failed hand clearance. "
                   "Only one individual trace cleared audit, so we excluded the batch. " + systems, 416, size=9.7)
         if held:
             self.para(420, self.repeat_note(held[0]), 492, size=9.8)
         else:
             self.para(420, "An earlier upright run stopped after 18 cases. The replacement reruns all 30 from the beginning. We keep earlier evidence for repeatability checks and exclude it from the reported score.", 490, size=9.8)
         self.head(501, "Reproduction checklist")
-        self.para(524, "Entry. Fit BlockIL v1 on ten layouts. Use our adapter, the course stop rule and 25 parallel environments per seed at 271828 and 314159. The manual baseline uses a compound bridge, while procedural and public runs use the original collider.", 577, size=9.7)
-        self.para(583, "Advanced. Fit VisualIL v4 separately on 55 and seven demonstrations. Only the 55-demo fit enters the upright held-out evaluation. Use seed 20261229 for 20 development and 30 held-out cases. Start joint 2 at -34°, hold open for five unscored steps and redraw once with FXAA. Use 60 Hz control and physics with two 30 Hz cameras.", 649, size=9.6)
-        self.note(660, "Limits of the comparison", "Both fits use development seeds 9318, 9321, 9322 and 9323. Their demonstrations and code revisions differ, so sample size alone cannot explain a difference. A and G4 differ in several controls, so the new test cannot isolate the pad shift. Before hardware transfer, wrist-based correction could help with drift in camera pose or lighting.", 105)
+        self.para(524, "Entry. Fit BlockIL on ten layouts. Use our adapter, the course stop rule and 25 parallel environments per seed at 271828 and 314159. The manual baseline uses a compound bridge, while procedural and public runs use the original collider.", 577, size=9.7)
+        self.para(583, "Advanced. Fit VisualIL with a raised grasp on 55 and seven demos separately. Only the 55-demo fit enters the upright held-out evaluation. Use seed 20261229 for 20 development and 30 held-out cases. Start joint 2 at -34°, hold open for five unscored steps and redraw once with FXAA. Use 60 Hz control and physics with two 30 Hz cameras.", 649, size=9.6)
+        self.note(660, "Limits of the comparison", "Development seeds were 9318, 9321, 9322 and 9323. Data and code both changed across fits. The transfer test varied several controls together. On hardware, camera drift can shift color masks and friction changes can spoil a push. Check calibration and slip before closing, then verify support with force sensing before withdrawal.", 105)
 
     def repeat_note(self, audit):
         raw = self.args.heldout / "overlap18.json"
@@ -1495,7 +1558,7 @@ class Pages:
               changed["prior"]["red_speed_violations"] == 10 and changed["new"]["steps"] == 738,
               "Unexpected discrepancy on the interrupted run")
         return ("An interrupted upright run passed 17/18. The full rerun passed those same 18. All starting state "
-                "hashes matched, but every first RGB frame differed. In case 13 the earlier roof had support yet "
+                "hashes matched, but every first RGB frame differed. In the earlier timeout the roof had support yet "
                 "exceeded the speed threshold in 10 of 30 final steps. It passed at step 738 in the rerun. "
                 "Only the complete rerun enters the score.")
 
