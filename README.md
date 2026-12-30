@@ -1,5 +1,19 @@
 # Physical AI｜換個位置，機械手臂還能放對嗎？
 
+**[下載英文報告影片（MP4，2 分 47 秒）](https://github.com/WildPig2077/physical-ai26-course-project/releases/download/showcase-20261230/video-gpt-realtime-2.1-captioned.mp4)**　·　英文 AI 旁白與內嵌英文字幕　·　27.3 MB
+
+<details>
+<summary>展開影片封面與章節</summary>
+
+[![From pickup to assembly 影片封面，點圖下載英文字幕版](docs/showcase/media/report-video.jpg)](https://github.com/WildPig2077/physical-ai26-course-project/releases/download/showcase-20261230/video-gpt-realtime-2.1-captioned.mp4)
+
+- **00:00**　三顆積木入盒。移除影像位置資訊，手臂還能抓準嗎？
+- **00:55**　移動收納盒，觀察夾爪的放手點有沒有跟著移動。
+- **01:07**　把紅色屋頂放上窄橋，檢查鬆爪後能否穩定支撐。
+- **01:46**　側倒扶正。兩個平台都通過 90/96，逐題比對卻有 6 題結果不同。
+
+</details>
+
 **[英文期末報告 · 15 頁 PDF（兩階段整合）](docs/report/report.pdf)**　·　**[下載互動成果瀏覽器（HTML）](https://github.com/WildPig2077/physical-ai26-course-project/releases/download/showcase-20261230/explore.html)**　·　[模型與資料集](docs/project-resources.md)　·　[線上比較 24 組倒向](docs/showcase/directions.md)　·　[重現與協作](#重現與協作)　·　[交接紀錄](HANDOFF.md)
 
 我們在 Isaac Sim 5.1.0 讓 Franka Panda 執行兩階段操作：**Entry Level** 將三顆積木收入固定收納盒；**Advanced Level** 則將放置目的地改為會隨每回合移動的窄橋頂面，並進一步擴展至雙物件旋轉與紅頂側倒扶正。**我們分別移動積木與放置目標，檢查手臂會不會跟著改變抓取點和放手點。**
