@@ -2,6 +2,8 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
+**12/30 13:21（臺灣）｜[直接展開 24 組對照](docs/showcase/directions.md)**　這台電腦的 Chrome 攔截了 GitHub 的版本附件網域。首頁新增不需下載的 9324-68 與 69 例子，完整對照可並排查看 G4 全部 48 題。依[初始條件](docs/advanced-level/evidence/side-transfer-inputs.csv)配對，17 組皆過、6 組只過一邊、1 組皆未過。這是 40/48 的另一種拆法，每題只做一次。已有專案副本者可直接開啟 `docs/showcase/explore.html`。後續改動需保持圖片、題號、物理終局與相機取樣步數分開核對。
+
 **12/30 13:06（臺灣）｜[下載離線展示](https://github.com/WildPig2077/physical-ai26-course-project/releases/download/showcase-20261230/explore.html)**　Chrome 會把 GitHub 的 Raw 連結顯示為原始文字。首頁與使用說明現在指向[組內 Release](https://github.com/WildPig2077/physical-ai26-course-project/releases/tag/showcase-20261230)的 `explore.html` 附件。下載後與 [#83](https://github.com/WildPig2077/physical-ai26-course-project/pull/83) 的主線檔案一致，SHA-256 開頭為 `47f9daa685d6`。日後重建互動頁若內容改變，請另發新版本，同步更新這兩個下載入口與雜湊。所有資源仍需組內權限。
 
 **12/30 12:51（臺灣）｜[互動版](docs/showcase/README.md)** 提供兩段影片、12 組視覺配對、54 個移盒起點、48 題新擺位和每版各 96 題的開發回合。所有資料內嵌，只有主動點選外部連結才需要網路。13 個離線測試及同環境逐位元組重建比對已通過。已用 Chrome 測試雙片續播、跳轉、切換模型和同擺位改變倒向。手機寬度下加大題號。
