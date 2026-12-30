@@ -188,7 +188,8 @@ def test_zero_height_cannot_be_omitted_or_replaced_with_false(tmp_path, monkeypa
     monkeypatch.setattr(rollout, 'source_files', lambda *a, **k: (weight,))
     monkeypatch.setattr(audit, 'load_side_model', lambda _: None)
     flags = dict(seed=9322, kind='vision', indices=[56], raise_push=True, raise_mm=3,
-                 gate_trim=True, recovery=True, refined_handoff=True, ridge_extra_drop_mm=0., retry_ridge=False)
+                 gate_trim=True, recovery=True, refined_handoff=True, ridge_extra_drop_mm=0., retry_ridge=False,
+                 pixel_margin=False)
     rollout.save(tmp_path/'trial.json', dict(
         **flags, dt_s=1/60, camera_hz=30, prefix=440, cap=1200, window=[411, 440],
         task=rollout.paired.TASK, warmup_steps=5, expected_model_sha256=pin,
@@ -197,7 +198,8 @@ def test_zero_height_cannot_be_omitted_or_replaced_with_false(tmp_path, monkeypa
         sensor_names=audit.LINKS, target_names=audit.TARGETS,
         pair_column_mapping=[[j for j in range(len(audit.TARGETS)) if j != 6+i]
                              for i in range(len(audit.LINKS))]))
-    episode = dict(index=56, recovery=True, refined_handoff=True, ridge_extra_drop_mm=0., retry_ridge=False)
+    episode = dict(index=56, recovery=True, refined_handoff=True, ridge_extra_drop_mm=0., retry_ridge=False,
+                   pixel_margin=False)
     folder = tmp_path/'ep056'
     folder.mkdir()
     rollout.save(folder/'reset.json', {})

@@ -135,7 +135,8 @@ def verify(folder, t, row, scene, image, force):
     except ValueError:
         require(data is None, "reposition after IK failure")
         return None
-    prepared = stage.prepare(q[0], pose, original)
+    camera = scene["cameras"]["front"] if row.get("pixel_margin") else None
+    prepared = stage.prepare(q[0], pose, original, camera=camera)
     require((prepared is not None) == (data is not None), "missing or invented reposition")
     if prepared is None:
         return None
@@ -151,7 +152,7 @@ def verify(folder, t, row, scene, image, force):
         return data["estimate"]
 
     ctl = controller.Controller(q[0])
-    expected, refs, tips = stage.run(q[0], pose, original, prepared, ctl, observe, commands.append, look)
+    expected, refs, tips = stage.run(q[0], pose, original, prepared, ctl, observe, commands.append, look, camera=camera)
     for k, v in expected.items():
         compare(row[k], v, k)
     require(("estimate" in data) == ("recheck_cameras" in row), "unexpected recheck")

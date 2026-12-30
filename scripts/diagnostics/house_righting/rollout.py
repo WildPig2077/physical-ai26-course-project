@@ -77,6 +77,8 @@ def add_height_arguments(parser):
                         help="With --recovery, refine pre-grasp clearance and release after lateral braking")
     parser.add_argument("--recovery", action="store_true",
                         help="Use the development recovery controller with --gate-trim, --kind vision and --raise-mm 3")
+    parser.add_argument("--pixel-margin", action="store_true",
+                        help="With --recovery, try a checked slide if contour residuals consume the tilted sweep margin")
 
 
 def height_mm(raise_push=False, raise_mm=None):
@@ -177,12 +179,13 @@ class WarmContacts:
 
 def trial(env, folder, kind, startup, success, instruments, model, spec, index, *,
           raise_push=False, raise_mm=None, gate_trim=False, recovery=False, refined_handoff=False,
-          ridge_extra_drop_mm=0., retry_ridge=False):
+          ridge_extra_drop_mm=0., retry_ridge=False, pixel_margin=False):
     import torch
     from PIL import Image
     mm = height_mm(raise_push, raise_mm)
     grasp_dwell.validate_extra_drop(ridge_extra_drop_mm, refined_handoff, retry_ridge)
     check(not recovery or gate_trim, "Recovery requires --gate-trim")
+    check(type(pixel_margin) is bool and (not pixel_margin or recovery), "Pixel margin requires --recovery")
     check(not refined_handoff or recovery, "Refined handoff requires --recovery")
     check(not gate_trim or (kind=="vision" and mm==3), "Gate trim requires vision and +3 mm")
     folder.mkdir()
@@ -202,7 +205,7 @@ def trial(env, folder, kind, startup, success, instruments, model, spec, index, 
     hold=np.repeat(startup.home_action(env).cpu().numpy(),PREFIX,axis=0)
     row=dict(kind=kind,index=index,seed=start["seed"],input=pose,plan=details,gate={},frame_sha256={},
              raise_push=bool(mm),raise_mm=mm,ridge_extra_drop_mm=ridge_extra_drop_mm,retry_ridge=retry_ridge,
-             reset_sha256=digest(folder/"reset.json"),initial_state_sha256=yaw.evidence.fingerprint(start),
+             pixel_margin=pixel_margin,reset_sha256=digest(folder/"reset.json"),initial_state_sha256=yaw.evidence.fingerprint(start),
              planned_followup=False,executed_followup=False,stacked=False)
     if recovery:
         row["recovery"] = True
@@ -278,7 +281,8 @@ def trial(env, folder, kind, startup, success, instruments, model, spec, index, 
     row["push_started"]=False
     if gate_trim:
         row["gate_trim"] = {}
-    prepared = side_reposition.prepare(q0, pose, details) if recovery else None
+    camera = scene["cameras"]["front"] if pixel_margin else None
+    prepared = side_reposition.prepare(q0, pose, details, camera=camera) if recovery else None
     if prepared is not None:
         def observe(i):
             s = samples[i]
@@ -299,7 +303,7 @@ def trial(env, folder, kind, startup, success, instruments, model, spec, index, 
             return predict(rgb, cams["front"])
 
         info, targets, heights = side_reposition.run(
-            q0, pose, details, prepared, controller, observe, issue, recheck)
+            q0, pose, details, prepared, controller, observe, issue, recheck, camera=camera)
         row.update(info)
         moving, alarm = row["plan"]["ok"], row["alarms"]
     elif moving:
@@ -484,6 +488,7 @@ def main():
     mm=height_mm(args.raise_push, args.raise_mm)
     check(not args.gate_trim or (args.kind=="vision" and mm==3), "Gate trim requires vision and +3 mm")
     check(not args.recovery or args.gate_trim, "Recovery requires --gate-trim")
+    check(not args.pixel_margin or args.recovery, "Pixel margin requires --recovery")
     check(not args.refined_handoff or args.recovery, "Refined handoff requires --recovery")
     grasp_dwell.validate_extra_drop(args.ridge_extra_drop_mm, args.refined_handoff, args.retry_ridge)
     sources=source_files(model_file, raise_mm=mm, gate_trim=args.gate_trim, recovery=args.recovery)
@@ -494,7 +499,7 @@ def main():
         kind=args.kind,indices=args.indices,seed=args.pilot_seed,dt_s=1/60,camera_hz=30,
         raise_push=bool(mm),raise_mm=mm,gate_trim=args.gate_trim,recovery=args.recovery,
         refined_handoff=args.refined_handoff,ridge_extra_drop_mm=args.ridge_extra_drop_mm,retry_ridge=args.retry_ridge,
-        task=paired.TASK,warmup_steps=5,
+        task=paired.TASK,warmup_steps=5,pixel_margin=args.pixel_margin,
         prefix=PREFIX,cap=CAP,window=[PREFIX-WINDOW+1,PREFIX],source_sha256=hashes)
     if args.model_sha256 is not None:
         trial_manifest["expected_model_sha256"] = args.model_sha256
@@ -530,7 +535,8 @@ def main():
                     result=trial(env,out/f"ep{index:03d}",args.kind,startup,success,instruments,model,
                                  cases[index],index,raise_mm=mm,gate_trim=args.gate_trim,recovery=args.recovery,
                                  refined_handoff=args.refined_handoff,
-                                 ridge_extra_drop_mm=args.ridge_extra_drop_mm,retry_ridge=args.retry_ridge)
+                                 ridge_extra_drop_mm=args.ridge_extra_drop_mm,retry_ridge=args.retry_ridge,
+                                 pixel_margin=args.pixel_margin)
                     rows.append(result)
                     print("EROW",args.kind,index,result["plan"]["ok"],result["push_started"],
                           result["righting"]["passed"],result["termination"],result["steps"],flush=True)
@@ -539,7 +545,7 @@ def main():
             save(out/"summary.json",dict(episodes=rows,seed=args.pilot_seed,kind=args.kind,indices=args.indices,physics_dt_s=env.physics_dt,
                 raise_push=bool(mm),raise_mm=mm,gate_trim=args.gate_trim,recovery=args.recovery,
                 refined_handoff=args.refined_handoff,ridge_extra_drop_mm=args.ridge_extra_drop_mm,retry_ridge=args.retry_ridge,
-                aa=env.sim.get_setting("/rtx/post/aa/op"),success_source_sha256=digest(Path(success.__file__)),
+                pixel_margin=args.pixel_margin,aa=env.sim.get_setting("/rtx/post/aa/op"),success_source_sha256=digest(Path(success.__file__)),
                 startup_source_sha256=digest(Path(startup.__file__)),protocol_sha256=digest(out/"trial.json")))
         finally:
             env.close()

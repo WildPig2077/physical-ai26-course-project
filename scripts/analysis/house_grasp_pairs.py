@@ -95,6 +95,8 @@ def episode(root, checked, model, requested):
     result = {key: checked[key] for key in (
         "index", "pilot_seed", "steps", "complete_launch", "termination", "righted_at_440",
         "executed", "stacked")}
+    if "pixel_margin_selected" in checked:
+        result["pixel_margin_selected"] = checked["pixel_margin_selected"]
     # Promote before unit conversion so NumPy 1.x and 2.x report the same peaks.
     for color in ("red", "green"):
         result[f"final_peak_{color}_mm_s"] = 1000 * float(trace[f"{color}_speed_m_s"][-30:].max())
@@ -107,7 +109,7 @@ def episode(root, checked, model, requested):
                 **intervention(row, trace, folder, model, requested))
 
 
-def audit_launch(root, seed, weight, pin, drop, retry=False):
+def audit_launch(root, seed, weight, pin, drop, retry=False, pixel_margin=False):
     from scripts.diagnostics.house_righting import audit, rollout
 
     options = dict(raise_mm=3, gate_trim=True, recovery=True)
@@ -119,6 +121,8 @@ def audit_launch(root, seed, weight, pin, drop, retry=False):
         extra["ridge_extra_drop_mm"] = drop
     if retry:
         extra["retry_ridge"] = True
+    if pixel_margin:
+        extra["pixel_margin"] = True
     checked = audit.batch(root, "vision", weight, pilot_seed=seed, refined_handoff=True, **options, **extra)
     trial = audit.load(root/"trial.json")
     source = trial["source_sha256"]
@@ -126,6 +130,7 @@ def audit_launch(root, seed, weight, pin, drop, retry=False):
     require(source["model.npz"] == expected, "wrong model pin")
     require(trial.get("ridge_extra_drop_mm", 0.) == drop, "wrong height")
     require(trial.get("retry_ridge", False) is retry, "wrong ridge retry")
+    require(trial.get("pixel_margin", False) is pixel_margin, "wrong pixel margin")
     # Compare canonical sources across LF/CRLF checkouts after manifest authentication.
     common = {}
     for p in rollout.source_files(weight, **options):
@@ -139,11 +144,11 @@ def audit_launch(root, seed, weight, pin, drop, retry=False):
                 rows=[episode(root, r, model, drop) for r in checked])
 
 
-def audited(code, roots, seeds, weight, pin, drop, retry=False):
+def audited(code, roots, seeds, weight, pin, drop, retry=False, pixel_margin=False):
     """Run trusted checkout-specific audits in isolated interpreters, never from the archive."""
     require((code/"scripts/diagnostics/house_righting/audit.py").is_file(), "need trusted checkout")
     payload = dict(roots=[str(p.resolve()) for p in roots], seeds=seeds,
-                   weight=str(weight.resolve()), pin=pin, drop=drop, retry=retry)
+                   weight=str(weight.resolve()), pin=pin, drop=drop, retry=retry, pixel_margin=pixel_margin)
     result = subprocess.run([sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--worker"],
                             input=json.dumps(payload), stdout=subprocess.PIPE, cwd=code, check=True, text=True)
     return json.loads(result.stdout)
@@ -152,7 +157,8 @@ def audited(code, roots, seeds, weight, pin, drop, retry=False):
 def worker():
     sys.path.insert(0, str(Path.cwd()))
     args = json.load(sys.stdin)
-    runs = [audit_launch(Path(p), s, Path(args["weight"]), args["pin"], args["drop"], args["retry"])
+    runs = [audit_launch(Path(p), s, Path(args["weight"]), args["pin"], args["drop"], args["retry"],
+                         args.get("pixel_margin", False))
             for p, s in zip(args["roots"], args["seeds"], strict=True)]
     print(json.dumps(runs, allow_nan=False, default=np.generic.item))
 
@@ -212,6 +218,8 @@ def main():
     p.add_argument("--indices", type=int, nargs="+", default=IDS)
     p.add_argument("--ridge-extra-drop-mm", type=float, choices=(0., 2., 4.), default=0.)
     p.add_argument("--retry-ridge", action="store_true", help="Candidate retries after a rejected lowered grasp.")
+    p.add_argument("--control-retry-ridge", action="store_true", help="Use the same retry policy in the control.")
+    p.add_argument("--pixel-margin", action="store_true", help="Candidate uses the front-contour margin.")
     p.add_argument("--control-drop-mm", type=float, choices=(0., 2., 4.), default=0.,
                    help="Set to the same height as the candidate to isolate the retry effect.")
     p.add_argument("--out", type=Path, required=True)
@@ -224,12 +232,26 @@ def main():
     require(out.suffix == ".csv" and not out.exists() and not summary.exists(), "need fresh CSV and JSON")
     require(len(args.control) == len(args.candidate) == len(args.pilot_seed), "one launch per arm per seed")
     inputs = args.pilot_seed, args.model_dir/"model.npz", args.model_sha256
-    a = audited(args.control_code, args.control, *inputs, args.control_drop_mm)
-    b = audited(args.candidate_code, args.candidate, *inputs, args.ridge_extra_drop_mm, args.retry_ridge)
+    a = audited(args.control_code, args.control, *inputs, args.control_drop_mm, args.control_retry_ridge)
+    b = audited(args.candidate_code, args.candidate, *inputs, args.ridge_extra_drop_mm, args.retry_ridge,
+                args.pixel_margin)
+    if args.pixel_margin:
+        # Only this comparison can vary the reposition planner. Keep each arm's
+        # authenticated canonical hash in the report and enforce one build per arm.
+        for run in a+b:
+            key = "side_reposition.py"
+            require(key in run["common"], "missing reposition source")
+            run["code"][key] = run["common"].pop(key)
     rows, report = compare(a, b, args.pilot_seed, args.indices)
     report["candidate_requested_extra_drop_mm"] = args.ridge_extra_drop_mm
     if args.retry_ridge:
         report["candidate_retry_ridge"] = True
+    if args.control_retry_ridge:
+        report["control_retry_ridge"] = True
+    if args.pixel_margin:
+        report["candidate_pixel_margin"] = True
+        report["candidate"]["pixel_margin_selected"] = [
+            r["case"] for r in rows if r["candidate_pixel_margin_selected"]]
     if args.control_drop_mm:
         report["control_requested_extra_drop_mm"] = args.control_drop_mm
     text = json.dumps(report, indent=2, allow_nan=False)

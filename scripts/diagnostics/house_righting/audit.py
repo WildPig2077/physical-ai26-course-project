@@ -500,12 +500,19 @@ def check_ridge_height(record, mm, field, *, pre_ridge=False, retry_ridge=False)
         require(record.get("retry_ridge") is retry_ridge, field+" ridge retry")
 
 
-def audit(folder,index,kind,model,planner=push,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,ridge_extra_drop_mm=0.,pre_ridge=False,retry_ridge=False):
+def _check_pixel_margin(record, enabled, field, *, archived=False):
+    valid = ("pixel_margin" not in record and not enabled) if archived else record.get("pixel_margin") is enabled
+    require(type(enabled) is bool and valid, field+" pixel margin")
+
+
+def audit(folder,index,kind,model,planner=push,legacy=False,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,ridge_extra_drop_mm=0.,pre_ridge=False,retry_ridge=False,pixel_margin=False):
     mm = height_mm(planner is raised_push and raise_mm is None, raise_mm)
     grasp_dwell.validate_extra_drop(ridge_extra_drop_mm, refined_handoff, retry_ridge)
     row,scene = load(folder/"summary.json"),load(folder/"reset.json")
     require(row.get("refined_handoff",False) is refined_handoff and (not refined_handoff or recovery), "episode release flag")
     check_ridge_height(row, ridge_extra_drop_mm, "episode", pre_ridge=legacy or pre_ridge, retry_ridge=retry_ridge)
+    require(not pixel_margin or recovery, "pixel margin requires recovery")
+    _check_pixel_margin(row, pixel_margin, "episode", archived=legacy or pre_ridge)
     if not legacy:
         check_height(row,mm)
     for name in ("reset.json","trace.npz"):
@@ -530,6 +537,10 @@ def audit(folder,index,kind,model,planner=push,legacy=False,*,raise_mm=None,pilo
         extra = row.get("reposition", {})
         result.update(reposition=int(bool(extra)), pre_gate_step=extra.get("gate", {}).get("step"),
                       reposition_status=extra.get("status", ""))
+        if pixel_margin:
+            margin = extra.get("first", {}).get("pixel_margin", {})
+            result.update(pixel_margin_selected=int(bool(margin)), rho_mm=margin.get("rho_mm"),
+                          remaining_margin_mm=margin.get("remaining_margin_mm"))
     return result
 
 
@@ -649,11 +660,12 @@ def select(ids,subset,*,pilot_seed=yaw.SEED):
     return subset
 
 
-def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,model_sha256=None,ridge_extra_drop_mm=0.,retry_ridge=False):
+def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=None,pilot_seed=yaw.SEED,gate_trim=False,recovery=False,refined_handoff=False,model_sha256=None,ridge_extra_drop_mm=0.,retry_ridge=False,pixel_margin=False):
     """Verify a whole launch, or an explicitly requested diagnostic subset."""
     mm = height_mm(raised,raise_mm)
     grasp_dwell.validate_extra_drop(ridge_extra_drop_mm, refined_handoff, retry_ridge)
     require(not legacy or not ridge_extra_drop_mm, "legacy ridge height")
+    require(not pixel_margin or (recovery and not legacy), "pixel margin requires recovery")
     trial = load(root/"trial.json")
     require(type(trial["seed"]) is int and trial["seed"]==pilot_seed and trial["kind"]==kind and trial["dt_s"]==1/60 and trial["camera_hz"]==30
             and trial["prefix"]==K and trial["cap"]==1200 and trial["window"]==[K-29,K],"trial protocol")
@@ -666,6 +678,7 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
     manifest = trial.get("source_sha256", {})
     pre_ridge = legacy or _pre_ridge_runner(manifest)
     check_ridge_height(trial, ridge_extra_drop_mm, "trial", pre_ridge=pre_ridge, retry_ridge=retry_ridge)
+    _check_pixel_margin(trial, pixel_margin, "trial", archived=pre_ridge)
     require(not pre_ridge or "expected_model_sha256" not in trial, "archived checkpoint pin")
     pin_options = {"model_sha256": model_sha256} if model_sha256 is not None else {}
     archived = sources(manifest,weight,legacy=legacy,raise_mm=mm,pilot_seed=pilot_seed,
@@ -687,6 +700,7 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
         require(summary.get("recovery",False) is recovery,"summary recovery flag")
         require(summary.get("refined_handoff",False) is refined_handoff,"summary release flag")
         check_ridge_height(summary, ridge_extra_drop_mm, "summary", pre_ridge=pre_ridge, retry_ridge=retry_ridge)
+        _check_pixel_margin(summary, pixel_margin, "summary", archived=pre_ridge)
         require(("gate_trim" not in summary) if archived else summary.get("gate_trim") is gate_trim,
                 "summary trim flag")
         if not legacy:
@@ -705,6 +719,7 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
         require([a["index"] for a in episodes]==ids,"missing or repeated episode")
         for row in episodes:
             check_ridge_height(row, ridge_extra_drop_mm, "batch episode", pre_ridge=pre_ridge, retry_ridge=retry_ridge)
+            _check_pixel_margin(row, pixel_margin, "batch episode", archived=pre_ridge)
             if row["index"] in selected:
                 require(load(root/f"ep{row['index']:03d}/summary.json")==row,"episode differs from batch")
     else:
@@ -714,7 +729,7 @@ def batch(root,kind,weight,raised=False,legacy=False,indices=None,*,raise_mm=Non
     for i in selected:
         try:
             result = audit(root/f"ep{i:03d}",i,kind,model,legacy=legacy,raise_mm=mm,pilot_seed=pilot_seed,
-                           gate_trim=gate_trim,recovery=recovery,refined_handoff=refined_handoff,
+                           gate_trim=gate_trim,recovery=recovery,refined_handoff=refined_handoff,pixel_margin=pixel_margin,
                            ridge_extra_drop_mm=ridge_extra_drop_mm, pre_ridge=pre_ridge, retry_ridge=retry_ridge)
         except Exception as exc:
             raise ValueError(f"{kind} ep{i:03d}: {exc}") from exc
@@ -744,6 +759,8 @@ def main():
     pin_options = {"model_sha256": args.model_sha256} if args.model_sha256 is not None else {}
     if args.retry_ridge:
         pin_options["retry_ridge"] = True
+    if args.pixel_margin:
+        pin_options["pixel_margin"] = True
     if args.ridge_extra_drop_mm:
         pin_options["ridge_extra_drop_mm"] = args.ridge_extra_drop_mm
     rows = batch(args.root,args.kind,args.model_dir/"model.npz",args.raise_push,args.legacy,args.indices,

@@ -2,7 +2,7 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
-**2026-12-30 抓取複核。** [兩組獨立配對](docs/advanced-level/house-grasp-review.md)使用 55 筆示範的 v4。9323 第 62 題已成屋。9322 第 70 題改試第二個抓點後通過，該四題承重及原判定均由 3/4 提高至 4/4，但左指碰桌兩步。新選項預設關閉。組員以七筆示範重建的 v4 另列，兩個模型的結果不得混計。
+**2026-12-30 抓取與扶正。** 原 55 筆 v4 的[第 70 題改試下一點](docs/advanced-level/house-grasp-review.md)後，0、2、4 mm 三組的四題均通過承重與原判定。固定輸入後僅 4 mm 碰桌，優先複驗 0 mm。[9318 第 68 題](docs/advanced-level/house-pixel-margin.md)由直接推改為推開再看，第二推傾腕 2°，實測淨空 6.915 mm 且完成。兩選項預設關閉。七筆 v4 另列。完整進度見 [#80](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)。
 
 Entry 的[去識別版報告](https://huggingface.co/physical-ai26-course-project/physical-ai26-course-project/blob/e228a6d3f188b628e18d804dd9687abb51843c8a/docs/entry-level/report.pdf)已放入組內私有模型庫，讀回與 [GitHub 版本](docs/entry-level/report.pdf)相同。這份副本未包含模型或資料，內文第 10 頁記錄製作當時的交付狀態。
 
@@ -10,7 +10,7 @@ Entry 的[去識別版報告](https://huggingface.co/physical-ai26-course-projec
 
 ## 接續工作
 
-先看[抓取對照與重現方式](docs/advanced-level/house-grasp-review.md)。接著檢查實測桌面接觸、降低抓取深度的效果，以及四批共 96 題的完整回歸。舊的 96 題表保持原分母。
+先看[抓取對照與重現方式](docs/advanced-level/house-grasp-review.md)。接著檢查翻轉時滑走的擺位及四批共 96 題的完整回歸。舊的 96 題表保持原分母。
 
 **2026-12-30 抓取候選已整理（試驗分支，未合併）。**
 `feat/advanced-grasp-candidate` 從 `77dfe82` 依序套用既有搜尋、降爪與提前閉爪差異檔，

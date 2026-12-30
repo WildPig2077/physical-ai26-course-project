@@ -142,6 +142,36 @@ def test_worker_preserves_numpy_scalar_measurements(monkeypatch, capsys):
     assert json.loads(capsys.readouterr().out) == [{"peak":14.25}]
 
 
+def test_only_explicit_margin_comparison_can_change_reposition_source(tmp_path, monkeypatch):
+    out = tmp_path/"pairs.csv"
+    argv = ["pairs", "--control-code", "a", "--candidate-code", "b", "--control", "a", "--candidate", "b",
+            "--model-dir", "v4", "--out", str(out), "--pilot-seed", "9323", "--indices", "60", "61",
+            "--control-retry-ridge", "--retry-ridge"]
+    seen = []
+
+    def audited(code, roots, seeds, weight, pin, drop, retry, pixel_margin=False):
+        seen.append((retry, pixel_margin))
+        arm = run(9323, candidate=pixel_margin)
+        arm["common"]["side_reposition.py"] = str(code)
+        if pixel_margin:
+            for row in arm["rows"]:
+                row["pixel_margin_selected"] = int(row["index"] == 61)
+        return [arm]
+
+    monkeypatch.setattr(pairs, "audited", audited)
+    monkeypatch.setattr(sys, "argv", argv)
+    with pytest.raises(ValueError, match="shared sources"):
+        pairs.main()
+    monkeypatch.setattr(sys, "argv", argv+["--pixel-margin"])
+    pairs.main()
+    summary = json.loads((tmp_path/"pairs-summary.json").read_text())
+    assert seen[-2:] == [(True, False), (True, True)]
+    assert summary["control_retry_ridge"] and summary["candidate_retry_ridge"] and summary["candidate_pixel_margin"]
+    assert summary["candidate"]["pixel_margin_selected"] == ["9323-61"]
+    assert summary["control_code"]["side_reposition.py"] == "a"
+    assert summary["candidate_code"]["side_reposition.py"] == "b"
+
+
 def test_cli_writes_no_input_paths_and_refuses_overwrite(tmp_path, monkeypatch):
     out = tmp_path/"pairs.csv"
     monkeypatch.setattr(sys, "argv", ["pairs", "--control-code", "private-a", "--candidate-code", "private-b",
