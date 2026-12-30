@@ -2,10 +2,9 @@
 
 > **[Advanced 固定方向保留集](docs/advanced-level/house-heldout-v4.md)**　凍結 55 筆示範的模型，改變綠橋與紅頂的初始 XY，30 題全數通過，中位完成時間 12.30 秒。[逐題數據](docs/advanced-level/evidence/heldout-v4-episodes.csv) · [中斷批次差異](docs/advanced-level/evidence/heldout-v4-overlap.json)
 
-
-> **[專案交接](HANDOFF.md)**　Advanced 側倒扶正的 96 題開發實測中，有 **89 題**撤手後持續承重，**85 題**也通過原線速判定。<br>
+> **[專案交接](HANDOFF.md)**　[歷史修正版](docs/advanced-level/house-side-recovery.md)的 96 題側倒開發實測中，有 **89 題**撤手後持續承重，**85 題**也通過原線速判定。<br>
 > **[12/30 實測 · PR #80](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)**　原 55 筆模型重跑[四批側倒開發題](docs/advanced-level/house-grasp-review.md)，A → B → G2 持續承重 **90 → 92 → 95／96**，含線速的原判定 **86 → 87 → 90／96**。[第 58 題的相機與接觸曲線](docs/advanced-level/house-grasp-review.md#第-58-題的定向對照)顯示指墊平移能翻正。[48 題新擺位](docs/advanced-level/house-side-transfer.md)與開發題分開計分。<br>
-> [下一步與待確認事項](HANDOFF.md#接續工作) · [逐階段紀錄](HANDOFF.md#實驗紀錄) · [免模擬驗算](HANDOFF.md#從哪裡開始重現) · [全部更新](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md)
+> [七筆示範重建](docs/advanced-level/house-local-rebuild.md) · [組內資料與權重](docs/project-resources.md) · [下一步與待確認事項](HANDOFF.md#接續工作) · [逐階段紀錄](HANDOFF.md#實驗紀錄) · [免模擬驗算](HANDOFF.md#從哪裡開始重現) · [全部更新](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md)
 
 | 階段與研究問題 | 從這裡開始 |
 |---|---|
