@@ -1,5 +1,13 @@
 # Physical AI 專案交接
 
+> **[12/30 實測進度與待驗收項目](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)**　看最新時間、抓取與扶正對照、接觸異常和雲端批次。實驗中的小批結果與下方已合併的 96 題分開統計。
+
+目前已接續 [#78 的七筆示範重建](https://github.com/WildPig2077/physical-ai26-course-project/pull/78)及 [#79 的抓取高度對照](https://github.com/WildPig2077/physical-ai26-course-project/pull/79)。[試驗分支交接](https://github.com/WildPig2077/physical-ai26-course-project/blob/codex/advanced-grasp-verified/HANDOFF.md)與[分段提交](https://github.com/WildPig2077/physical-ai26-course-project/pull/80/commits)保留回查資料。第 70 題能完成堆疊，但較深抓取曾有兩步左指碰桌。各版本分開驗收，勿將不同版本成功的題目合計為同一個模型的成功率。
+
+Entry [組內去識別版報告](https://huggingface.co/physical-ai26-course-project/physical-ai26-course-project/blob/e228a6d3f188b628e18d804dd9687abb51843c8a/docs/entry-level/report.pdf)已讀回比對，和 [GitHub PDF](docs/entry-level/report.pdf) 相同。Hugging Face 模型庫維持私有。
+
+## 12/29 歷史交接
+
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
 **2026-12-29 21:50（臺灣）已停在本輪驗收。** [視覺補推實測](docs/advanced-level/house-tip-assist.md#完整批次實測)已回讀，效果未定。 本輪已收檔，沒有排隊中的實驗。**要重現已發表的 96 題，請用 [#74 修正版](https://github.com/WildPig2077/physical-ai26-course-project/commit/550aaf4c9a745050f4368373f79a3f7e6aeb4061)**。若以承重完成為優先，首版仍值得保留。兩版使用相同的 VisualIL v4 權重。後續 [#75](https://github.com/WildPig2077/physical-ai26-course-project/pull/75) 和 [#77](https://github.com/WildPig2077/physical-ai26-course-project/pull/77) 的定向試驗均獨立記錄，未套用為預設控制器，也沒有重新訓練。
