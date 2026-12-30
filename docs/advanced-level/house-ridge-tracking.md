@@ -33,6 +33,14 @@
 
 重算時優先檢查整批。9318 保留原始失敗，再分別使用 `audit.batch(..., indices=[56])`、`indices=[68]` 和 `verify_saved.verify` 回查。兩題皆保留 `complete_launch=0`，空白量值代表缺少通過稽核的結果。第 68 題的[單獨成功回合](house-pixel-margin.md)和本次短批次有不同的影像與分流，分開記載。
 
+## 第二輪整合版的兩個改動
+
+**本機按相同題號與順序重跑，4 批、8 題全部通過稽核。** [第二輪逐題表](evidence/windows55-h-targeted.csv)的 164 張排程影像已核對，8 題均在 1,178 步通過末段 30 步承重與原判定，手臂對桌、橋、牆及自碰峰力均為 0 N。與[第一輪](evidence/windows55-g-targeted.csv)比較，只有 9318 第 68 題的實測軌跡雜湊不同。其餘 7 題沒有因為換了程式就變成新的獨立樣本。
+
+兩段推動現在都會[檢查第二次觀測的淨空](house-pixel-margin.md)。單次推動的修正另處理指墊下緣滑脫。原本程式看到紅頂已開始翻轉就不會重新對準。第二輪先通過既有的滑移、轉角、指高、接近程度及安全檢查，再看屋脊投影是否仍在整個指墊內、卻偏出靠近桌面的兩個內角。只有在這種局部失去覆蓋的情形，才允許已開始翻轉的紅頂重新對準。題號和事後成敗均不參與判斷。
+
+以[原 96 題](evidence/edge-paired96.csv)與[雲端 9322 兩版共 48 次](evidence/edge-paired48.csv)的既有狀態和影像離線重算，只有 9322 第 58 題的決策不同。原資料中的三次均在第 236 步估計偏出 0.826 mm，第一個可能改變的命令在第 237 步。這只驗證觸發條件，不能算成三次新成功。表內 `observed_success` 沿用歷史軌跡，`old` 與 `new` 對照兩個決策版本，未觸發的修正欄位留空。
+
 ## 如何重跑
 
 在[原本的視覺流程](../../scripts/diagnostics/house_righting/rollout.py)及[獨立稽核](../../scripts/diagnostics/house_righting/audit.py)兩側使用相同參數。基準為 `--kind vision --raise-mm 3 --gate-trim --recovery --refined-handoff --ridge-extra-drop-mm 4`，使用原 55 筆示範訓練的 v4。V1 追加 `--early-lift`，V2 再加 `--ridge-reseat`，V3 再加 `--ridge-track`。三選項預設關閉。原始對照未開啟 `--pixel-margin` 或 `--retry-ridge`。

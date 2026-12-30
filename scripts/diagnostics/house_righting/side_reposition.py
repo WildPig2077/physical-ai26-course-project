@@ -135,6 +135,9 @@ def first(q0, pose, rejection, *, camera=None):
     stats["cancel_roof_mm"] = _withdraw(paths, pose)
     if margin is not None:
         stats["pixel_margin"] = margin
+    elif camera is not None:
+        # A rejected roof sweep also needs the second-view guard when enabled.
+        stats["check_second_margin"] = True
     return paths, dict(ok=True, violations=[], stage="slide", active=active, hand_yaw_deg=yaw,
                        ridge_dir_xy=(-d[:2]).tolist(), push_dir_xy=d[:2].tolist(),
                        palm_start_m=(start+shift).tolist(), palm_end_m=(start+shift+(p.GAP+SLIDE)*d).tolist(),
@@ -183,7 +186,7 @@ def second(q0, pose, previous, hover, *, camera=None):
         raise ValueError("Second swept-roof or tool rejection")
     if np.dot(plan["ridge_dir_xy"], d[:2]) < np.cos(np.deg2rad(10.)):
         raise ValueError("Unexpected change in image orientation")
-    if "pixel_margin" in previous:
+    if "pixel_margin" in previous or previous.get("check_second_margin"):
         refs, plan = _guard_spare_finger(q0, pose, refs, plan, camera)
     # Use the already validated entry pose at the original gate. This time the
     # arm starts from the post-slide hover, with a validated reverse exit.

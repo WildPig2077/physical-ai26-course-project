@@ -4,7 +4,7 @@
 
 **2026-12-30 抓取與扶正。** [最新進度看 #80](https://github.com/WildPig2077/physical-ai26-course-project/pull/80)。原 55 筆 v4 固定權重，[GlowsAI 的 9322 全批](docs/advanced-level/house-grasp-review.md)由 22/24 提高到 23/24。第 70 題成功但左指碰桌 1 步，另做固定輸入對照時，額外降爪 0 mm 也能完成且未碰桌。第 58 題仍未能交接。
 
-**整合版第一輪。** [追蹤修正與實測表](docs/advanced-level/house-ridge-tracking.md)收錄 Windows 8 題。第 68 題依序接在第 56 題後，距橋僅 4.535 mm，未達 5 mm，7/8 通過逐題稽核。[單題的 6.915 mm](docs/advanced-level/house-pixel-margin.md)不能代替這次結果。後續先補足第二次觀測的間隙檢查，再查雲端第 58 題。新選項預設關閉。七筆 v4 和 55 筆 v4 各自報告。
+**整合版前後對照。** [Windows 同順序的 8 題](docs/advanced-level/house-ridge-tracking.md)由 7 題通過稽核提高至 8 題。第 68 題接在第 56 題後，實測關節重建的最小淨空 4.535 mm，未達 5 mm。讓兩種側推都[重查第二次觀測](docs/advanced-level/house-pixel-margin.md)後提高到 6.671 mm，其他 7 題的實測軌跡雜湊均相同。選項預設關閉，尚待完整 96 題回歸。七筆 v4 和 55 筆 v4 各自報告。
 
 Entry 的[去識別版報告](https://huggingface.co/physical-ai26-course-project/physical-ai26-course-project/blob/e228a6d3f188b628e18d804dd9687abb51843c8a/docs/entry-level/report.pdf)已放入組內私有模型庫，讀回與 [GitHub 版本](docs/entry-level/report.pdf)相同。這份副本未包含模型或資料，內文第 10 頁記錄製作當時的交付狀態。
 
@@ -13,6 +13,10 @@ Entry 的[去識別版報告](https://huggingface.co/physical-ai26-course-projec
 ## 接續工作
 
 先看[抓取對照與重現方式](docs/advanced-level/house-grasp-review.md)。接著檢查翻轉時滑走的擺位及四批共 96 題的完整回歸。舊的 96 題表保持原分母。
+
+### 組員交接的歷史快照
+
+下列「已停止」和「尚待」描述 #78、#79 當時的狀況。最新進度和不同權重的重測請看本頁開頭。
 
 **2026-12-30 抓取候選已整理（試驗分支，未合併）。**
 `feat/advanced-grasp-candidate` 從 `77dfe82` 依序套用既有搜尋、降爪與提前閉爪差異檔，

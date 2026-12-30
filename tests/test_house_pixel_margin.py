@@ -163,3 +163,39 @@ def test_second_push_stops_when_no_checked_tilt_is_available(tilted, monkeypatch
     with pytest.raises(ValueError, match="spare finger clearance"):
         stage.second(q, post, first, hover, camera=camera)
     assert attempted == list(range(1, int(stage.PRE_TILT_DEG)+1))
+
+
+@pytest.mark.parametrize("along,across,tilt", [(.050, .004, 2.), (.048, .002, 12.)])
+def test_second_view_after_rejected_roof_sweep(tilted, along, across, tilt):
+    q, pose, _, camera = tilted
+    pose = dict(pose, green_xy=[3.479, .906])
+    _, rejected = side_plan.path(q, **{k: pose[k] for k in stage.FIELDS}, raise_mm=3)
+    assert stage.eligible(pose, rejected)
+    paths, slide = stage.prepare(q, pose, rejected, camera=camera)
+    plain_paths, plain = stage.prepare(q, pose, rejected)
+    assert "pixel_margin" not in slide  # The original rejection initiated the slide.
+    for key in paths:
+        np.testing.assert_array_equal(paths[key], plain_paths[key])
+    d = np.array(slide["push_dir_xy"])
+    xy = np.array(pose["red_xy"])+along*d+across*np.array([d[1], -d[0]])
+    post = dict(pose, red_xy=xy, red_yaw_deg=121.5)
+    hover = paths["exit"][-1]
+    old, baseline = stage.second(q, post, plain, hover)
+    refs, plan = stage.second(q, post, slide, hover, camera=camera)
+    assert "second_margin" not in baseline
+    assert plan["tilt_deg"] == tilt
+    margin = plan["second_margin"]
+    assert margin["remaining_margin_mm"] >= 5.
+    assert plan["connector"]["tool_bridge_mm"]-margin["rho_mm"] >= 5.
+    if tilt == 12.:
+        for key in refs:
+            np.testing.assert_array_equal(refs[key], old[key])
+    else:
+        assert "tilt_deg" not in baseline
+        assert baseline["tool_bridge_mm"]-margin["rho_mm"] < 5.
+    with pytest.raises(ValueError, match="calibration"):
+        stage.second(q, post, slide, hover)
+    for enabled, first, chosen in ((False, plain, baseline), (True, slide, plan)):
+        record = dict(original=rejected, first=first, estimate=post)
+        row = rollout.yaw.native(dict(input=pose, pixel_margin=enabled, recovery=True, plan=chosen, reposition=record))
+        verify_saved._prefix(row, q, camera)

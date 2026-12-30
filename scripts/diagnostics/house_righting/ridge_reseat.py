@@ -1,4 +1,4 @@
-"""Experimental 236-step alternative for a sliding roof with no visible roll.
+"""Experimental step-236 retry for a flat slide or partial loss of pad coverage.
 
 Reuse the lift experiment's image, reach and clearance vetoes. A nearly flat
 roof can be re-centred with the same open pad for a longer stroke. No additional
@@ -80,20 +80,40 @@ def _check(q9, before, arm, u, pivot, initial, active):
                 passive_nominal_mm=float(min(passive)))
 
 
+def _lower_edge_miss(q9, active, u, pivot):
+    """How far the ridge misses the two distal inner corners, in mm.
+
+    The four inner hull vertices span the pad, but the two nearest the
+    table form a narrower edge. Only treat partial coverage as a slip.
+    """
+    pad = (abs(push._FINGER[:, 1]) < .00015) & (push._FINGER[:, 2] > .050)
+    lower = pad & (push._FINGER[:, 2] > .053)
+    finger = push._hulls(q9)[1][int(active == "right")][0]
+    x = (1000*finger[:, :2]-pivot) @ [u[1], -u[0]]
+    if not x[pad].min() <= 0. <= x[pad].max():
+        return 0.
+    return float(max(x[lower].min(), -x[lower].max(), 0.))
+
+
 def choose(stroke, leave, offset, q9, plan, initial, rgb, camera):
     _, _, event = lift.choose(stroke, leave, offset, q9, plan, initial, rgb, camera)
     if not event["applied"]:
         return stroke, leave, event
     obs = event["observation"]
     info = {k:event[k] for k in ("observation", "slide_mm", "z_mm", "face_mm")}
-    if obs["low_deg"] > 0. or obs["high_deg"] > lift.roof_observer.BALANCE_DEG/4:
-        return stroke, leave, dict(info, applied=False, reason="already_turning")
-    if plan.get("tilt_deg", 0.) or abs(obs["yaw_change_deg"]) > 30.:
-        return stroke, leave, dict(info, applied=False, reason="unsupported_attitude")
     psi = np.radians(obs["yaw_change_deg"])
     u = push._axes(obs["yaw_change_deg"])[:2,:2].T @ plan["ridge_dir_xy"]
     a = np.radians(obs["turn_deg"])
     pivot = np.asarray(obs["xy_mm"]) + .5*u*(-lift.HEIGHT_MM*np.cos(a)+lift.WIDTH_MM*np.sin(a))
+    if obs["low_deg"] > 0. or obs["high_deg"] > lift.roof_observer.BALANCE_DEG/4:
+        # lift.choose already requires excess slip, less than half the
+        # balance angle, an open hand near the face and a safe alternative.
+        miss = _lower_edge_miss(q9, plan["active"], u, pivot)
+        if not (obs["low_deg"] > 0. and miss > 0.):
+            return stroke, leave, dict(info, applied=False, reason="already_turning")
+        info["lower_edge_miss_mm"] = miss
+    if plan.get("tilt_deg", 0.) or abs(obs["yaw_change_deg"]) > 30.:
+        return stroke, leave, dict(info, applied=False, reason="unsupported_attitude")
     n = len(stroke)-offset
     before = stroke[offset-1]
     try:
