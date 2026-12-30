@@ -2,7 +2,9 @@
 
 [回專案首頁](README.md) · [文件總覽](docs/README.md) · [交接歷程](https://github.com/WildPig2077/physical-ai26-course-project/commits/main/HANDOFF.md) · [待合併的工作](https://github.com/WildPig2077/physical-ai26-course-project/pulls)
 
-**12/30 12:23（臺灣）｜開發題改善，新擺位未見提升。** [事前固定的 48 題](docs/advanced-level/house-side-transfer.md)中，A 和 G4 的放妥與原判定同為 40/48，8 題失敗完全重合。6 題未開始推，1 題推後仍側倒，1 題有承重卻偏移超標。另有 2 題通過但曾有手指碰橋。四批都在同一台 L40S 完成，已核對備份並釋放該機。[55 筆的開發題](docs/advanced-level/house-grasp-review.md#整合版實測)共 384 回合，A、B、G2、G4 各 96 題，放妥 90、92、95、96 題，含線速的原判定通過 86、87、90、90 題。
+**12/30 12:27（臺灣）｜[英文報告](docs/report/report.pdf)已完成。** 兩階段合為 15 頁，含 9 個資源連結。[報告與重算方式](docs/report/README.md)及[組內私有鏡像](docs/project-resources.md)都能取得相同的去識別版本。已從 Hugging Face 重新下載並核對完整檔案，PDF 的 SHA-256 開頭為 `09a8190a81d4`。報告生成程式 16 項測試通過。
+
+**開發題改善，新擺位未見提升。** [事前固定的 48 題](docs/advanced-level/house-side-transfer.md)中，A 和 G4 的放妥與原判定同為 40/48，8 題失敗完全重合。6 題未開始推，1 題推後仍側倒，1 題有承重卻偏移超標。另有 2 題通過但曾有手指碰橋。四批都在同一台 L40S 完成，已核對備份並釋放該機。[55 筆的開發題](docs/advanced-level/house-grasp-review.md#整合版實測)共 384 回合，A、B、G2、G4 各 96 題，放妥 90、92、95、96 題，含線速的原判定通過 86、87、90、90 題。
 
 **怎麼判讀。** [直立保留集](docs/advanced-level/house-heldout-v4.md) 30/30。G4 在 9322 的 58 平移指墊 6.436 mm 後成功。其餘三筆相對 G2 的原判定變動都未觸發此修正。[七筆示範模型](docs/advanced-level/house-seven-recheck.md)四版各 96 題。放妥 92、92、95、96 題，原判定通過 85、82、88、88 題。兩份模型各 384 回合，均從逐題表重算一致。歷史 89/96 使用較早的控制版本，不與新批相加。
 

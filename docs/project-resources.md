@@ -1,5 +1,7 @@
 # 從組內 Hugging Face 取得示範與模型
 
+**英文期末報告**　[GitHub 組內版](report/report.pdf) · [Hugging Face 同一份 PDF](https://huggingface.co/physical-ai26-course-project/physical-ai26-course-project/blob/79e253293035196d950447adcec22f86c9594334/docs/report/report.pdf) · [報告重建說明](report/README.md)
+
 [回首頁](../README.md) · [Entry 訓練與推論](../scripts/blockil/README.md) · [Advanced 重現清單](advanced-level/reproducibility-checklist.md) · [保留集](advanced-level/house-heldout-v4.md)
 
 課程 §6.4、§7.2 要求提供程式、示範與最佳權重的連結。大型檔案放在 Hugging Face。**本組均採私有存取**，需先取得 GitHub 和 Hugging Face 的讀取權限。取得授權才可開啟的連結，無法滿足 §6.4 的匿名公開存取條件。

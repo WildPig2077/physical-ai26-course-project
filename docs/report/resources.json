@@ -1,0 +1,12 @@
+{
+  "entry_data": "https://huggingface.co/datasets/physical-ai26-course-project/1228-manual-collection/tree/4995f3388c0f62067743b4ab372f0d9b7a33e985/project-data/entry",
+  "entry_model": "https://huggingface.co/physical-ai26-course-project/physical-ai26-course-project/blob/76f12a152bd3bd18f5e2fc8ddd4520ba86a5ffcd/checkpoints/entry/blockil-v1/model.npz",
+  "advanced_data": "https://huggingface.co/datasets/physical-ai26-course-project/1228-manual-collection/tree/4995f3388c0f62067743b4ab372f0d9b7a33e985/project-data/advanced/house_assembly_iter1",
+  "advanced_model": "https://huggingface.co/physical-ai26-course-project/physical-ai26-course-project/blob/76f12a152bd3bd18f5e2fc8ddd4520ba86a5ffcd/checkpoints/advanced/visual-il-v4-55/model.npz",
+  "advanced7_data": "https://huggingface.co/datasets/physical-ai26-course-project/1228-manual-collection/tree/4995f3388c0f62067743b4ab372f0d9b7a33e985/project-data/advanced/house_assembly_batch08_20261230",
+  "advanced7_model": "https://huggingface.co/physical-ai26-course-project/physical-ai26-course-project/blob/76f12a152bd3bd18f5e2fc8ddd4520ba86a5ffcd/checkpoints/advanced/visual-il-v4-7/model.npz",
+  "manual_data": "https://huggingface.co/datasets/physical-ai26-course-project/1228-manual-collection/tree/20b13d10aa7933e6c51c2648223baee71d8e2476",
+  "repo": "https://github.com/WildPig2077/physical-ai26-course-project",
+  "public": [],
+  "entry_dev_data": "https://huggingface.co/datasets/physical-ai26-course-project/1228-manual-collection/tree/f39710535745170a69c448a5dce09bb5c5784a54/project-data/entry/teacher-dev2"
+}

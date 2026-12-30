@@ -1,5 +1,7 @@
 # Advanced Level · 紅頂小房子
 
+[兩階段英文期末報告](../report/report.pdf) · [逐頁重算與核對](../report/README.md) · [取得示範與模型](../project-resources.md)
+
 [專案首頁](../../README.md) · [專案交接](../../HANDOFF.md) · [文件總覽](../README.md) · [Entry Level](../entry-level/README.md) · [課程新增任務指南](../adding_new_task.md)
 
 **機械手臂能把屋頂放穩嗎？** Franka 需要夾起紅色三角柱，對齊綠橋、開爪再撤離。同一批 20 個固定方向開發擺位，首圖模仿學生 v4 在本機與 GlowsAI 各完成 20/20。提高抓取高度後，獨立重播的閉爪前觸桌降至 0/20，放手附近卻有 15/20 案在一個取樣點量不到指力或支撐。這些是開發集觀察。

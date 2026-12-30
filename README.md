@@ -1,5 +1,7 @@
 # Physical AI · Robot Learning from Evaluation Feedback
 
+**[英文期末報告（兩階段，15 頁）](docs/report/report.pdf)** · [重建報告與實驗數據](docs/report/README.md) · [組內模型與示範](docs/project-resources.md)
+
 > **[Advanced 固定方向保留集](docs/advanced-level/house-heldout-v4.md)**　凍結 55 筆示範的模型，改變綠橋與紅頂的初始 XY，30 題全數通過，中位完成時間 12.30 秒。[逐題數據](docs/advanced-level/evidence/heldout-v4-episodes.csv) · [中斷批次差異](docs/advanced-level/evidence/heldout-v4-overlap.json)
 
 > **[專案交接](HANDOFF.md)**　[歷史修正版](docs/advanced-level/house-side-recovery.md)的 96 題側倒開發實測中，有 **89 題**撤手後持續承重，**85 題**也通過原線速判定。<br>
